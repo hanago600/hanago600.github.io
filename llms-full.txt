@@ -1,0 +1,180 @@
+# Learn Hub — full reference (plain text)
+
+Source: https://apps.starrylabs.dev/morse/ and https://apps.starrylabs.dev/ham-guide/
+
+## International Morse Code — letters
+
+- A: .-
+- B: -...
+- C: -.-.
+- D: -..
+- E: .
+- F: ..-.
+- G: --.
+- H: ....
+- I: ..
+- J: .---
+- K: -.-
+- L: .-..
+- M: --
+- N: -.
+- O: ---
+- P: .--.
+- Q: --.-
+- R: .-.
+- S: ...
+- T: -
+- U: ..-
+- V: ...-
+- W: .--
+- X: -..-
+- Y: -.--
+- Z: --..
+
+## International Morse Code — digits
+
+- 0: -----
+- 1: .----
+- 2: ..---
+- 3: ...--
+- 4: ....-
+- 5: .....
+- 6: -....
+- 7: --...
+- 8: ---..
+- 9: ----.
+
+## Punctuation
+
+- .: .-.-.-
+- ,: --..--
+- ?: ..--..
+- ': .----.
+- !: -.-.--
+- /: -..-.
+- (: -.--.
+- ): -.--.-
+- &: .-...
+- :: ---...
+- ;: -.-.-.
+- =: -...-
+- +: .-.-.
+- -: -....-
+- _: ..--.-
+- ": .-..-.
+- $: ...-..-
+- @: .--.-.
+
+## Timing
+
+- Dot = 1 unit; dash = 3 units; gap inside a letter = 1 unit; gap between letters = 3 units; gap between words = 7 units.
+
+## Q-codes (amateur radio)
+
+- QRL: Are you busy? / I am busy
+- QRM: Is there interference? / I have interference
+- QRN: Are you troubled by static? / I am troubled by static
+- QRO: Shall I increase power? / Increase power
+- QRP: Shall I decrease power? / Decrease power
+- QRQ: Shall I send faster? / Send faster
+- QRS: Shall I send slower? / Send slower
+- QRT: Shall I stop sending? / Stop sending
+- QRU: Do you have anything for me? / I have nothing for you
+- QRV: Are you ready? / I am ready
+- QRX: When will you call me? / I will call you at...
+- QRZ: Who is calling me? / You are being called by...
+- QSB: Are my signals fading? / Your signals are fading
+- QSL: Can you acknowledge receipt? / I acknowledge receipt
+- QSO: Can you communicate with...? / I can communicate with...
+- QSY: Shall I change frequency? / Change frequency to...
+- QTH: What is your location? / My location is...
+- QTR: What is your time? / My time is...
+
+## Prosigns
+
+- AR (.-.-.): End of message
+- AS (.-...): Wait
+- BK (-...-.-): Break
+- CL (-.-..-..): Closing station
+- CQ (-.-. --.-): Calling all stations
+- DE (-.. .): From/This is
+- K (-.-): Go ahead/Over
+- KN (-.--.): Go ahead (specific station)
+- SK (...-.-): End of contact
+- BT (-...-): Pause/Break in thought
+- AA (.-.-): New line
+- CT (-.-.-): Attention
+- SOS (...---...): Distress
+
+## Common CW abbreviations
+
+- 73: Best regards
+- 88: Love and kisses
+- 599: Perfect signal
+- R: Roger/Received
+- C: Yes/Correct
+- N: No
+- UR: Your
+- MY: My
+- NAME: Name is
+- QTH: Location
+- RST: Signal report
+- GM: Good morning
+- GA: Good afternoon
+- GE: Good evening
+- CU: See you
+- FB: Fine business/Excellent
+- OM: Old man (any male)
+- YL: Young lady (female)
+- XYL: Wife
+- ES: And
+- DX: Long distance
+- TX: Transmit
+- RX: Receive
+- ANT: Antenna
+- PWR: Power
+- FER: For
+- PSE: Please
+- TNX: Thanks
+- TU: Thank you
+- HW: How
+- CPI: Copy
+- CFM: Confirm
+
+## FAQ — Morse code
+
+### What is Morse code?
+Morse code is a method of encoding text as sequences of short signals (dots) and long signals (dashes). International Morse Code, standardized in 1865 and still used in amateur (HAM) radio as CW (continuous wave), assigns a unique pattern to each letter A–Z and digit 0–9. For example, A is .- and S is ...
+
+### What is the Morse code for SOS?
+SOS is ...---... (three dots, three dashes, three dots), sent as a single continuous prosign with no gaps between the letters.
+
+### How is Morse code timed?
+One dash equals three dots. The gap between dots and dashes inside a letter is one dot length, the gap between letters is three dot lengths, and the gap between words is seven dot lengths.
+
+### What is the fastest way to learn Morse code?
+Learn by sound rather than by memorizing the written dots and dashes. Practice a few minutes every day, start with a few characters and add more as you reach about 90% accuracy, and copy at a character speed of 15 WPM or more with extra spacing between characters (the Farnsworth method). The trainer on this site supports adjustable speed (5–40 WPM) and tone (400–1000 Hz).
+
+### What are Q-codes in amateur radio?
+Q-codes are three-letter codes beginning with Q that abbreviate common questions and answers in radio communication. For example, QTH means "What is your location?", QRM means interference, QRP means low power, and QSL means "I acknowledge receipt". A full list is included on this page.
+
+### Is this Morse code trainer free, and does it need an account?
+Yes. The trainer is free, requires no sign-up, and stores progress (accuracy, streak, learned characters) only in your own browser's local storage. Audio is generated in the browser with the Web Audio API.
+
+## FAQ — HAM radio
+
+### What does CQ mean in amateur radio?
+CQ is a general call meaning "calling any station". Operators send "CQ CQ CQ DE [callsign] K" to invite anyone to reply; DE means "this is" and K means "go ahead".
+
+### What does 73 mean in ham radio?
+73 means "best regards" and is the standard friendly sign-off at the end of a contact. 88 means "love and kisses" and is used between close friends or spouses.
+
+### What does an RST report of 599 mean?
+RST stands for Readability (1–5), Signal strength (1–9), and Tone (1–9, CW only). 599 is the best possible report: perfectly readable, extremely strong signal, perfect tone. In CW, 5NN is often sent instead, where N stands for 9.
+
+### How do I make my first amateur radio contact?
+Listen first to make sure the frequency is free, call "CQ CQ CQ DE [your callsign] K", wait for an answer, exchange RST reports, names, and locations (QTH), and finish with 73 and your callsign.
+
+### Do I need a license to transmit on amateur radio?
+In almost every country you need an amateur radio license and a personal callsign before transmitting. Listening does not require a license. Check the rules of your national regulator; this guide was written with AI assistance and is not a substitute for official regulations.
+

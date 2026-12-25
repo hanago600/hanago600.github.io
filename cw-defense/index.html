@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" data-i18n-content="page_desc_defense" content="Play CW Barrage Defense, a free browser arcade game to master Morse code by keying dots &amp; dashes or copying real-time CW audio against incoming waves and bosses.">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0a0a0f">
+    <title data-i18n="page_title_defense">CW Barrage Defense — Arcade Morse Code Game | Learn Hub</title>
+    <link rel="canonical" href="https://apps.starrylabs.dev/cw-defense/">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Learn Hub">
+    <meta property="og:title" content="CW Barrage Defense — Arcade Morse Code Game">
+    <meta property="og:description" content="Defend your radio tower by keying Morse code or copying CW audio against incoming waves, HAM carriers, and Boss cruisers.">
+    <meta property="og:url" content="https://apps.starrylabs.dev/cw-defense/">
+    <meta property="og:image" content="https://apps.starrylabs.dev/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="zh_CN">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="CW Barrage Defense — Arcade Morse Code Game">
+    <meta name="twitter:description" content="Free browser Morse code arcade defense game with Send and Listen modes, Straight Key support, HAM carriers, and Boss waves.">
+    <meta name="twitter:image" content="https://apps.starrylabs.dev/assets/og-image.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./css/styles.css?v=20">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "CW Barrage Defense",
+          "url": "https://apps.starrylabs.dev/cw-defense/",
+          "description": "Free arcade Morse code defense game where players intercept incoming radio targets by keying dots and dashes (Send Defense) or copying real-time Web Audio CW signals (Listen Defense).",
+          "applicationCategory": "GameApplication",
+          "operatingSystem": "Web Browser",
+          "isAccessibleForFree": true,
+          "inLanguage": ["en", "zh-CN"],
+          "image": "https://apps.starrylabs.dev/assets/og-image.png",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Learn Hub",
+              "item": "https://apps.starrylabs.dev/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "CW Barrage Defense",
+              "item": "https://apps.starrylabs.dev/cw-defense/"
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How do you play CW Barrage Defense?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Choose Send Defense to key the Morse code (dots and dashes) of descending targets and press Fire, or choose Listen Defense to hear the locked target's CW tone and type the matching letter or digit before it breaches your shield."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does CW Barrage Defense support Straight Key mode and mobile touchscreens?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Send Defense offers both a Dot/Dash arcade pad and a Straight Key mode (short tap under 220ms for a dot, hold 220ms or longer for a dash with live CW sidetone), and works on desktop keyboards as well as mobile touchscreens."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do waves, combos, and the EMP Pulse work?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Waves start with short letters (E, T, I, A, N, M) and progressively unlock the full alphabet, numbers, multi-character HAM carriers (such as CQ, 73, and QTH), and Boss cruisers every 5 waves. Consecutive hits raise your combo multiplier up to 5x and charge the EMP Pulse to clear non-boss targets."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+    <!-- Ambient Background -->
+    <div class="ambient-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="glass-header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon" aria-hidden="true">📡</div>
+                <div class="logo-text">
+                    <span class="logo-title" data-i18n="defense_logo_title">CW Defense</span>
+                    <span class="logo-subtitle" data-i18n="defense_logo_subtitle">Morse Arcade</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <a href="../" class="home-btn" title="Back to Home" aria-label="Back to Home">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    <span data-i18n="nav_home">Home</span>
+                </a>
+                <select class="lang-select" id="lang-select" aria-label="Select language">
+                    <option value="en">EN</option>
+                    <option value="zh">中文</option>
+                </select>
+                <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="5"/>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <div class="defense-hero">
+            <h1 class="defense-page-title" data-i18n="defense_hero_title">CW Barrage Defense</h1>
+            <p class="defense-page-desc" data-i18n="defense_hero_desc">Intercept incoming signals by keying Morse code or copying CW audio before they breach your shield.</p>
+        </div>
+
+        <section class="arcade-cabinet glass-card" aria-label="CW Barrage Defense Game">
+            <!-- HUD -->
+            <div class="hud-bar">
+                <div class="hud-pill">
+                    <span class="hud-label" data-i18n="defense_hud_score">Score</span>
+                    <span class="hud-value" id="hud-score">0</span>
+                </div>
+                <div class="hud-pill">
+                    <span class="hud-label" data-i18n="defense_hud_wave">Wave</span>
+                    <span class="hud-value" id="hud-wave">1</span>
+                </div>
+                <div class="hud-pill hud-combo-pill" id="hud-combo-pill" data-tier="0">
+                    <div class="hud-label-row">
+                        <span class="hud-label" data-i18n="defense_hud_combo">Combo</span>
+                        <span class="combo-tier-tag" id="hud-combo-tier" data-i18n="defense_tier_0">Standard</span>
+                    </div>
+                    <span class="hud-value" id="hud-combo">0 (x1)</span>
+                    <div class="combo-progress-track" aria-hidden="true">
+                        <div class="combo-progress-fill" id="hud-combo-progress"></div>
+                    </div>
+                </div>
+                <div class="hud-pill">
+                    <span class="hud-label" data-i18n="defense_hud_shields">Shields</span>
+                    <div class="hud-shields" id="hud-shields" aria-label="Shields remaining"></div>
+                </div>
+                <div class="hud-pill">
+                    <span class="hud-label" data-i18n="defense_hud_emp">EMP</span>
+                    <div class="emp-meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hud-emp-bar">
+                        <div class="emp-meter-fill" id="hud-emp-fill"></div>
+                    </div>
+                </div>
+                <div class="hud-actions">
+                    <button type="button" class="hud-icon-btn" id="btn-mute" aria-label="Mute Audio" title="Mute Audio">
+                        <svg class="icon-vol-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        </svg>
+                        <svg class="icon-vol-off hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                            <line x1="23" y1="9" x2="17" y2="15"/>
+                            <line x1="17" y1="9" x2="23" y2="15"/>
+                        </svg>
+                    </button>
+                    <button type="button" class="hud-icon-btn" id="btn-pause" aria-label="Pause" title="Pause">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="6" y="4" width="4" height="16"/>
+                            <rect x="14" y="4" width="4" height="16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Canvas Stage + Overlays -->
+            <div class="stage-wrapper" id="stage-wrapper">
+                <canvas id="defense-canvas" aria-label="CW Defense Radar Battlefield"></canvas>
+
+                <!-- Start Overlay -->
+                <div class="stage-overlay" id="overlay-start">
+                    <div class="overlay-card">
+                        <h2 class="overlay-title" data-i18n="defense_start_title">Defend the Radio Tower</h2>
+                        <p class="overlay-subtitle" data-i18n="defense_start_subtitle">Choose your mission mode and difficulty to begin.</p>
+
+                        <div class="option-group">
+                            <span class="option-label" data-i18n="defense_mode_label">Mission Mode</span>
+                            <div class="segmented-grid" role="group" aria-label="Mission Mode">
+                                <button type="button" class="seg-btn active" data-select-mode="send">
+                                    <span data-i18n="defense_mode_send">Send Defense</span>
+                                    <small data-i18n="defense_mode_send_desc">Read targets &amp; key Morse</small>
+                                </button>
+                                <button type="button" class="seg-btn" data-select-mode="listen">
+                                    <span data-i18n="defense_mode_listen">Listen Defense</span>
+                                    <small data-i18n="defense_mode_listen_desc">Copy CW audio &amp; type chars</small>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="option-group">
+                            <span class="option-label" data-i18n="defense_diff_label">Difficulty</span>
+                            <div class="segmented-grid cols-3" role="group" aria-label="Difficulty">
+                                <button type="button" class="seg-btn" data-select-diff="cadet" data-i18n="defense_diff_cadet">Cadet</button>
+                                <button type="button" class="seg-btn active" data-select-diff="operator" data-i18n="defense_diff_operator">Operator</button>
+                                <button type="button" class="seg-btn" data-select-diff="dx" data-i18n="defense_diff_dx">DX Contest</button>
+                            </div>
+                        </div>
+
+                        <div class="toggle-list">
+                            <label class="toggle-chip" id="wrap-opt-hints">
+                                <input type="checkbox" id="opt-hints">
+                                <span data-i18n="defense_opt_hints">Show Morse Hints (0.8x score)</span>
+                            </label>
+                            <label class="toggle-chip" id="wrap-opt-autofire">
+                                <input type="checkbox" id="opt-autofire">
+                                <span data-i18n="defense_opt_autofire">Auto-Fire on Pause</span>
+                            </label>
+                            <label class="toggle-chip">
+                                <input type="checkbox" id="opt-qrn">
+                                <span data-i18n="defense_opt_qrn">QRN Radio Static</span>
+                            </label>
+                        </div>
+
+                        <div class="inline-sliders">
+                            <div class="mini-slider-group">
+                                <div class="mini-slider-head">
+                                    <label for="defense-wpm" data-i18n="settings_speed">Speed</label>
+                                    <strong id="defense-wpm-val">15 WPM</strong>
+                                </div>
+                                <input type="range" id="defense-wpm" min="5" max="40" value="15">
+                            </div>
+                            <div class="mini-slider-group">
+                                <div class="mini-slider-head">
+                                    <label for="defense-freq" data-i18n="settings_tone">Tone</label>
+                                    <strong id="defense-freq-val">800 Hz</strong>
+                                </div>
+                                <input type="range" id="defense-freq" min="400" max="1000" value="800">
+                            </div>
+                        </div>
+
+                        <div class="start-best-strip" id="start-best-strip"></div>
+
+                        <button type="button" class="primary-btn" id="btn-launch">
+                            <span data-i18n="defense_btn_launch">Launch Mission</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pause Overlay -->
+                <div class="stage-overlay hidden" id="overlay-pause">
+                    <div class="overlay-card">
+                        <h2 class="overlay-title" data-i18n="defense_paused_title">Mission Paused</h2>
+                        <p class="overlay-subtitle" data-i18n="defense_paused_desc">Press Resume or Esc to continue defending the tower.</p>
+                        <div class="overlay-actions">
+                            <button type="button" class="primary-btn" id="btn-resume" data-i18n="defense_btn_resume">Resume Mission</button>
+                            <button type="button" class="secondary-btn" id="btn-restart-pause" data-i18n="defense_btn_restart">Restart</button>
+                            <button type="button" class="secondary-btn" id="btn-menu-pause" data-i18n="defense_btn_menu">Mission Setup</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Over Debrief Overlay -->
+                <div class="stage-overlay hidden" id="overlay-gameover">
+                    <div class="overlay-card">
+                        <span class="record-badge hidden" id="gameover-record-badge" data-i18n="defense_new_record">New Best Score!</span>
+                        <h2 class="overlay-title" data-i18n="defense_gameover_title">Shields Breached</h2>
+                        <div class="debrief-grid">
+                            <div class="debrief-stat">
+                                <span class="debrief-stat-val" id="debrief-score">0</span>
+                                <span class="debrief-stat-lbl" data-i18n="defense_stat_score">Final Score</span>
+                            </div>
+                            <div class="debrief-stat">
+                                <span class="debrief-stat-val" id="debrief-wave">1</span>
+                                <span class="debrief-stat-lbl" data-i18n="defense_stat_wave">Wave Reached</span>
+                            </div>
+                            <div class="debrief-stat">
+                                <span class="debrief-stat-val" id="debrief-accuracy">100%</span>
+                                <span class="debrief-stat-lbl" data-i18n="defense_stat_accuracy">Accuracy</span>
+                            </div>
+                            <div class="debrief-stat">
+                                <span class="debrief-stat-val" id="debrief-combo">0</span>
+                                <span class="debrief-stat-lbl" data-i18n="defense_stat_combo">Best Combo</span>
+                            </div>
+                        </div>
+
+                        <div class="missed-box">
+                            <div class="missed-title" data-i18n="defense_missed_title">Missed Characters (tap to hear)</div>
+                            <div class="missed-chips" id="debrief-missed-list"></div>
+                        </div>
+
+                        <div class="overlay-actions">
+                            <button type="button" class="primary-btn" id="btn-retry" data-i18n="btn_try_again">Try Again</button>
+                            <button type="button" class="secondary-btn" id="btn-menu-over" data-i18n="defense_btn_menu">Mission Setup</button>
+                        </div>
+                        <a href="../morse/" class="secondary-btn" data-i18n="defense_practice_cta">Practice in Morse Trainer →</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control Deck -->
+            <div class="control-deck">
+                <div class="deck-status-row">
+                    <div class="buffer-display" id="buffer-display" aria-live="polite">
+                        <span class="placeholder" data-i18n="defense_buffer_placeholder">Key dots &amp; dashes...</span>
+                    </div>
+                    <div class="key-mode-switch" id="key-mode-switch" role="group" aria-label="Input mode">
+                        <button type="button" class="key-mode-btn active" data-key-mode="pad" data-i18n="input_mode_pad">Dot / Dash</button>
+                        <button type="button" class="key-mode-btn" data-key-mode="auto" data-i18n="input_mode_auto">Auto Fire</button>
+                        <button type="button" class="key-mode-btn" data-key-mode="straight" data-i18n="input_mode_straight">Straight Key</button>
+                    </div>
+                </div>
+
+                <!-- Send Mode Pad -->
+                <div class="send-pad-grid" id="controls-send">
+                    <button type="button" class="arcade-btn dot" id="btn-dot">
+                        <span class="btn-glyph">•</span>
+                        <span class="btn-lbl" data-i18n="btn_dot">Dot</span>
+                    </button>
+                    <button type="button" class="arcade-btn dash" id="btn-dash">
+                        <span class="btn-glyph">−</span>
+                        <span class="btn-lbl" data-i18n="btn_dash">Dash</span>
+                    </button>
+                    <button type="button" class="arcade-btn straight-key hidden" id="btn-straight-key">
+                        <span class="btn-glyph">●</span>
+                        <span class="btn-lbl" data-i18n="btn_straight_key_hint">Tap = Dot · Hold = Dash</span>
+                    </button>
+                    <button type="button" class="arcade-btn fire" id="btn-fire">
+                        <span class="btn-glyph">⚡</span>
+                        <span class="btn-lbl" data-i18n="defense_btn_fire">Fire</span>
+                    </button>
+                    <button type="button" class="arcade-btn" id="btn-backspace" aria-label="Backspace">
+                        <span class="btn-glyph">⌫</span>
+                        <span class="btn-lbl" data-i18n="btn_backspace">Delete</span>
+                    </button>
+                    <button type="button" class="arcade-btn" id="btn-clear" aria-label="Clear">
+                        <span class="btn-glyph">✕</span>
+                        <span class="btn-lbl" data-i18n="btn_clear">Clear</span>
+                    </button>
+                    <button type="button" class="arcade-btn emp" id="btn-emp" disabled>
+                        <span class="btn-glyph">◎</span>
+                        <span class="btn-lbl" data-i18n="defense_btn_emp">EMP Pulse</span>
+                    </button>
+                </div>
+
+                <!-- Listen Mode Controls -->
+                <div class="hidden" id="controls-listen">
+                    <div class="listen-actions">
+                        <button type="button" class="listen-action-btn" id="btn-replay-cw">
+                            <span>🔊</span>
+                            <span data-i18n="defense_btn_replay">Replay CW</span>
+                        </button>
+                        <button type="button" class="listen-action-btn" id="btn-next-target">
+                            <span>🎯</span>
+                            <span data-i18n="defense_btn_next_target">Next Target</span>
+                        </button>
+                        <button type="button" class="listen-action-btn emp-listen" id="btn-emp-listen" disabled>
+                            <span>◎</span>
+                            <span data-i18n="defense_btn_emp">EMP Pulse</span>
+                        </button>
+                    </div>
+                    <div class="listen-keyboard" id="listen-keyboard" aria-label="Alphanumeric answer keyboard"></div>
+                </div>
+
+                <p class="kb-shortcut-hint" id="kb-shortcut-hint" data-i18n="defense_kb_hint_send">Keys: . / F / J = Dot · - / D / K = Dash · Space / Enter = Fire · E = EMP · P = Pause</p>
+            </div>
+        </section>
+
+        <!-- Static, crawlable FAQ & Cross-links -->
+        <section class="seo-reference glass-card" id="faq" aria-labelledby="defense-faq-title">
+            <h2 id="defense-faq-title">Frequently Asked Questions</h2>
+            <p class="seo-lead">Master International Morse Code under arcade pressure with real-time Web Audio CW tones, Straight Key support, and progressive HAM radio waves.</p>
+            <details class="seo-faq-item"><summary>How do you play CW Barrage Defense?</summary><p>Choose Send Defense to key the Morse code (dots and dashes) of descending targets and press Fire, or choose Listen Defense to hear the locked target's CW tone and type the matching letter or digit before it breaches your shield.</p></details>
+            <details class="seo-faq-item"><summary>Does CW Barrage Defense support Straight Key mode and mobile touchscreens?</summary><p>Yes. Send Defense offers both a Dot/Dash arcade pad and a Straight Key mode (short tap under 220ms for a dot, hold 220ms or longer for a dash with live CW sidetone), and works on desktop keyboards as well as mobile touchscreens.</p></details>
+            <details class="seo-faq-item"><summary>How do waves, combos, and the EMP Pulse work?</summary><p>Waves start with short letters (E, T, I, A, N, M) and progressively unlock the full alphabet, numbers, multi-character HAM carriers (such as CQ, 73, and QTH), and Boss cruisers every 5 waves. Consecutive hits raise your combo multiplier up to 5x and charge the EMP Pulse to clear non-boss targets.</p></details>
+
+            <div class="cross-links">
+                <a href="../morse/" class="secondary-btn" data-i18n="defense_practice_cta">Practice in Morse Trainer →</a>
+                <a href="../ham-guide/" class="secondary-btn" data-i18n="home_guide_title">HAM Radio Guide</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass-footer">
+        <p>
+            <a href="../" data-i18n="home_title">Learn Hub</a> •
+            <a href="../morse/" data-i18n="home_morse_title">Morse</a> •
+            <a href="../ham-guide/" data-i18n="home_guide_title">HAM Radio Guide</a> •
+            <span data-i18n="home_defense_title">CW Defense</span> • <span id="footer-year"></span>
+        </p>
+    </footer>
+
+    <script src="../morse/js/morse-data.js?v=11"></script>
+    <script src="../morse/js/audio.js?v=21"></script>
+    <script src="../morse/js/i18n.js?v=15"></script>
+    <script src="../js/site-common.js?v=20"></script>
+    <script src="./js/game-engine.js?v=15"></script>
+    <script src="./js/sfx.js?v=15"></script>
+    <script src="./js/renderer.js?v=15"></script>
+    <script src="./js/app.js?v=21"></script>
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "15479ed0f17b4fe38c5a1153faad4b43"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

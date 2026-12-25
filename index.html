@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" data-i18n-content="page_desc_home" content="Free interactive learning tools: practice Morse code with real-time CW audio, flashcards, quizzes, Q-codes, and a beginner's guide to amateur (HAM) radio.">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0a0a0f">
+    <title data-i18n="page_title_home">Learn Hub — Free Morse Code Trainer &amp; HAM Radio Guide</title>
+    <link rel="canonical" href="https://apps.starrylabs.dev/">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Learn Hub">
+    <meta property="og:title" content="Learn Hub — Free Morse Code Trainer &amp; HAM Radio Guide">
+    <meta property="og:description" content="Free interactive learning tools: practice Morse code with real-time CW audio, flashcards, quizzes, Q-codes, and a beginner's guide to amateur (HAM) radio.">
+    <meta property="og:url" content="https://apps.starrylabs.dev/">
+    <meta property="og:image" content="https://apps.starrylabs.dev/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="zh_CN">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Learn Hub — Free Morse Code Trainer &amp; HAM Radio Guide">
+    <meta name="twitter:description" content="Practice Morse code with real-time CW audio, interactive charts, flashcards, quizzes, and a beginner's HAM radio guide.">
+    <meta name="twitter:image" content="https://apps.starrylabs.dev/assets/og-image.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./css/hub.css?v=10">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-readable site summary">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "Learn Hub",
+          "url": "https://apps.starrylabs.dev/",
+          "description": "Free interactive learning tools including a Morse Code Trainer with real-time CW audio and a HAM Radio Beginner's Guide.",
+          "inLanguage": ["en", "zh-CN"]
+        },
+        {
+          "@type": "CollectionPage",
+          "name": "Learn Hub — Free Morse Code Trainer & HAM Radio Guide",
+          "url": "https://apps.starrylabs.dev/",
+          "hasPart": [
+            {
+              "@type": "WebApplication",
+              "name": "Morse Code Trainer & Reference Chart",
+              "url": "https://apps.starrylabs.dev/morse/",
+              "applicationCategory": "EducationalApplication",
+              "operatingSystem": "Web Browser"
+            },
+            {
+              "@type": "Article",
+              "name": "HAM Radio Beginner's Guide",
+              "url": "https://apps.starrylabs.dev/ham-guide/"
+            },
+            {
+              "@type": "WebApplication",
+              "name": "CW Barrage Defense",
+              "url": "https://apps.starrylabs.dev/cw-defense/",
+              "applicationCategory": "GameApplication",
+              "operatingSystem": "Web Browser"
+            },
+            {
+              "@type": "WebApplication",
+              "name": "Signal Lab — Morse Code Translator & Secret Telegraph",
+              "url": "https://apps.starrylabs.dev/signal/",
+              "applicationCategory": "UtilitiesApplication",
+              "operatingSystem": "Web Browser"
+            },
+            {
+              "@type": "WebApplication",
+              "name": "Free Keyer & Live Rhythm Oscilloscope",
+              "url": "https://apps.starrylabs.dev/keyer/",
+              "applicationCategory": "EducationalApplication",
+              "operatingSystem": "Web Browser"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+    <!-- Ambient Background -->
+    <div class="ambient-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="glass-header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">🎯</span>
+                <span class="logo-title" data-i18n="home_title">Learn Hub</span>
+            </div>
+            <div class="header-actions">
+                <select class="lang-select" id="lang-select" aria-label="Select language">
+                    <option value="en">EN</option>
+                    <option value="zh">中文</option>
+                </select>
+                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"/>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="hub-container">
+        <div class="hero">
+            <h1><span data-i18n="home_hero_line1">Your Collection of</span><br><span data-i18n="home_hero_line2">Learning Tools</span></h1>
+            <p class="hero-subtitle" data-i18n="home_subtitle">Learn new skills with interactive practice</p>
+        </div>
+
+        <!-- Features Grid -->
+        <div class="features-grid">
+            <!-- Morse Card -->
+            <a href="./morse/" class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <span class="feature-icon">⚡</span>
+                </div>
+                <div class="feature-content">
+                    <h2 data-i18n="home_morse_title">Morse</h2>
+                    <p class="feature-description" data-i18n="home_morse_desc">Learn Morse Code with interactive lessons, practice modes, and HAM radio training</p>
+                    <div class="feature-meta">
+                        <span class="feature-tag" data-i18n="home_morse_tag">Communication</span>
+                        <span class="feature-link" data-i18n="home_enter">Enter →</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Free Keyer Card -->
+            <a href="./keyer/" class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <span class="feature-icon">🎛️</span>
+                </div>
+                <div class="feature-content">
+                    <h2 data-i18n="home_keyer_title">Free Keyer</h2>
+                    <p class="feature-description" data-i18n="home_keyer_desc">Freestyle straight key &amp; Iambic dual-paddle CW sandbox with live pause decoding, 1:3 ratio meter, and Canvas rhythm scope</p>
+                    <div class="feature-meta">
+                        <span class="feature-tag" data-i18n="home_keyer_tag">Sandbox</span>
+                        <span class="feature-link" data-i18n="home_enter">Enter →</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Signal Lab Card -->
+            <a href="./signal/" class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <span class="feature-icon">✉️</span>
+                </div>
+                <div class="feature-content">
+                    <h2 data-i18n="home_signal_title">Signal Lab</h2>
+                    <p class="feature-description" data-i18n="home_signal_desc">Craft stylized shareable Morse dispatch cards with live two-way translation, animated decode effects, WAV ringtones, and SOS flashlight</p>
+                    <div class="feature-meta">
+                        <span class="feature-tag" data-i18n="home_signal_tag">Telegraph</span>
+                        <span class="feature-link" data-i18n="home_enter">Enter →</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- CW Defense Card -->
+            <a href="./cw-defense/" class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <span class="feature-icon">📡</span>
+                </div>
+                <div class="feature-content">
+                    <h2 data-i18n="home_defense_title">CW Defense</h2>
+                    <p class="feature-description" data-i18n="home_defense_desc">Arcade Morse code barrage defense game — key dots &amp; dashes or copy CW audio to intercept incoming signals</p>
+                    <div class="feature-meta">
+                        <span class="feature-tag" data-i18n="home_defense_tag">Arcade Game</span>
+                        <span class="feature-link" data-i18n="home_enter">Enter →</span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- HAM Radio Guide Card -->
+            <a href="./ham-guide/" class="feature-card">
+                <div class="feature-icon-wrapper">
+                    <span class="feature-icon">📻</span>
+                </div>
+                <div class="feature-content">
+                    <h2 data-i18n="home_guide_title">HAM Radio Guide</h2>
+                    <p class="feature-description" data-i18n="home_guide_desc">Beginner's guide to amateur radio: phonetic alphabet, RST signal reports, abbreviations, and operating procedures</p>
+                    <div class="feature-meta">
+                        <span class="feature-tag" data-i18n="home_guide_tag">Reference</span>
+                        <span class="feature-link" data-i18n="home_enter">Enter →</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass-footer">
+        <p>
+            <span data-i18n="home_title">Learn Hub</span> • <span id="footer-year"></span> •
+            <a href="./morse/" data-i18n="home_morse_title">Morse</a> •
+            <a href="./keyer/" data-i18n="home_keyer_title">Free Keyer</a> •
+            <a href="./signal/" data-i18n="home_signal_title">Signal Lab</a> •
+            <a href="./cw-defense/" data-i18n="home_defense_title">CW Defense</a> •
+            <a href="./ham-guide/" data-i18n="home_guide_title">HAM Radio Guide</a>
+        </p>
+    </footer>
+
+    <script src="./morse/js/i18n.js?v=18"></script>
+    <script src="./js/site-common.js?v=10"></script>
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "15479ed0f17b4fe38c5a1153faad4b43"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

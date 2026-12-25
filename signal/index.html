@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" data-i18n-content="page_desc_signal" content="Create and share stylized encrypted Morse code dispatch cards with live two-way translation, multiple card themes and decode effects, WAV ringtone export, and full-screen SOS flashlight signaling.">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0a0a0f">
+    <title data-i18n="page_title_signal">Signal Lab — Shareable Morse Dispatch Cards, Translator &amp; WAV/Light Studio | Learn Hub</title>
+    <link rel="canonical" href="https://apps.starrylabs.dev/signal/">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Learn Hub">
+    <meta property="og:title" content="Signal Lab — Incoming Morse Dispatch Card">
+    <meta property="og:description" content="Open an encrypted Morse dispatch card that plays CW audio and decodes live, or craft your own stylized card, WAV ringtone, or optical signal.">
+    <meta property="og:url" content="https://apps.starrylabs.dev/signal/">
+    <meta property="og:image" content="https://apps.starrylabs.dev/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="zh_CN">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Signal Lab — Incoming Morse Dispatch Card">
+    <meta name="twitter:description" content="Craft stylized Morse dispatch cards with live decode animations, bidirectional translation, WAV audio export, and full-screen SOS flashlight signaling.">
+    <meta name="twitter:image" content="https://apps.starrylabs.dev/assets/og-image.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./css/styles.css?v=20">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "Signal Lab — Shareable Morse Dispatch Cards & CW Studio",
+          "url": "https://apps.starrylabs.dev/signal/",
+          "description": "Zero-backend shareable Morse code dispatch card studio with live bidirectional translation, 5 visual card styles, 4 animated decode effects, AES-128-GCM encrypted URL links, 16-bit PCM WAV export, and full-screen optical flashlight signaling.",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "Web Browser",
+          "isAccessibleForFree": true,
+          "inLanguage": ["en", "zh-CN"],
+          "image": "https://apps.starrylabs.dev/assets/og-image.png",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "featureList": [
+            "WYSIWYG shareable Morse dispatch cards with 5 visual styles and 4 live decode effects",
+            "Real-time bidirectional Text to Morse and Morse to Text input directly on the card",
+            "Encrypted shareable links stored strictly in URL hash fragments with zero backend",
+            "Pure JavaScript 44.1 kHz 16-bit mono PCM WAV audio export",
+            "Full-screen black-and-white optical flashlight mode with SOS preset and loop toggle"
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Learn Hub",
+              "item": "https://apps.starrylabs.dev/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Signal Lab",
+              "item": "https://apps.starrylabs.dev/signal/"
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How do Signal Lab secret dispatch links work without a backend?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "When you generate a dispatch link, your browser creates a fresh random 128-bit AES-GCM key and encrypts your message locally using the Web Crypto API. Both the channel key and encrypted transmission are stored in the URL hash fragment (#ch=...&tx=...), which browsers never send to a server."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I export Morse code as a WAV ringtone?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Signal Lab renders standard 44.1 kHz 16-bit mono PCM WAV audio directly in your browser with smooth raised-cosine tone envelopes matching your selected WPM speed and frequency, ready to save or use as a notification tone or ringtone."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does Screen Flashlight signal mode work?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Flashlight mode alternates your full screen between bright white and pure black using International Morse (PARIS) timing. It includes a one-tap SOS beacon preset, optional looping, optional synchronized audio, and works on mobile and desktop browsers without camera permissions."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+    <!-- Ambient Background -->
+    <div class="ambient-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="glass-header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+                        <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+                        <circle cx="12" cy="12" r="2" fill="currentColor"/>
+                        <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+                        <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-title" data-i18n="signal_logo_title">Signal Lab</span>
+                    <span class="logo-subtitle" data-i18n="signal_logo_subtitle">Morse Dispatch Cards</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <a href="../" class="home-btn" title="Back to Home" aria-label="Back to Home">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    <span data-i18n="nav_home">Home</span>
+                </a>
+                <select class="lang-select" id="lang-select" aria-label="Select language">
+                    <option value="en">EN</option>
+                    <option value="zh">中文</option>
+                </select>
+                <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="5"/>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <div class="signal-hero">
+            <h1 class="signal-page-title" data-i18n="signal_hero_title">Signal Lab</h1>
+            <p class="signal-page-desc" data-i18n="signal_hero_desc">Craft a stylized Morse dispatch card — write text or Morse directly on the card, choose a visual theme and decode effect, then share or export.</p>
+        </div>
+
+        <!-- Audio Blocked Recovery Notice -->
+        <div class="audio-blocked-banner hidden" id="audio-blocked-banner" role="status">
+            <span data-i18n="audio_blocked_hint">Audio was paused by your browser. Tap Play to enable sound.</span>
+            <button type="button" class="secondary-btn compact-btn" id="btn-enable-audio" data-i18n="btn_enable_audio">Enable Audio</button>
+        </div>
+
+        <!-- Card Style & Reveal Effect Pickers (visible in Composer & Preview, hidden on pure incoming links) -->
+        <section class="studio-pickers glass-card" id="studio-pickers" aria-label="Card Style and Reveal Effect">
+            <div class="picker-row">
+                <span class="picker-label" data-i18n="signal_picker_style">Card Style</span>
+                <div class="style-pills" id="style-pills" role="radiogroup" aria-label="Card style">
+                    <button type="button" class="style-pill active" data-style="telegram" aria-checked="true">
+                        <span class="swatch swatch-telegram" aria-hidden="true"></span>
+                        <span data-i18n="signal_style_telegram">Vintage Telegram</span>
+                    </button>
+                    <button type="button" class="style-pill" data-style="crt" aria-checked="false">
+                        <span class="swatch swatch-crt" aria-hidden="true"></span>
+                        <span data-i18n="signal_style_crt">Phosphor CRT</span>
+                    </button>
+                    <button type="button" class="style-pill" data-style="postcard" aria-checked="false">
+                        <span class="swatch swatch-postcard" aria-hidden="true"></span>
+                        <span data-i18n="signal_style_postcard">Starlight</span>
+                    </button>
+                    <button type="button" class="style-pill" data-style="blueprint" aria-checked="false">
+                        <span class="swatch swatch-blueprint" aria-hidden="true"></span>
+                        <span data-i18n="signal_style_blueprint">Blueprint</span>
+                    </button>
+                    <button type="button" class="style-pill" data-style="wax" aria-checked="false">
+                        <span class="swatch swatch-wax" aria-hidden="true"></span>
+                        <span data-i18n="signal_style_wax">Wax Seal</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="picker-row">
+                <span class="picker-label" data-i18n="signal_picker_effect">Decode Effect</span>
+                <div class="effect-pills" id="effect-pills" role="radiogroup" aria-label="Decode effect">
+                    <button type="button" class="effect-pill active" data-effect="typewriter" aria-checked="true">
+                        <span class="effect-icon" aria-hidden="true">⌨</span>
+                        <span data-i18n="signal_effect_typewriter">Typewriter</span>
+                    </button>
+                    <button type="button" class="effect-pill" data-effect="scramble" aria-checked="false">
+                        <span class="effect-icon" aria-hidden="true">⌘</span>
+                        <span data-i18n="signal_effect_scramble">Cipher Decrypt</span>
+                    </button>
+                    <button type="button" class="effect-pill" data-effect="pulse" aria-checked="false">
+                        <span class="effect-icon" aria-hidden="true">✦</span>
+                        <span data-i18n="signal_effect_pulse">Signal Glow</span>
+                    </button>
+                    <button type="button" class="effect-pill" data-effect="ticker" aria-checked="false">
+                        <span class="effect-icon" aria-hidden="true">▤</span>
+                        <span data-i18n="signal_effect_ticker">Paper Tape</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Primary Interactive Dispatch Card Stage (WYSIWYG Compose + Sealed Receive) -->
+        <section class="card-stage" id="card-stage" aria-label="Interactive Morse Dispatch Card">
+            <article class="dispatch-card-shell" id="dispatch-card" data-card-style="telegram" data-card-mode="compose">
+                <div class="card-ornament-top" aria-hidden="true"></div>
+                <div class="card-wax-medallion" aria-hidden="true">✦</div>
+
+                <!-- Card Top Stamp Header -->
+                <header class="card-top-bar">
+                    <div class="card-stamp-group">
+                        <span class="card-style-stamp" id="card-style-stamp" data-i18n="signal_stamp_telegram">WESTERN CW WIRE</span>
+                        <span class="card-status-pill" id="card-status-pill" data-i18n="signal_status_draft">COMPOSING</span>
+                    </div>
+                    <div class="card-telemetry" id="card-telemetry">750 HZ · 15 WPM</div>
+                </header>
+
+                <!-- Card Station Line (Editable in Compose, Static in Receive) -->
+                <div class="card-from-bar" id="card-from-bar">
+                    <label for="dispatch-from" class="card-from-label" data-i18n="signal_tg_from_label">FROM STATION</label>
+                    <input
+                        type="text"
+                        id="dispatch-from"
+                        class="card-from-input"
+                        maxlength="24"
+                        autocomplete="off"
+                        spellcheck="false"
+                        data-i18n="signal_from_placeholder"
+                        placeholder="e.g. STARRY or W1AW (optional)"
+                    >
+                    <span class="card-from-display hidden" id="telegram-from-value"></span>
+                </div>
+
+                <!-- Card Signal Lamp & Live Telemetry Bar -->
+                <div class="card-lamp-bar">
+                    <div class="cw-lamp" id="card-lamp" aria-hidden="true"></div>
+                    <div class="card-lamp-info">
+                        <span class="card-lamp-char" id="monitor-active-char">—</span>
+                        <span class="card-lamp-status" id="card-lamp-status" data-i18n="signal_monitor_idle">Ready to transmit</span>
+                    </div>
+                    <span class="card-duration-tag" id="monitor-stats">0.0s · 0 chars</span>
+                </div>
+
+                <!-- COMPOSE BODY (Direct Two-Way Inputs Right on the Card) -->
+                <div class="card-compose-body" id="card-compose-body">
+                    <div class="compose-presets-bar">
+                        <div class="preset-chips" aria-label="Quick presets">
+                            <button type="button" class="preset-chip" data-preset="SOS">SOS</button>
+                            <button type="button" class="preset-chip" data-preset="HELLO WORLD">HELLO WORLD</button>
+                            <button type="button" class="preset-chip" data-preset="I LOVE YOU">I LOVE YOU</button>
+                            <button type="button" class="preset-chip" data-preset="CQ CQ DE STARRY">CQ CQ</button>
+                        </div>
+                        <button type="button" class="card-mini-btn" id="btn-clear-all" data-i18n="btn_clear">Clear</button>
+                    </div>
+
+                    <div class="card-io-grid">
+                        <!-- Plain Text Area on Card -->
+                        <div class="card-io-box">
+                            <div class="io-box-head">
+                                <label for="text-input" class="io-box-label" data-i18n="signal_label_text">Plain Text (A–Z, 0–9)</label>
+                                <div class="io-box-tools">
+                                    <span class="char-counter" id="char-counter">0 / 500</span>
+                                    <button type="button" class="card-mini-btn" id="btn-copy-text" data-i18n="signal_btn_copy">Copy</button>
+                                </div>
+                            </div>
+                            <textarea
+                                id="text-input"
+                                class="card-textarea"
+                                rows="3"
+                                maxlength="500"
+                                spellcheck="false"
+                                autocomplete="off"
+                                data-i18n="signal_placeholder_text"
+                                placeholder="Write your secret message here (e.g. HELLO WORLD)..."
+                            ></textarea>
+                        </div>
+
+                        <!-- Morse Code Area on Card -->
+                        <div class="card-io-box">
+                            <div class="io-box-head">
+                                <label for="morse-input" class="io-box-label" data-i18n="signal_label_morse">Morse Code (. - /)</label>
+                                <div class="io-box-tools">
+                                    <button type="button" class="card-mini-btn" id="btn-copy-morse" data-i18n="signal_btn_copy">Copy</button>
+                                </div>
+                            </div>
+                            <textarea
+                                id="morse-input"
+                                class="card-textarea morse-font"
+                                rows="3"
+                                spellcheck="false"
+                                autocomplete="off"
+                                autocorrect="off"
+                                autocapitalize="off"
+                                data-i18n="signal_placeholder_morse"
+                                placeholder=".... . .-.. .-.. --- / .-- --- .-. .-.. -.."
+                            ></textarea>
+                            <div class="morse-pad-row" aria-label="Morse symbol keypad">
+                                <button type="button" class="pad-key" data-morse-key="." aria-label="Dot">· <span data-i18n="btn_dot">Dot</span></button>
+                                <button type="button" class="pad-key" data-morse-key="-" aria-label="Dash">— <span data-i18n="btn_dash">Dash</span></button>
+                                <button type="button" class="pad-key" data-morse-key=" " aria-label="Letter space">␣ <span data-i18n="signal_key_gap">Gap</span></button>
+                                <button type="button" class="pad-key" data-morse-key=" / " aria-label="Word break">/ <span data-i18n="signal_key_word">Word</span></button>
+                                <button type="button" class="pad-key pad-key-del" data-morse-key="BACKSPACE" aria-label="Delete">⌫</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Non-blocking codec notice -->
+                    <div class="codec-notice hidden" id="codec-notice" role="status"></div>
+
+                    <!-- Live Signal Tape Strip -->
+                    <div class="live-tape-strip" id="studio-tape" aria-label="Live signal tape"></div>
+                </div>
+
+                <!-- RECEIVE / PREVIEW BODY (Sealed Envelope & Live Animated Decode) -->
+                <div class="card-receive-body hidden" id="card-receive-body">
+                    <div class="receive-section">
+                        <div class="io-box-label" data-i18n="signal_tg_morse_tape">CW SIGNAL TAPE</div>
+                        <div class="receive-morse-tape" id="telegram-morse-tape" aria-live="off"></div>
+                    </div>
+
+                    <div class="receive-section">
+                        <div class="receive-decoded-head">
+                            <span class="io-box-label" data-i18n="signal_tg_decoded_label">DECODED MESSAGE</span>
+                            <span class="receive-effect-tag" id="receive-effect-tag">Typewriter</span>
+                        </div>
+                        <div class="receive-decoded-stage" id="telegram-decoded-text" data-reveal-effect="typewriter" aria-live="polite">
+                            <span class="telegram-sealed-placeholder" data-i18n="signal_tg_sealed_placeholder">[ TAP RECEIVE TO DECODE TRANSMISSION ]</span>
+                        </div>
+                    </div>
+
+                    <div class="telegram-progress-track" aria-hidden="true">
+                        <div class="telegram-progress-fill" id="telegram-progress-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Card Primary Actions Footer -->
+                <footer class="card-actions-bar">
+                    <!-- Compose Mode Buttons -->
+                    <div class="card-action-group" id="compose-actions">
+                        <button type="button" class="card-primary-btn" id="btn-generate-link">
+                            <span class="btn-icon" aria-hidden="true">✉</span>
+                            <span data-i18n="signal_btn_seal_share">Seal &amp; Share Card</span>
+                        </button>
+                        <button type="button" class="card-secondary-btn" id="btn-play-cw">
+                            <span class="btn-icon" id="btn-play-icon" aria-hidden="true">▶</span>
+                            <span id="btn-play-label" data-i18n="signal_btn_play">Play CW</span>
+                        </button>
+                        <button type="button" class="card-secondary-btn" id="btn-preview-card">
+                            <span class="btn-icon" aria-hidden="true">◎</span>
+                            <span data-i18n="signal_btn_preview_card">Preview Effect</span>
+                        </button>
+                    </div>
+
+                    <!-- Receive / Preview Mode Buttons -->
+                    <div class="card-action-group hidden" id="receive-actions">
+                        <button type="button" class="card-primary-btn" id="btn-tg-receive">
+                            <span class="btn-icon" aria-hidden="true">▶</span>
+                            <span data-i18n="signal_tg_receive">Receive &amp; Decode</span>
+                        </button>
+                        <button type="button" class="card-secondary-btn" id="btn-tg-reveal">
+                            <span data-i18n="signal_tg_reveal">Reveal Now</span>
+                        </button>
+                        <button type="button" class="card-secondary-btn" id="btn-tg-compose">
+                            <span id="btn-tg-compose-label" data-i18n="signal_tg_compose_own">Create Your Own Card →</span>
+                        </button>
+                    </div>
+                </footer>
+
+                <div class="card-ornament-bottom" aria-hidden="true"></div>
+            </article>
+
+            <!-- Corrupted / Invalid Dispatch Card -->
+            <div class="dispatch-card-shell card-error hidden" id="telegram-error" data-card-style="telegram" role="alert">
+                <div class="card-ornament-top" aria-hidden="true"></div>
+                <div class="telegram-error-icon" aria-hidden="true">⚠</div>
+                <h2 id="telegram-error-title" data-i18n="signal_tg_err_title">Signal Corrupted</h2>
+                <p id="telegram-error-desc" data-i18n="signal_tg_err_desc">This dispatch link appears truncated or tampered with and could not be verified.</p>
+                <div class="card-action-group">
+                    <button type="button" class="card-primary-btn" id="btn-tg-error-back" data-i18n="signal_tg_open_lab">Open Signal Lab</button>
+                </div>
+                <div class="card-ornament-bottom" aria-hidden="true"></div>
+            </div>
+        </section>
+
+        <!-- Sealed Share Link Drawer (shown after sealing a card) -->
+        <section class="glass-card share-drawer hidden" id="dispatch-result" aria-label="Shareable Dispatch Link">
+            <div class="share-drawer-head">
+                <span class="share-drawer-title" data-i18n="signal_share_ready_title">Your Secret Card Link Is Ready</span>
+                <span class="share-drawer-sub" data-i18n="signal_share_ready_desc">Send this link to a friend — they will open your card in the exact style and decode effect you picked.</span>
+            </div>
+            <div class="dispatch-url-row">
+                <input type="text" id="dispatch-url" class="signal-input url-input" readonly aria-label="Encrypted dispatch URL">
+                <button type="button" class="primary-btn compact-btn" id="btn-copy-link" data-i18n="signal_btn_copy_link">Copy Link</button>
+            </div>
+            <div class="dispatch-result-actions">
+                <button type="button" class="secondary-btn compact-btn" id="btn-preview-telegram" data-i18n="signal_btn_preview_tg">Test Friend's View</button>
+                <button type="button" class="secondary-btn compact-btn hidden" id="btn-native-share" data-i18n="signal_btn_share">Share…</button>
+            </div>
+        </section>
+
+        <!-- Action Status Toast -->
+        <div class="action-status hidden" id="action-status" role="status"></div>
+
+        <!-- Compact Signal Output & Audio Settings Dock -->
+        <section class="glass-card utility-dock" id="utility-dock" aria-label="Signal Export and Audio Settings">
+            <div class="utility-tools-row">
+                <button type="button" class="secondary-btn utility-btn" id="btn-export-wav">
+                    <span class="btn-icon" aria-hidden="true">⬇</span>
+                    <span data-i18n="signal_btn_wav">Export WAV</span>
+                </button>
+                <button type="button" class="secondary-btn utility-btn" id="btn-open-flash">
+                    <span class="btn-icon" aria-hidden="true">☀</span>
+                    <span data-i18n="signal_btn_flash">Flashlight</span>
+                </button>
+            </div>
+
+            <!-- Collapsible Audio Settings (collapsed by default on mobile <= 768px) -->
+            <div class="settings-panel" id="settings-panel">
+                <button type="button" class="settings-toggle" id="settings-toggle" aria-expanded="false" aria-controls="settings-body">
+                    <span class="settings-toggle-title" data-i18n="signal_audio_settings">CW Audio Settings</span>
+                    <span class="settings-summary" id="settings-summary">15 WPM · 750 Hz · 60%</span>
+                    <span class="settings-chevron" aria-hidden="true">▾</span>
+                </button>
+                <div class="settings-body" id="settings-body">
+                    <div class="slider-group">
+                        <div class="slider-head">
+                            <label for="wpm-slider" data-i18n="settings_speed">Speed</label>
+                            <span id="wpm-value">15 WPM</span>
+                        </div>
+                        <input type="range" id="wpm-slider" min="5" max="40" step="1" value="15">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-head">
+                            <label for="freq-slider" data-i18n="settings_tone">Tone</label>
+                            <span id="freq-value">750 Hz</span>
+                        </div>
+                        <input type="range" id="freq-slider" min="400" max="1000" step="25" value="750">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-head">
+                            <label for="vol-slider" data-i18n="settings_volume">Volume</label>
+                            <span id="vol-value">60%</span>
+                        </div>
+                        <input type="range" id="vol-slider" min="0" max="100" step="5" value="60">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Static, Crawlable FAQ & Cross-links -->
+        <section class="seo-reference glass-card" id="faq" aria-labelledby="signal-faq-title">
+            <h2 id="signal-faq-title">Frequently Asked Questions</h2>
+            <p class="seo-lead">Create stylized shareable Morse dispatch cards with live two-way translation, animated CW decoding, 16-bit PCM WAV ringtones, and full-screen optical flashlight signaling.</p>
+            <details class="seo-faq-item"><summary>How do Signal Lab secret dispatch links work without a backend?</summary><p>When you generate a dispatch link, your browser creates a fresh random 128-bit AES-GCM key and encrypts your message locally using the Web Crypto API. Both the channel key and encrypted transmission are stored in the URL hash fragment (#ch=...&amp;tx=...), which browsers never send to a server.</p></details>
+            <details class="seo-faq-item"><summary>Can I export Morse code as a WAV ringtone?</summary><p>Yes. Signal Lab renders standard 44.1 kHz 16-bit mono PCM WAV audio directly in your browser with smooth raised-cosine tone envelopes matching your selected WPM speed and frequency, ready to save or use as a notification tone or ringtone.</p></details>
+            <details class="seo-faq-item"><summary>How does Screen Flashlight signal mode work?</summary><p>Flashlight mode alternates your full screen between bright white and pure black using International Morse (PARIS) timing. It includes a one-tap SOS beacon preset, optional looping, optional synchronized audio, and works on mobile and desktop browsers without camera permissions.</p></details>
+
+            <div class="cross-links">
+                <a href="../morse/" class="secondary-btn" data-i18n="defense_practice_cta">Practice in Morse Trainer →</a>
+                <a href="../cw-defense/" class="secondary-btn" data-i18n="home_defense_title">CW Defense</a>
+                <a href="../ham-guide/" class="secondary-btn" data-i18n="home_guide_title">HAM Radio Guide</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Full-Screen Flashlight Signal Overlay -->
+    <div class="flashlight-overlay hidden" id="flashlight-overlay" role="dialog" aria-modal="true" aria-labelledby="flash-dialog-title">
+        <div class="flash-setup-card" id="flash-setup-card">
+            <div class="flash-setup-head">
+                <h2 id="flash-dialog-title" data-i18n="signal_flash_title">Screen Flashlight Transmitter</h2>
+                <button type="button" class="icon-close-btn" id="btn-flash-close" aria-label="Close flashlight mode">✕</button>
+            </div>
+
+            <div class="flash-warning" role="note">
+                <span aria-hidden="true">⚡</span>
+                <p data-i18n="signal_flash_warning">Photosensitivity notice: This mode rapidly flashes the entire screen between bright white and pure black. Tap anywhere or press Esc at any time to stop immediately.</p>
+            </div>
+
+            <div class="flash-options">
+                <div class="flash-source-group" role="radiogroup" aria-label="Flashlight message source">
+                    <button type="button" class="flash-source-btn active" id="flash-src-custom" data-source="custom" data-i18n="signal_flash_src_custom">Current Message</button>
+                    <button type="button" class="flash-source-btn" id="flash-src-sos" data-source="sos">SOS (··· ——— ···)</button>
+                </div>
+
+                <div class="flash-preview-msg" id="flash-preview-msg">SOS</div>
+
+                <div class="slider-group">
+                    <div class="slider-head">
+                        <label for="flash-wpm-slider" data-i18n="signal_flash_speed">Optical Speed</label>
+                        <span id="flash-wpm-value">10 WPM</span>
+                    </div>
+                    <input type="range" id="flash-wpm-slider" min="5" max="20" step="1" value="10">
+                </div>
+
+                <div class="flash-toggles">
+                    <label class="toggle-chip">
+                        <input type="checkbox" id="flash-loop" checked>
+                        <span data-i18n="signal_flash_loop">Loop continuously</span>
+                    </label>
+                    <label class="toggle-chip">
+                        <input type="checkbox" id="flash-audio">
+                        <span data-i18n="signal_flash_audio">Sync CW audio</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="flash-setup-actions">
+                <button type="button" class="primary-btn" id="btn-flash-start" data-i18n="signal_flash_start">Start Flashing</button>
+                <button type="button" class="secondary-btn" id="btn-flash-cancel" data-i18n="signal_flash_cancel">Cancel</button>
+            </div>
+        </div>
+
+        <div class="flash-beacon hidden" id="flash-beacon" tabindex="0">
+            <div class="flash-beacon-hud">
+                <span class="flash-beacon-char" id="flash-beacon-char">SOS</span>
+                <span class="flash-beacon-hint" data-i18n="signal_flash_stop_hint">Tap anywhere or press Esc to stop</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="glass-footer">
+        <p>
+            <a href="../" data-i18n="home_title">Learn Hub</a> •
+            <a href="../morse/" data-i18n="home_morse_title">Morse</a> •
+            <a href="../cw-defense/" data-i18n="home_defense_title">CW Defense</a> •
+            <a href="../ham-guide/" data-i18n="home_guide_title">HAM Radio Guide</a> •
+            <span data-i18n="home_signal_title">Signal Lab</span> • <span id="footer-year"></span>
+        </p>
+    </footer>
+
+    <script src="../morse/js/morse-data.js?v=11"></script>
+    <script src="../morse/js/i18n.js?v=17"></script>
+    <script src="../js/site-common.js?v=20"></script>
+    <script src="./js/morse-codec.js?v=17"></script>
+    <script src="./js/dispatch-crypto.js?v=17"></script>
+    <script src="./js/wav-encoder.js?v=17"></script>
+    <script src="./js/app.js?v=21"></script>
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "15479ed0f17b4fe38c5a1153faad4b43"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

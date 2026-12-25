@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" data-i18n-content="page_desc_morse" content="Free interactive Morse code trainer with an A–Z &amp; 0–9 reference chart, real-time audio, encoding &amp; decoding drills, flashcards, speed quizzes, and HAM radio CW Q-code practice.">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0f0f23">
+    <base href="./">
+    <title data-i18n="page_title_morse">Morse Code Trainer &amp; Reference Chart | Learn &amp; Practice CW — Learn Hub</title>
+    <link rel="canonical" href="https://apps.starrylabs.dev/morse/">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Learn Hub">
+    <meta property="og:title" content="Morse Code Trainer &amp; Reference Chart | Learn &amp; Practice CW">
+    <meta property="og:description" content="Interactive Morse code reference chart (A–Z, 0–9) with real-time CW audio, encode/decode drills, flashcards, speed quizzes, and HAM radio Q-code &amp; QSO practice.">
+    <meta property="og:url" content="https://apps.starrylabs.dev/morse/">
+    <meta property="og:image" content="https://apps.starrylabs.dev/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="zh_CN">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Morse Code Trainer &amp; Reference Chart | Learn &amp; Practice CW">
+    <meta name="twitter:description" content="Interactive Morse code chart (A–Z, 0–9), real-time CW audio, encode/decode drills, flashcards, quizzes, and HAM radio Q-code practice.">
+    <meta name="twitter:image" content="https://apps.starrylabs.dev/assets/og-image.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./css/styles.css?v=20">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "Morse Code Trainer & Reference Chart",
+          "url": "https://apps.starrylabs.dev/morse/",
+          "description": "Free interactive Morse code trainer with an A–Z and 0–9 reference chart, real-time Web Audio CW tones, encoding and decoding practice, flashcards, speed quizzes, and HAM radio Q-codes, prosigns, callsigns, and QSO simulations.",
+          "applicationCategory": "EducationalApplication",
+          "operatingSystem": "Web Browser",
+          "isAccessibleForFree": true,
+          "inLanguage": [
+            "en",
+            "zh-CN"
+          ],
+          "image": "https://apps.starrylabs.dev/assets/og-image.png",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "featureList": [
+            "Interactive A-Z and 0-9 International Morse Code Reference Chart",
+            "Real-time Web Audio CW playback with adjustable WPM speed and frequency",
+            "Encode and Decode practice drills",
+            "Flashcards and Speed Quiz",
+            "HAM Radio Q-Codes, Prosigns, Callsigns, Abbreviations, and two-way CW QSO simulation"
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Learn Hub",
+              "item": "https://apps.starrylabs.dev/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Morse Code Trainer",
+              "item": "https://apps.starrylabs.dev/morse/"
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is Morse code?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Morse code is a method of encoding text as sequences of short signals (dots) and long signals (dashes). International Morse Code, standardized in 1865 and still used in amateur (HAM) radio as CW (continuous wave), assigns a unique pattern to each letter A–Z and digit 0–9. For example, A is .- and S is ..."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What is the Morse code for SOS?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "SOS is ...---... (three dots, three dashes, three dots), sent as a single continuous prosign with no gaps between the letters."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How is Morse code timed?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "One dash equals three dots. The gap between dots and dashes inside a letter is one dot length, the gap between letters is three dot lengths, and the gap between words is seven dot lengths."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What is the fastest way to learn Morse code?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Learn by sound rather than by memorizing the written dots and dashes. Practice a few minutes every day, start with a few characters and add more as you reach about 90% accuracy, and copy at a character speed of 15 WPM or more with extra spacing between characters (the Farnsworth method). The trainer on this site supports adjustable speed (5–40 WPM) and tone (400–1000 Hz)."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What are Q-codes in amateur radio?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Q-codes are three-letter codes beginning with Q that abbreviate common questions and answers in radio communication. For example, QTH means \"What is your location?\", QRM means interference, QRP means low power, and QSL means \"I acknowledge receipt\". A full list is included on this page."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is this Morse code trainer free, and does it need an account?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. The trainer is free, requires no sign-up, and stores progress (accuracy, streak, learned characters) only in your own browser's local storage. Audio is generated in the browser with the Web Audio API."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+    <!-- Ambient Background -->
+    <div class="ambient-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="glass-header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <span class="pulse-dot"></span>
+                    <span class="pulse-dash"></span>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-title">Morse</span>
+                    <span class="logo-subtitle" data-i18n="morse_subtitle">Learn Morse Code</span>
+                </div>
+            </div>
+            <a href="../" class="home-btn" title="Back to Home">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                    <polyline points="9 22 9 12 15 12 15 22"/>
+                </svg>
+                <span data-i18n="nav_home">Home</span>
+            </a>
+            <div class="header-actions">
+                <select class="lang-select" id="lang-select" aria-label="Select language">
+                    <option value="en">EN</option>
+                    <option value="zh">中文</option>
+                </select>
+                <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"/>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav-bar" aria-label="Practice modes">
+        <div class="nav-container">
+            <button type="button" class="nav-item active" data-mode="learn" aria-label="Learn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                </svg>
+                <span data-i18n="nav_learn">Learn</span>
+            </button>
+            <button type="button" class="nav-item" data-mode="encode" aria-label="Encode">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+                    <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+                    <path d="M2 2l7.586 7.586"/>
+                    <circle cx="11" cy="11" r="2"/>
+                </svg>
+                <span data-i18n="nav_encode">Encode</span>
+            </button>
+            <button type="button" class="nav-item" data-mode="decode" aria-label="Decode">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+                </svg>
+                <span data-i18n="nav_decode">Decode</span>
+            </button>
+            <button type="button" class="nav-item" data-mode="flashcards" aria-label="Cards">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="2" y="7" width="16" height="13" rx="2"/>
+                    <path d="M6 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/>
+                </svg>
+                <span data-i18n="nav_flashcards">Cards</span>
+            </button>
+            <button type="button" class="nav-item" data-mode="quiz" aria-label="Quiz">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <span data-i18n="nav_quiz">Quiz</span>
+            </button>
+            <button type="button" class="nav-item" data-mode="practiceall" aria-label="All">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+                </svg>
+                <span data-i18n="nav_practiceall">All</span>
+            </button>
+            <button type="button" class="nav-item" data-mode="ham" aria-label="HAM">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+                    <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+                    <circle cx="12" cy="12" r="2"/>
+                    <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+                    <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
+                </svg>
+                <span data-i18n="nav_ham">HAM</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <!-- Settings Panel -->
+        <section class="settings-card glass-card" id="settings-card">
+            <button type="button" class="settings-toggle" id="settings-toggle" aria-expanded="false" aria-controls="settings-panel">
+                <span class="settings-toggle-left">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="4" y1="21" x2="4" y2="14"/>
+                        <line x1="4" y1="10" x2="4" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="12"/>
+                        <line x1="12" y1="8" x2="12" y2="3"/>
+                        <line x1="20" y1="21" x2="20" y2="16"/>
+                        <line x1="20" y1="12" x2="20" y2="3"/>
+                        <line x1="1" y1="14" x2="7" y2="14"/>
+                        <line x1="9" y1="8" x2="15" y2="8"/>
+                        <line x1="17" y1="16" x2="23" y2="16"/>
+                    </svg>
+                    <span class="settings-summary" id="settings-summary">15 WPM · 800 Hz · 50%</span>
+                </span>
+                <svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </button>
+            <div class="settings-panel" id="settings-panel">
+                <div class="setting-group">
+                    <label class="setting-label" for="wpm-slider">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                        </svg>
+                        <span data-i18n="settings_speed">Speed</span>
+                    </label>
+                    <div class="slider-container">
+                        <input type="range" id="wpm-slider" min="5" max="40" value="15">
+                        <span class="slider-value" id="wpm-value">15 WPM</span>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <label class="setting-label" for="freq-slider">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M9 18V5l12-2v13"/>
+                            <circle cx="6" cy="18" r="3"/>
+                            <circle cx="18" cy="16" r="3"/>
+                        </svg>
+                        <span data-i18n="settings_tone">Tone</span>
+                    </label>
+                    <div class="slider-container">
+                        <input type="range" id="freq-slider" min="400" max="1000" value="800">
+                        <span class="slider-value" id="freq-value">800 Hz</span>
+                    </div>
+                </div>
+                <div class="setting-group">
+                    <label class="setting-label" for="volume-slider">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        </svg>
+                        <span data-i18n="settings_volume">Volume</span>
+                    </label>
+                    <div class="slider-container">
+                        <input type="range" id="volume-slider" min="0" max="100" value="50">
+                        <span class="slider-value" id="volume-value">50%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Audio Unlock Prompt (shown if mobile browser blocks autoplay) -->
+        <div class="audio-unlock-banner hidden" id="audio-unlock-banner" role="status">
+            <span data-i18n="audio_blocked_hint">Audio was paused by your browser. Tap Play to enable sound.</span>
+            <button type="button" class="audio-unlock-btn" id="btn-unlock-audio" data-i18n="btn_enable_audio">Enable Audio</button>
+        </div>
+
+        <!-- Stats Bar -->
+        <section class="stats-container">
+            <div class="stat-item glass-card">
+                <div class="stat-icon accuracy">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-accuracy">0%</span>
+                    <span class="stat-label" data-i18n="stat_accuracy">Accuracy</span>
+                </div>
+            </div>
+            <div class="stat-item glass-card">
+                <div class="stat-icon streak">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                    </svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-streak">0</span>
+                    <span class="stat-label" data-i18n="stat_streak">Streak</span>
+                </div>
+            </div>
+            <div class="stat-item glass-card">
+                <div class="stat-icon best">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-best">0</span>
+                    <span class="stat-label" data-i18n="stat_best">Best</span>
+                </div>
+            </div>
+            <div class="stat-item glass-card">
+                <div class="stat-icon learned">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-learned">0</span>
+                    <span class="stat-label" data-i18n="stat_learned">Learned</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Learn Mode -->
+        <section id="mode-learn" class="mode-section active">
+            <div class="section-header">
+                <h1 data-i18n="learn_title">Morse Code Reference Chart</h1>
+                <p class="section-desc" data-i18n="learn_desc">Click any character to hear its sound. Track your progress as you learn.</p>
+            </div>
+            <div class="chart-container glass-card" id="morse-chart">
+                <div class="chart-grid">
+                    <div class="chart-column">
+                        <h3>A - M</h3>
+                        <div class="chart-item" data-char="A"><span class="char">A</span><span class="morse">.-</span></div>
+                        <div class="chart-item" data-char="B"><span class="char">B</span><span class="morse">-...</span></div>
+                        <div class="chart-item" data-char="C"><span class="char">C</span><span class="morse">-.-.</span></div>
+                        <div class="chart-item" data-char="D"><span class="char">D</span><span class="morse">-..</span></div>
+                        <div class="chart-item" data-char="E"><span class="char">E</span><span class="morse">.</span></div>
+                        <div class="chart-item" data-char="F"><span class="char">F</span><span class="morse">..-.</span></div>
+                        <div class="chart-item" data-char="G"><span class="char">G</span><span class="morse">--.</span></div>
+                        <div class="chart-item" data-char="H"><span class="char">H</span><span class="morse">....</span></div>
+                        <div class="chart-item" data-char="I"><span class="char">I</span><span class="morse">..</span></div>
+                        <div class="chart-item" data-char="J"><span class="char">J</span><span class="morse">.---</span></div>
+                        <div class="chart-item" data-char="K"><span class="char">K</span><span class="morse">-.-</span></div>
+                        <div class="chart-item" data-char="L"><span class="char">L</span><span class="morse">.-..</span></div>
+                        <div class="chart-item" data-char="M"><span class="char">M</span><span class="morse">--</span></div>
+                    </div>
+                    <div class="chart-column">
+                        <h3>N - Z</h3>
+                        <div class="chart-item" data-char="N"><span class="char">N</span><span class="morse">-.</span></div>
+                        <div class="chart-item" data-char="O"><span class="char">O</span><span class="morse">---</span></div>
+                        <div class="chart-item" data-char="P"><span class="char">P</span><span class="morse">.--.</span></div>
+                        <div class="chart-item" data-char="Q"><span class="char">Q</span><span class="morse">--.-</span></div>
+                        <div class="chart-item" data-char="R"><span class="char">R</span><span class="morse">.-.</span></div>
+                        <div class="chart-item" data-char="S"><span class="char">S</span><span class="morse">...</span></div>
+                        <div class="chart-item" data-char="T"><span class="char">T</span><span class="morse">-</span></div>
+                        <div class="chart-item" data-char="U"><span class="char">U</span><span class="morse">..-</span></div>
+                        <div class="chart-item" data-char="V"><span class="char">V</span><span class="morse">...-</span></div>
+                        <div class="chart-item" data-char="W"><span class="char">W</span><span class="morse">.--</span></div>
+                        <div class="chart-item" data-char="X"><span class="char">X</span><span class="morse">-..-</span></div>
+                        <div class="chart-item" data-char="Y"><span class="char">Y</span><span class="morse">-.--</span></div>
+                        <div class="chart-item" data-char="Z"><span class="char">Z</span><span class="morse">--..</span></div>
+                    </div>
+                    <div class="chart-column">
+                        <h3>0 - 9</h3>
+                        <div class="chart-item" data-char="0"><span class="char">0</span><span class="morse">-----</span></div>
+                        <div class="chart-item" data-char="1"><span class="char">1</span><span class="morse">.----</span></div>
+                        <div class="chart-item" data-char="2"><span class="char">2</span><span class="morse">..---</span></div>
+                        <div class="chart-item" data-char="3"><span class="char">3</span><span class="morse">...--</span></div>
+                        <div class="chart-item" data-char="4"><span class="char">4</span><span class="morse">....-</span></div>
+                        <div class="chart-item" data-char="5"><span class="char">5</span><span class="morse">.....</span></div>
+                        <div class="chart-item" data-char="6"><span class="char">6</span><span class="morse">-....</span></div>
+                        <div class="chart-item" data-char="7"><span class="char">7</span><span class="morse">--...</span></div>
+                        <div class="chart-item" data-char="8"><span class="char">8</span><span class="morse">---..</span></div>
+                        <div class="chart-item" data-char="9"><span class="char">9</span><span class="morse">----.</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Encode Mode -->
+        <section id="mode-encode" class="mode-section">
+            <div class="practice-wrapper">
+                <div class="practice-card glass-card">
+                    <div class="practice-header">
+                        <span class="practice-badge" data-i18n="encode_title">Encode</span>
+                        <button type="button" class="icon-btn" onclick="app.nextQuestion()" title="Skip" aria-label="Skip">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <polygon points="5 4 15 12 5 20 5 4"/>
+                                <line x1="19" y1="5" x2="19" y2="19"/>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="practice-display">
+                        <div class="target-char" id="encode-char">A</div>
+                        <div class="target-morse hidden" id="encode-morse">.-</div>
+                    </div>
+                    
+                    <div class="input-section">
+                        <div class="input-preview" id="user-input">
+                            <span class="placeholder" data-i18n="encode_placeholder">Your answer...</span>
+                        </div>
+
+                        <div class="key-mode-switch" role="group" aria-label="Input mode">
+                            <button type="button" class="key-mode-btn active" data-key-mode="pad" data-i18n="input_mode_pad">Dot / Dash</button>
+                            <button type="button" class="key-mode-btn" data-key-mode="straight" data-i18n="input_mode_straight">Straight Key</button>
+                        </div>
+                        
+                        <div class="input-pad" data-morse-target="encode">
+                            <button type="button" class="pad-btn dot" id="btn-dot">
+                                <span class="btn-content">
+                                    <span class="btn-icon">•</span>
+                                    <span class="btn-label" data-i18n="btn_dot">Dot</span>
+                                </span>
+                            </button>
+                            <button type="button" class="pad-btn dash" id="btn-dash">
+                                <span class="btn-content">
+                                    <span class="btn-icon">−</span>
+                                    <span class="btn-label" data-i18n="btn_dash">Dash</span>
+                                </span>
+                            </button>
+                            <button type="button" class="pad-btn straight-key-btn hidden" data-straight-key="encode">
+                                <span class="btn-content">
+                                    <span class="btn-icon">●</span>
+                                    <span class="btn-label" data-i18n="btn_straight_key_hint">Tap = Dot · Hold = Dash</span>
+                                </span>
+                            </button>
+                            <button type="button" class="pad-btn backspace" id="btn-backspace" aria-label="Backspace">
+                                <span class="btn-content">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+                                        <line x1="18" y1="9" x2="12" y2="15"/>
+                                        <line x1="12" y1="9" x2="18" y2="15"/>
+                                    </svg>
+                                    <span class="btn-label" data-i18n="btn_backspace">Delete</span>
+                                </span>
+                            </button>
+                            <button type="button" class="pad-btn clear" id="btn-clear" aria-label="Clear">
+                                <span class="btn-content">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                    </svg>
+                                    <span class="btn-label" data-i18n="btn_clear">Clear</span>
+                                </span>
+                            </button>
+                        </div>
+                        
+                        <button type="button" class="submit-btn" id="btn-submit">
+                            <span data-i18n="btn_submit">Submit Answer</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="feedback-message" id="encode-feedback"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Decode Mode -->
+        <section id="mode-decode" class="mode-section">
+            <div class="practice-wrapper">
+                <div class="practice-card glass-card">
+                    <div class="practice-header">
+                        <span class="practice-badge" data-i18n="decode_title">Decode</span>
+                        <button type="button" class="icon-btn" onclick="app.playCurrentDecode()" title="Play again" aria-label="Play again">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <polygon points="5 3 19 12 5 21 5 3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="decode-display">
+                        <div class="listening-indicator">
+                            <div class="sound-wave">
+                                <span></span><span></span><span></span><span></span><span></span>
+                            </div>
+                            <p data-i18n="decode_listening">Listen to the code...</p>
+                        </div>
+                        <div class="decode-answer" id="decode-answer">?</div>
+                    </div>
+                    
+                    <div class="decode-instruction">
+                        <p id="decode-instruction-text" data-i18n="decode_instruction">Press any letter key (A-Z) or number to answer</p>
+                    </div>
+                    
+                    <!-- On-screen Keyboard populated by JS -->
+                    <div class="decode-keyboard" data-keyboard="decode"></div>
+                    
+                    <div class="feedback-message" id="decode-feedback"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Flashcards Mode -->
+        <section id="mode-flashcards" class="mode-section">
+            <div class="flashcard-wrapper">
+                <div class="flashcard-container">
+                    <div class="flashcard" id="flashcard">
+                        <div class="flashcard-inner">
+                            <div class="flashcard-front">
+                                <span class="card-char">A</span>
+                                <span class="card-hint" data-i18n="flashcards_hint">Tap to reveal</span>
+                            </div>
+                            <div class="flashcard-back">
+                                <span class="card-morse">.-</span>
+                                <span class="card-label" data-i18n="flashcards_label">Morse Code</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flashcard-controls">
+                    <button type="button" class="control-btn secondary" id="btn-play-card">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <polygon points="5 3 19 12 5 21 5 3"/>
+                        </svg>
+                        <span data-i18n="btn_play">Play Sound</span>
+                    </button>
+                    <button type="button" class="control-btn primary" id="btn-next-card">
+                        <span data-i18n="btn_next">Next Card</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Mode -->
+        <section id="mode-quiz" class="mode-section">
+            <div class="quiz-wrapper">
+                <div class="quiz-card glass-card" id="quiz-card">
+                    <div class="quiz-progress-bar">
+                        <div class="progress-fill" id="quiz-progress-fill"></div>
+                    </div>
+                    
+                    <div class="quiz-header">
+                        <span class="quiz-step" id="quiz-progress">Question 1 of 10</span>
+                    </div>
+                    
+                    <div class="quiz-question">
+                        <div class="quiz-char-display" id="quiz-char">A</div>
+                        <p class="quiz-instruction" data-i18n="quiz_instruction">Enter the Morse code for this character</p>
+                    </div>
+                    
+                    <div class="quiz-input-section">
+                        <div class="input-preview" id="quiz-input-preview">
+                            <span class="placeholder" data-i18n="quiz_placeholder">Enter Morse code...</span>
+                        </div>
+
+                        <div class="key-mode-switch" role="group" aria-label="Input mode">
+                            <button type="button" class="key-mode-btn active" data-key-mode="pad" data-i18n="input_mode_pad">Dot / Dash</button>
+                            <button type="button" class="key-mode-btn" data-key-mode="straight" data-i18n="input_mode_straight">Straight Key</button>
+                        </div>
+                        
+                        <div class="input-pad" data-morse-target="quiz">
+                            <button type="button" class="pad-btn dot" onclick="app.handleQuizInput('.')">
+                                <span class="btn-content">
+                                    <span class="btn-icon">•</span>
+                                    <span class="btn-label" data-i18n="btn_dot">Dot</span>
+                                </span>
+                            </button>
+                            <button type="button" class="pad-btn dash" onclick="app.handleQuizInput('-')">
+                                <span class="btn-content">
+                                    <span class="btn-icon">−</span>
+                                    <span class="btn-label" data-i18n="btn_dash">Dash</span>
+                                </span>
+                            </button>
+                            <button type="button" class="pad-btn straight-key-btn hidden" data-straight-key="quiz">
+                                <span class="btn-content">
+                                    <span class="btn-icon">●</span>
+                                    <span class="btn-label" data-i18n="btn_straight_key_hint">Tap = Dot · Hold = Dash</span>
+                                </span>
+                            </button>
+                            <button type="button" class="pad-btn backspace" onclick="app.backspaceQuizInput()" aria-label="Backspace">
+                                <span class="btn-content">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+                                        <line x1="18" y1="9" x2="12" y2="15"/>
+                                        <line x1="12" y1="9" x2="18" y2="15"/>
+                                    </svg>
+                                    <span class="btn-label" data-i18n="btn_backspace">Delete</span>
+                                </span>
+                            </button>
+                            <button type="button" class="pad-btn clear" onclick="app.clearQuizInput()" aria-label="Clear">
+                                <span class="btn-content">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                    </svg>
+                                    <span class="btn-label" data-i18n="btn_clear">Clear</span>
+                                </span>
+                            </button>
+                        </div>
+                        
+                        <input type="hidden" id="quiz-input" value="">
+                        
+                        <button type="button" class="submit-btn full-width-submit" onclick="app.submitQuizAnswer()">
+                            <span data-i18n="btn_submit">Submit Answer</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="feedback-message" id="quiz-feedback"></div>
+                </div>
+
+                <div class="quiz-card glass-card quiz-results-card hidden" id="quiz-results">
+                    <div class="result-emoji" id="quiz-result-emoji">🏆</div>
+                    <h2 class="result-title" id="quiz-result-message"></h2>
+                    <div class="result-score" id="quiz-result-score"></div>
+                    <div class="result-accuracy" id="quiz-result-accuracy"></div>
+                    <button type="button" class="control-btn primary result-retry-btn" onclick="app.restartQuiz()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <polyline points="23 4 23 10 17 10"/>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                        </svg>
+                        <span data-i18n="btn_try_again">Try Again</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practice All Mode -->
+        <section id="mode-practiceall" class="mode-section">
+            <div class="quiz-wrapper">
+                <div class="quiz-card glass-card" id="practiceall-card">
+                    <div class="quiz-progress-bar">
+                        <div class="progress-fill" id="practiceall-progress-fill"></div>
+                    </div>
+                    
+                    <div class="quiz-header">
+                        <span class="quiz-step" id="practiceall-progress">Character 1 of 36</span>
+                    </div>
+                    
+                    <div class="quiz-question">
+                        <div class="quiz-char-display" id="practiceall-char">A</div>
+                        <p class="quiz-instruction" data-i18n="quiz_instruction">Enter the Morse code for this character</p>
+                    </div>
+                    
+                    <div class="quiz-input-section">
+                        <div class="input-preview" id="practiceall-input-preview">
+                            <span class="placeholder" data-i18n="quiz_placeholder">Enter Morse code...</span>
+                        </div>
+
+                        <div class="key-mode-switch" role="group" aria-label="Input mode">
+                            <button type="button" class="key-mode-btn active" data-key-mode="pad" data-i18n="input_mode_pad">Dot / Dash</button>
+                            <button type="button" class="key-mode-btn" data-key-mode="straight" data-i18n="input_mode_straight">Straight Key</button>
+                        </div>
+                        
+                        <div class="input-pad" data-morse-target="practiceall">
+                            <button type="button" class="pad-btn dot" onclick="app.handlePracticeAllInput('.')">
+                                <span class="btn-content">
+                                    <span class="btn-icon">•</span>
+                                    <span class="btn-label" data-i18n="btn_dot">Dot</span>
+                                </span>
+                            </button>
+                            <button type="button" class="pad-btn dash" onclick="app.handlePracticeAllInput('-')">
+                                <span class="btn-content">
+                                    <span class="btn-icon">−</span>
+                                    <span class="btn-label" data-i18n="btn_dash">Dash</span>
+                                </span>
+                            </button>
+                            <button type="button" class="pad-btn straight-key-btn hidden" data-straight-key="practiceall">
+                                <span class="btn-content">
+                                    <span class="btn-icon">●</span>
+                                    <span class="btn-label" data-i18n="btn_straight_key_hint">Tap = Dot · Hold = Dash</span>
+                                </span>
+                            </button>
+                            <button type="button" class="pad-btn backspace" onclick="app.backspacePracticeAllInput()" aria-label="Backspace">
+                                <span class="btn-content">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+                                        <line x1="18" y1="9" x2="12" y2="15"/>
+                                        <line x1="12" y1="9" x2="18" y2="15"/>
+                                    </svg>
+                                    <span class="btn-label" data-i18n="btn_backspace">Delete</span>
+                                </span>
+                            </button>
+                            <button type="button" class="pad-btn clear" onclick="app.clearPracticeAllInput()" aria-label="Clear">
+                                <span class="btn-content">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                    </svg>
+                                    <span class="btn-label" data-i18n="btn_clear">Clear</span>
+                                </span>
+                            </button>
+                        </div>
+                        
+                        <input type="hidden" id="practiceall-input" value="">
+                        
+                        <button type="button" class="submit-btn full-width-submit" onclick="app.submitPracticeAllAnswer()">
+                            <span data-i18n="btn_submit">Submit Answer</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="feedback-message" id="practiceall-feedback"></div>
+                </div>
+
+                <div class="quiz-card glass-card quiz-results-card hidden" id="practiceall-results">
+                    <div class="result-emoji" id="practiceall-result-emoji">🏆</div>
+                    <h2 class="result-title" id="practiceall-result-message"></h2>
+                    <div class="result-score" id="practiceall-result-score"></div>
+                    <div class="result-accuracy" id="practiceall-result-accuracy"></div>
+                    <button type="button" class="control-btn primary result-retry-btn" onclick="app.restartPracticeAll()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <polyline points="23 4 23 10 17 10"/>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                        </svg>
+                        <span data-i18n="btn_try_again">Try Again</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- HAM Radio Mode -->
+        <section id="mode-ham" class="mode-section">
+            <div class="section-header">
+                <h2 data-i18n="ham_title">HAM Radio Mode</h2>
+                <p class="section-desc" data-i18n="ham_desc">Practice amateur radio Q-codes, prosigns, and callsigns</p>
+            </div>
+            
+            <div class="ham-container">
+                <!-- HAM Sub-navigation -->
+                <div class="ham-nav">
+                    <button type="button" class="ham-nav-btn active" data-ham-mode="qcodes" data-i18n="ham_qcodes">Q-Codes</button>
+                    <button type="button" class="ham-nav-btn" data-ham-mode="prosigns" data-i18n="ham_prosigns">Prosigns</button>
+                    <button type="button" class="ham-nav-btn" data-ham-mode="callsigns" data-i18n="ham_callsigns">Callsigns</button>
+                    <button type="button" class="ham-nav-btn" data-ham-mode="abbr" data-i18n="ham_abbr">Abbreviations</button>
+                    <button type="button" class="ham-nav-btn" data-ham-mode="qso" data-i18n="ham_qso">QSO Practice</button>
+                    <button type="button" class="ham-nav-btn" data-ham-mode="cwpractice" data-i18n="ham_cwpractice">CW Practice</button>
+                </div>
+
+                <!-- Q-Codes Section -->
+                <div class="ham-subsection active" id="ham-qcodes">
+                    <div class="practice-wrapper ham-wide-wrapper">
+                        <div class="practice-card glass-card ham-wide-card">
+                            <div class="practice-header">
+                                <span class="practice-badge" data-i18n="ham_qcodes">Q-Codes</span>
+                                <button type="button" class="icon-btn" onclick="app.nextQCode()" title="Next" aria-label="Next">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <polygon points="5 4 15 12 5 20 5 4"/>
+                                        <line x1="19" y1="5" x2="19" y2="19"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            
+                            <div class="ham-split">
+                                <div class="ham-split-main">
+                                    <div class="practice-display">
+                                        <div class="target-char ham-target-code" id="qcode-display">????</div>
+                                        <div class="qcode-meaning meaning-box" id="qcode-meaning"></div>
+                                    </div>
+                                    
+                                    <div class="input-section">
+                                        <input type="text" class="quiz-input uppercase-input" id="qcode-input" data-i18n="placeholder_qcode" placeholder="Type the Q-Code..." autocomplete="off">
+                                        
+                                        <div class="callsign-keyboard" data-keyboard="qcode"></div>
+                                        
+                                        <div class="feedback-message" id="qcode-feedback"></div>
+                                        
+                                        <div class="ham-action-row">
+                                            <button type="button" class="submit-btn" onclick="app.checkQCode()">
+                                                <span data-i18n="btn_submit">Submit Answer</span>
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <polyline points="20 6 9 17 4 12"/>
+                                                </svg>
+                                            </button>
+                                            <button type="button" class="control-btn secondary ham-play-btn" onclick="app.playCurrentQCode()">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                                </svg>
+                                                <span data-i18n="btn_play_short">Play</span>
+                                            </button>
+                                        </div>
+                                        
+                                        <button type="button" class="control-btn secondary ham-reveal-btn" onclick="app.revealQCode()">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                                <circle cx="12" cy="12" r="3"/>
+                                            </svg>
+                                            <span data-i18n="btn_show_answer">Show Answer</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="ham-split-ref">
+                                    <div class="glass-card ham-reference" id="qcodes-list-practice"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prosigns Section -->
+                <div class="ham-subsection" id="ham-prosigns">
+                    <div class="practice-wrapper ham-wide-wrapper">
+                        <div class="practice-card glass-card ham-wide-card">
+                            <div class="practice-header">
+                                <span class="practice-badge" data-i18n="ham_prosigns">Prosigns</span>
+                                <button type="button" class="icon-btn" onclick="app.nextProsign()" title="Next" aria-label="Next">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <polygon points="5 4 15 12 5 20 5 4"/>
+                                        <line x1="19" y1="5" x2="19" y2="19"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            
+                            <div class="ham-split">
+                                <div class="ham-split-main">
+                                    <div class="practice-display">
+                                        <div class="target-char ham-target-code" id="prosign-display">????</div>
+                                        <div class="prosign-meaning meaning-box" id="prosign-meaning"></div>
+                                    </div>
+                                    
+                                    <div class="input-section">
+                                        <input type="text" class="quiz-input uppercase-input" id="prosign-input" data-i18n="placeholder_prosign" placeholder="Type the Prosign..." autocomplete="off">
+                                        
+                                        <div class="callsign-keyboard" data-keyboard="prosign"></div>
+                                        
+                                        <div class="feedback-message" id="prosign-feedback"></div>
+                                        
+                                        <div class="ham-action-row">
+                                            <button type="button" class="submit-btn" onclick="app.checkProsign()">
+                                                <span data-i18n="btn_submit">Submit Answer</span>
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <polyline points="20 6 9 17 4 12"/>
+                                                </svg>
+                                            </button>
+                                            <button type="button" class="control-btn secondary ham-play-btn" onclick="app.playCurrentProsign()">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                                </svg>
+                                                <span data-i18n="btn_play_short">Play</span>
+                                            </button>
+                                        </div>
+                                        
+                                        <button type="button" class="control-btn secondary ham-reveal-btn" onclick="app.revealProsign()">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                                <circle cx="12" cy="12" r="3"/>
+                                            </svg>
+                                            <span data-i18n="btn_show_answer">Show Answer</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="ham-split-ref">
+                                    <div class="glass-card ham-reference" id="prosigns-list-practice"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Callsigns Section -->
+                <div class="ham-subsection" id="ham-callsigns">
+                    <div class="practice-wrapper">
+                        <div class="practice-card glass-card">
+                            <div class="practice-header">
+                                <span class="practice-badge" data-i18n="ham_callsigns">Callsigns</span>
+                                <button type="button" class="icon-btn" onclick="app.nextCallsign()" title="Next" aria-label="Next">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <polygon points="5 4 15 12 5 20 5 4"/>
+                                        <line x1="19" y1="5" x2="19" y2="19"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            
+                            <div class="practice-display">
+                                <div class="target-char ham-target-code" id="callsign-display">?????</div>
+                            </div>
+                            
+                            <div class="input-section">
+                                <input type="text" class="quiz-input uppercase-input" id="callsign-input" data-i18n="placeholder_callsign" placeholder="Type the callsign..." autocomplete="off">
+                                
+                                <div class="callsign-keyboard" data-keyboard="callsign"></div>
+                                
+                                <div class="feedback-message" id="callsign-feedback"></div>
+                                
+                                <div class="ham-action-row">
+                                    <button type="button" class="submit-btn" onclick="app.checkCallsign()">
+                                        <span data-i18n="btn_submit">Submit Answer</span>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <polyline points="20 6 9 17 4 12"/>
+                                        </svg>
+                                    </button>
+                                    <button type="button" class="control-btn secondary ham-play-btn" onclick="app.playCurrentCallsign()">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <polygon points="5 3 19 12 5 21 5 3"/>
+                                        </svg>
+                                        <span data-i18n="btn_play_short">Play</span>
+                                    </button>
+                                </div>
+                                
+                                <button type="button" class="control-btn secondary ham-reveal-btn" onclick="app.revealCallsign()">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                    <span data-i18n="btn_show_answer">Show Answer</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Abbreviations Section -->
+                <div class="ham-subsection" id="ham-abbr">
+                    <div class="practice-wrapper ham-wide-wrapper">
+                        <div class="practice-card glass-card ham-wide-card">
+                            <div class="practice-header">
+                                <span class="practice-badge" data-i18n="ham_abbr">Abbreviations</span>
+                                <button type="button" class="icon-btn" onclick="app.nextAbbreviation()" title="Next" aria-label="Next">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <polygon points="5 4 15 12 5 20 5 4"/>
+                                        <line x1="19" y1="5" x2="19" y2="19"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            
+                            <div class="ham-split">
+                                <div class="ham-split-main">
+                                    <div class="practice-display">
+                                        <div class="target-char ham-target-code" id="abbr-display">????</div>
+                                        <div class="abbr-meaning meaning-box" id="abbr-meaning"></div>
+                                    </div>
+                                    
+                                    <div class="input-section">
+                                        <input type="text" class="quiz-input uppercase-input" id="abbr-input" data-i18n="placeholder_abbr" placeholder="Type the abbreviation..." autocomplete="off">
+                                        
+                                        <div class="callsign-keyboard" data-keyboard="abbr"></div>
+                                        
+                                        <div class="feedback-message" id="abbr-feedback"></div>
+                                        
+                                        <div class="ham-action-row">
+                                            <button type="button" class="submit-btn" onclick="app.checkAbbreviation()">
+                                                <span data-i18n="btn_submit">Submit Answer</span>
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <polyline points="20 6 9 17 4 12"/>
+                                                </svg>
+                                            </button>
+                                            <button type="button" class="control-btn secondary ham-play-btn" onclick="app.playCurrentAbbreviation()">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <polygon points="5 3 19 12 5 21 5 3"/>
+                                                </svg>
+                                                <span data-i18n="btn_play_short">Play</span>
+                                            </button>
+                                        </div>
+                                        
+                                        <button type="button" class="control-btn secondary ham-reveal-btn" onclick="app.revealAbbreviation()">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                                <circle cx="12" cy="12" r="3"/>
+                                            </svg>
+                                            <span data-i18n="btn_show_answer">Show Answer</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="ham-split-ref">
+                                    <div class="glass-card ham-reference" id="abbreviations-list-practice"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QSO Practice Section -->
+                <div class="ham-subsection" id="ham-qso">
+                    <div class="practice-wrapper ham-medium-wrapper">
+                        <div class="practice-card glass-card">
+                            <div class="practice-header">
+                                <span class="practice-badge" data-i18n="ham_qso_badge">QSO Exchange</span>
+                                <button type="button" class="icon-btn" onclick="app.nextQSO()" title="New QSO" aria-label="New QSO">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <polyline points="23 4 23 10 17 10"/>
+                                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            
+                            <div class="qso-display surface-box">
+                                <div id="qso-transcript" class="qso-transcript"></div>
+                            </div>
+                            
+                            <div class="qso-controls">
+                                <button type="button" class="control-btn secondary" id="btn-play-qso" data-playing="false" onclick="app.toggleQSOPlayback()">
+                                    <svg class="play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <polygon points="5 3 19 12 5 21 5 3"/>
+                                    </svg>
+                                    <svg class="stop-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <rect x="6" y="6" width="12" height="12"/>
+                                    </svg>
+                                    <span id="qso-play-btn-label" data-i18n="btn_play_message">Play Message</span>
+                                </button>
+                                <button type="button" class="control-btn primary" onclick="app.toggleQSOAnswer()">
+                                    <span id="qso-translation-btn-label" data-i18n="btn_show_translation">Show Translation</span>
+                                </button>
+                            </div>
+                            
+                            <div id="qso-translation" class="qso-translation-box"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CW Practice Section -->
+                <div class="ham-subsection" id="ham-cwpractice">
+                    <div class="cw-practice-container">
+                        <!-- Practice Mode Tabs -->
+                        <div class="cw-tabs">
+                            <button type="button" class="cw-tab-btn active" data-cw-mode="listen" data-i18n="cw_listen_title">🎧 Listen &amp; Type</button>
+                            <button type="button" class="cw-tab-btn" data-cw-mode="read" data-i18n="cw_read_title">✏️ Read &amp; Send</button>
+                            <button type="button" class="cw-tab-btn" data-cw-mode="twoway" data-i18n="cw_twoway_title">🔄 Two-way Sim</button>
+                        </div>
+
+                        <!-- Listen & Type Mode -->
+                        <div class="cw-subsection active" id="cw-listen">
+                            <div class="practice-card glass-card cw-card">
+                                <div class="practice-header">
+                                    <span class="practice-badge" data-i18n="cw_listen_badge">Listen &amp; Type</span>
+                                    <button type="button" class="icon-btn" onclick="app.nextCWListen()" title="New sentence" aria-label="New sentence">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <polyline points="23 4 23 10 17 10"/>
+                                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                
+                                <div class="cw-listen-display">
+                                    <div class="listening-indicator-large">
+                                        <div class="sound-wave-large">
+                                            <span></span><span></span><span></span><span></span><span></span>
+                                            <span></span><span></span>
+                                        </div>
+                                        <p class="cw-listen-prompt-text" data-i18n="cw_listen_prompt">Press play to hear the CW message</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="cw-controls">
+                                    <button type="button" class="control-btn primary" id="btn-play-cw-listen" data-playing="false" onclick="app.toggleCWListenPlayback()">
+                                        <svg class="play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <polygon points="5 3 19 12 5 21 5 3"/>
+                                        </svg>
+                                        <svg class="stop-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <rect x="6" y="6" width="12" height="12"/>
+                                        </svg>
+                                        <span id="cw-listen-play-btn-label" data-i18n="btn_play_message">Play Message</span>
+                                    </button>
+                                    <button type="button" class="control-btn secondary" onclick="app.showCWListenHint()">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="10"/>
+                                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                                        </svg>
+                                        <span data-i18n="btn_hint">Hint</span>
+                                    </button>
+                                </div>
+                                
+                                <div class="cw-input-section">
+                                    <input type="text" class="quiz-input" id="cw-listen-input" data-i18n="cw_listen_placeholder" placeholder="Type what you heard..." autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done">
+                                    <button type="button" class="submit-btn" onclick="app.checkCWListen()">
+                                        <span data-i18n="btn_check_answer">Check Answer</span>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <polyline points="20 6 9 17 4 12"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                
+                                <div class="feedback-message" id="cw-listen-feedback"></div>
+                                
+                                <div id="cw-listen-translation" class="cw-translation-box">
+                                    <p class="cw-translation-label" data-i18n="cw_listen_translation_label">Translation:</p>
+                                    <p id="cw-listen-meaning" class="cw-translation-meaning"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Read & Send Mode -->
+                        <div class="cw-subsection" id="cw-read">
+                            <div class="practice-card glass-card cw-card">
+                                <div class="practice-header">
+                                    <span class="practice-badge" data-i18n="cw_read_badge">Read &amp; Send</span>
+                                    <button type="button" class="icon-btn" onclick="app.nextCWRead()" title="New sentence" aria-label="New sentence">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <polyline points="23 4 23 10 17 10"/>
+                                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                
+                                <div class="cw-read-display surface-box">
+                                    <p class="cw-read-prompt" data-i18n="cw_read_prompt">Send this message in Morse code:</p>
+                                    <p id="cw-read-text" class="cw-read-text">CQ CQ CQ DE K1ABC K</p>
+                                    <p id="cw-read-meaning" class="cw-read-meaning"></p>
+                                </div>
+                                
+                                <div class="input-section">
+                                    <div class="input-preview cw-preview" id="cw-read-input-preview">
+                                        <span class="placeholder" data-i18n="cw_read_placeholder">Your Morse code (use Space between letters)...</span>
+                                    </div>
+
+                                    <div class="key-mode-switch" role="group" aria-label="Input mode">
+                                        <button type="button" class="key-mode-btn active" data-key-mode="pad" data-i18n="input_mode_pad">Dot / Dash</button>
+                                        <button type="button" class="key-mode-btn" data-key-mode="straight" data-i18n="input_mode_straight">Straight Key</button>
+                                    </div>
+                                    
+                                    <div class="input-pad with-space" data-morse-target="cwread">
+                                        <button type="button" class="pad-btn dot" onclick="app.handleCWReadInput('.')">
+                                            <span class="btn-content">
+                                                <span class="btn-icon">•</span>
+                                                <span class="btn-label" data-i18n="btn_dot">Dot</span>
+                                            </span>
+                                        </button>
+                                        <button type="button" class="pad-btn dash" onclick="app.handleCWReadInput('-')">
+                                            <span class="btn-content">
+                                                <span class="btn-icon">−</span>
+                                                <span class="btn-label" data-i18n="btn_dash">Dash</span>
+                                            </span>
+                                        </button>
+                                        <button type="button" class="pad-btn straight-key-btn hidden" data-straight-key="cwread">
+                                            <span class="btn-content">
+                                                <span class="btn-icon">●</span>
+                                                <span class="btn-label" data-i18n="btn_straight_key_hint">Tap = Dot · Hold = Dash</span>
+                                            </span>
+                                        </button>
+                                        <button type="button" class="pad-btn space" onclick="app.handleCWReadInput(' ')">
+                                            <span class="btn-content">
+                                                <span class="btn-icon">␣</span>
+                                                <span class="btn-label" data-i18n="btn_space">Space</span>
+                                            </span>
+                                        </button>
+                                        <button type="button" class="pad-btn backspace" onclick="app.backspaceCWReadInput()" aria-label="Backspace">
+                                            <span class="btn-content">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+                                                    <line x1="18" y1="9" x2="12" y2="15"/>
+                                                    <line x1="12" y1="9" x2="18" y2="15"/>
+                                                </svg>
+                                                <span class="btn-label" data-i18n="btn_backspace">Delete</span>
+                                            </span>
+                                        </button>
+                                        <button type="button" class="pad-btn clear" onclick="app.clearCWReadInput()" aria-label="Clear">
+                                            <span class="btn-content">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                                </svg>
+                                                <span class="btn-label" data-i18n="btn_clear">Clear</span>
+                                            </span>
+                                        </button>
+                                    </div>
+                                    
+                                    <button type="button" class="submit-btn" onclick="app.checkCWRead()">
+                                        <span data-i18n="btn_submit">Submit Answer</span>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <polyline points="20 6 9 17 4 12"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                
+                                <div class="feedback-message" id="cw-read-feedback"></div>
+                            </div>
+                        </div>
+
+                        <!-- Two-way Simulation Mode -->
+                        <div class="cw-subsection" id="cw-twoway">
+                            <div class="practice-card glass-card cw-twoway-card">
+                                <div class="practice-header">
+                                    <span class="practice-badge" data-i18n="cw_twoway_badge">Two-way QSO</span>
+                                    <button type="button" class="icon-btn" onclick="app.startNewTwoWay()" title="Start new QSO" aria-label="Start new QSO">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <polyline points="23 4 23 10 17 10"/>
+                                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                
+                                <div class="twoway-conversation surface-box">
+                                    <div id="twoway-transcript" class="twoway-transcript"></div>
+                                </div>
+                                
+                                <div class="twoway-input-area" id="twoway-input-area">
+                                    <div class="twoway-target-box" id="twoway-target-box">
+                                        <p class="twoway-target-label" data-i18n="cw_your_turn">Your turn to respond:</p>
+                                        <p class="twoway-target-text" id="twoway-target-text"></p>
+                                        <p class="twoway-target-meaning" id="twoway-target-meaning"></p>
+                                    </div>
+                                    
+                                    <div class="input-preview cw-preview" id="twoway-input-preview">
+                                        <span class="placeholder" data-i18n="cw_tap_reply">Tap Morse code to reply (use Space between letters)...</span>
+                                    </div>
+
+                                    <div class="key-mode-switch" role="group" aria-label="Input mode">
+                                        <button type="button" class="key-mode-btn active" data-key-mode="pad" data-i18n="input_mode_pad">Dot / Dash</button>
+                                        <button type="button" class="key-mode-btn" data-key-mode="straight" data-i18n="input_mode_straight">Straight Key</button>
+                                    </div>
+                                    
+                                    <div class="input-pad with-space" data-morse-target="twoway">
+                                        <button type="button" class="pad-btn dot" onclick="app.handleTwoWayInput('.')">
+                                            <span class="btn-content">
+                                                <span class="btn-icon">•</span>
+                                                <span class="btn-label" data-i18n="btn_dot">Dot</span>
+                                            </span>
+                                        </button>
+                                        <button type="button" class="pad-btn dash" onclick="app.handleTwoWayInput('-')">
+                                            <span class="btn-content">
+                                                <span class="btn-icon">−</span>
+                                                <span class="btn-label" data-i18n="btn_dash">Dash</span>
+                                            </span>
+                                        </button>
+                                        <button type="button" class="pad-btn straight-key-btn hidden" data-straight-key="twoway">
+                                            <span class="btn-content">
+                                                <span class="btn-icon">●</span>
+                                                <span class="btn-label" data-i18n="btn_straight_key_hint">Tap = Dot · Hold = Dash</span>
+                                            </span>
+                                        </button>
+                                        <button type="button" class="pad-btn space" onclick="app.handleTwoWayInput(' ')">
+                                            <span class="btn-content">
+                                                <span class="btn-icon">␣</span>
+                                                <span class="btn-label" data-i18n="btn_space">Space</span>
+                                            </span>
+                                        </button>
+                                        <button type="button" class="pad-btn backspace" onclick="app.backspaceTwoWayInput()" aria-label="Backspace">
+                                            <span class="btn-content">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+                                                    <line x1="18" y1="9" x2="12" y2="15"/>
+                                                    <line x1="12" y1="9" x2="18" y2="15"/>
+                                                </svg>
+                                                <span class="btn-label" data-i18n="btn_backspace">Delete</span>
+                                            </span>
+                                        </button>
+                                        <button type="button" class="pad-btn clear" onclick="app.clearTwoWayInput()" aria-label="Clear">
+                                            <span class="btn-content">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                                </svg>
+                                                <span class="btn-label" data-i18n="btn_clear">Clear</span>
+                                            </span>
+                                        </button>
+                                    </div>
+                                    
+                                    <button type="button" class="submit-btn" onclick="app.submitTwoWayResponse()">
+                                        <span data-i18n="btn_send_response">Send Response</span>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <line x1="22" y1="2" x2="11" y2="13"/>
+                                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                
+                                <div id="twoway-complete" class="twoway-complete-box">
+                                    <div class="twoway-complete-emoji">🎉</div>
+                                    <h3 class="twoway-complete-title" data-i18n="cw_qso_complete_title">QSO Complete!</h3>
+                                    <p class="twoway-complete-desc" data-i18n="cw_qso_complete_desc">Great job completing the conversation</p>
+                                    <button type="button" class="control-btn primary result-retry-btn" onclick="app.startNewTwoWay()">
+                                        <span data-i18n="btn_start_new_qso">Start New QSO</span>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <polyline points="23 4 23 10 17 10"/>
+                                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                                
+                                <div class="feedback-message" id="twoway-feedback"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Static, crawlable reference content (also read by AI search crawlers that do not run JavaScript) -->
+        <section class="seo-reference" id="morse-reference" aria-labelledby="seo-ref-title">
+            <h2 id="seo-ref-title">Morse Code &amp; HAM Radio Quick Reference</h2>
+            <p class="seo-lead">International Morse Code for letters, numbers and punctuation, plus the most common amateur radio Q-codes, prosigns and abbreviations used in CW.</p>
+
+            <details class="seo-block" open><summary>Frequently asked questions</summary>
+            <details class="seo-faq-item"><summary>What is Morse code?</summary><p>Morse code is a method of encoding text as sequences of short signals (dots) and long signals (dashes). International Morse Code, standardized in 1865 and still used in amateur (HAM) radio as CW (continuous wave), assigns a unique pattern to each letter A–Z and digit 0–9. For example, A is .- and S is ...</p></details>
+            <details class="seo-faq-item"><summary>What is the Morse code for SOS?</summary><p>SOS is ...---... (three dots, three dashes, three dots), sent as a single continuous prosign with no gaps between the letters.</p></details>
+            <details class="seo-faq-item"><summary>How is Morse code timed?</summary><p>One dash equals three dots. The gap between dots and dashes inside a letter is one dot length, the gap between letters is three dot lengths, and the gap between words is seven dot lengths.</p></details>
+            <details class="seo-faq-item"><summary>What is the fastest way to learn Morse code?</summary><p>Learn by sound rather than by memorizing the written dots and dashes. Practice a few minutes every day, start with a few characters and add more as you reach about 90% accuracy, and copy at a character speed of 15 WPM or more with extra spacing between characters (the Farnsworth method). The trainer on this site supports adjustable speed (5–40 WPM) and tone (400–1000 Hz).</p></details>
+            <details class="seo-faq-item"><summary>What are Q-codes in amateur radio?</summary><p>Q-codes are three-letter codes beginning with Q that abbreviate common questions and answers in radio communication. For example, QTH means &quot;What is your location?&quot;, QRM means interference, QRP means low power, and QSL means &quot;I acknowledge receipt&quot;. A full list is included on this page.</p></details>
+            <details class="seo-faq-item"><summary>Is this Morse code trainer free, and does it need an account?</summary><p>Yes. The trainer is free, requires no sign-up, and stores progress (accuracy, streak, learned characters) only in your own browser&#x27;s local storage. Audio is generated in the browser with the Web Audio API.</p></details>
+            </details>
+
+            <details class="seo-block"><summary>Punctuation in Morse code</summary>
+<div class="seo-table-wrap"><table class="seo-table"><thead><tr><th>Character</th><th>Morse</th></tr></thead><tbody>
+<tr><td>.</td><td>.-.-.-</td></tr>
+<tr><td>,</td><td>--..--</td></tr>
+<tr><td>?</td><td>..--..</td></tr>
+<tr><td>&#x27;</td><td>.----.</td></tr>
+<tr><td>!</td><td>-.-.--</td></tr>
+<tr><td>/</td><td>-..-.</td></tr>
+<tr><td>(</td><td>-.--.</td></tr>
+<tr><td>)</td><td>-.--.-</td></tr>
+<tr><td>&amp;</td><td>.-...</td></tr>
+<tr><td>:</td><td>---...</td></tr>
+<tr><td>;</td><td>-.-.-.</td></tr>
+<tr><td>=</td><td>-...-</td></tr>
+<tr><td>+</td><td>.-.-.</td></tr>
+<tr><td>-</td><td>-....-</td></tr>
+<tr><td>_</td><td>..--.-</td></tr>
+<tr><td>&quot;</td><td>.-..-.</td></tr>
+<tr><td>$</td><td>...-..-</td></tr>
+<tr><td>@</td><td>.--.-.</td></tr>
+</tbody></table></div>
+            </details>
+
+            <details class="seo-block"><summary>Q-codes (amateur radio)</summary>
+<div class="seo-table-wrap"><table class="seo-table"><thead><tr><th>Q-code</th><th>Question</th><th>Answer / statement</th></tr></thead><tbody>
+<tr><td>QRL</td><td>Are you busy?</td><td>I am busy</td></tr>
+<tr><td>QRM</td><td>Is there interference?</td><td>I have interference</td></tr>
+<tr><td>QRN</td><td>Are you troubled by static?</td><td>I am troubled by static</td></tr>
+<tr><td>QRO</td><td>Shall I increase power?</td><td>Increase power</td></tr>
+<tr><td>QRP</td><td>Shall I decrease power?</td><td>Decrease power</td></tr>
+<tr><td>QRQ</td><td>Shall I send faster?</td><td>Send faster</td></tr>
+<tr><td>QRS</td><td>Shall I send slower?</td><td>Send slower</td></tr>
+<tr><td>QRT</td><td>Shall I stop sending?</td><td>Stop sending</td></tr>
+<tr><td>QRU</td><td>Do you have anything for me?</td><td>I have nothing for you</td></tr>
+<tr><td>QRV</td><td>Are you ready?</td><td>I am ready</td></tr>
+<tr><td>QRX</td><td>When will you call me?</td><td>I will call you at...</td></tr>
+<tr><td>QRZ</td><td>Who is calling me?</td><td>You are being called by...</td></tr>
+<tr><td>QSB</td><td>Are my signals fading?</td><td>Your signals are fading</td></tr>
+<tr><td>QSL</td><td>Can you acknowledge receipt?</td><td>I acknowledge receipt</td></tr>
+<tr><td>QSO</td><td>Can you communicate with...?</td><td>I can communicate with...</td></tr>
+<tr><td>QSY</td><td>Shall I change frequency?</td><td>Change frequency to...</td></tr>
+<tr><td>QTH</td><td>What is your location?</td><td>My location is...</td></tr>
+<tr><td>QTR</td><td>What is your time?</td><td>My time is...</td></tr>
+</tbody></table></div>
+            </details>
+
+            <details class="seo-block"><summary>Prosigns (procedural signals)</summary>
+<div class="seo-table-wrap"><table class="seo-table"><thead><tr><th>Prosign</th><th>Morse</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>AR</td><td>.-.-.</td><td>End of message</td></tr>
+<tr><td>AS</td><td>.-...</td><td>Wait</td></tr>
+<tr><td>BK</td><td>-...-.-</td><td>Break</td></tr>
+<tr><td>CL</td><td>-.-..-..</td><td>Closing station</td></tr>
+<tr><td>CQ</td><td>-.-. --.-</td><td>Calling all stations</td></tr>
+<tr><td>DE</td><td>-.. .</td><td>From/This is</td></tr>
+<tr><td>K</td><td>-.-</td><td>Go ahead/Over</td></tr>
+<tr><td>KN</td><td>-.--.</td><td>Go ahead (specific station)</td></tr>
+<tr><td>SK</td><td>...-.-</td><td>End of contact</td></tr>
+<tr><td>BT</td><td>-...-</td><td>Pause/Break in thought</td></tr>
+<tr><td>AA</td><td>.-.-</td><td>New line</td></tr>
+<tr><td>CT</td><td>-.-.-</td><td>Attention</td></tr>
+<tr><td>SOS</td><td>...---...</td><td>Distress</td></tr>
+</tbody></table></div>
+            </details>
+
+            <details class="seo-block"><summary>Common CW abbreviations</summary>
+<div class="seo-table-wrap"><table class="seo-table"><thead><tr><th>Abbreviation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>73</td><td>Best regards</td></tr>
+<tr><td>88</td><td>Love and kisses</td></tr>
+<tr><td>599</td><td>Perfect signal</td></tr>
+<tr><td>R</td><td>Roger/Received</td></tr>
+<tr><td>C</td><td>Yes/Correct</td></tr>
+<tr><td>N</td><td>No</td></tr>
+<tr><td>UR</td><td>Your</td></tr>
+<tr><td>MY</td><td>My</td></tr>
+<tr><td>NAME</td><td>Name is</td></tr>
+<tr><td>QTH</td><td>Location</td></tr>
+<tr><td>RST</td><td>Signal report</td></tr>
+<tr><td>GM</td><td>Good morning</td></tr>
+<tr><td>GA</td><td>Good afternoon</td></tr>
+<tr><td>GE</td><td>Good evening</td></tr>
+<tr><td>CU</td><td>See you</td></tr>
+<tr><td>FB</td><td>Fine business/Excellent</td></tr>
+<tr><td>OM</td><td>Old man (any male)</td></tr>
+<tr><td>YL</td><td>Young lady (female)</td></tr>
+<tr><td>XYL</td><td>Wife</td></tr>
+<tr><td>ES</td><td>And</td></tr>
+<tr><td>DX</td><td>Long distance</td></tr>
+<tr><td>TX</td><td>Transmit</td></tr>
+<tr><td>RX</td><td>Receive</td></tr>
+<tr><td>ANT</td><td>Antenna</td></tr>
+<tr><td>PWR</td><td>Power</td></tr>
+<tr><td>FER</td><td>For</td></tr>
+<tr><td>PSE</td><td>Please</td></tr>
+<tr><td>TNX</td><td>Thanks</td></tr>
+<tr><td>TU</td><td>Thank you</td></tr>
+<tr><td>HW</td><td>How</td></tr>
+<tr><td>CPI</td><td>Copy</td></tr>
+<tr><td>CFM</td><td>Confirm</td></tr>
+</tbody></table></div>
+            </details>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass-footer">
+        <p>
+            <a href="../" data-i18n="home_title">Learn Hub</a> •
+            <span data-i18n="morse_subtitle">Learn Morse Code</span> •
+            <a href="../ham-guide/" data-i18n="home_guide_title">HAM Radio Guide</a> • <span id="footer-year"></span>
+        </p>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        document.getElementById('footer-year').textContent = new Date().getFullYear();
+    </script>
+    <script src="./js/morse-data.js?v=10"></script>
+    <script src="./js/audio.js?v=21"></script>
+    <script src="./js/storage.js?v=10"></script>
+    <script src="./js/i18n.js?v=10"></script>
+    <script src="./js/app.js?v=21"></script>
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "15479ed0f17b4fe38c5a1153faad4b43"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" data-i18n-content="page_desc_keyer" content="Free online Morse code straight key and Iambic Mode A/B dual-paddle sandbox with automatic live text decoding, real-time Canvas rhythm oscilloscope, 1:3 dot-dash ratio meter, and live WPM readout.">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#0a0a0f">
+    <title data-i18n="page_title_keyer">Free Keyer &amp; Rhythm Oscilloscope — Morse Straight Key &amp; Iambic Paddle | Learn Hub</title>
+    <link rel="canonical" href="https://apps.starrylabs.dev/keyer/">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Learn Hub">
+    <meta property="og:title" content="Free Keyer &amp; Live Rhythm Oscilloscope — Learn Hub">
+    <meta property="og:description" content="Practice freehand Morse code with a Straight Key or Iambic Mode A/B dual paddles, live pause-based text decoding, and a real-time Canvas 1:3 timing oscilloscope.">
+    <meta property="og:url" content="https://apps.starrylabs.dev/keyer/">
+    <meta property="og:image" content="https://apps.starrylabs.dev/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="zh_CN">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free Keyer &amp; Live Rhythm Oscilloscope — Learn Hub">
+    <meta name="twitter:description" content="Freehand CW straight key &amp; Iambic dual-paddle sandbox with live pause decoding, 1:3 dot-dash ratio meter, and real-time WPM oscilloscope.">
+    <meta name="twitter:image" content="https://apps.starrylabs.dev/assets/og-image.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="./css/styles.css?v=20">
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "Free Keyer & Live Rhythm Oscilloscope",
+          "url": "https://apps.starrylabs.dev/keyer/",
+          "description": "Free online CW telegraph sandbox featuring a Straight Key and Iambic Mode A/B dual-paddle keyer, automatic pause-based live Morse decoding, real-time Canvas timing oscilloscope, 1:3 dot-dash ratio analyzer, and measured WPM readout.",
+          "applicationCategory": "EducationalApplication",
+          "operatingSystem": "Web Browser",
+          "isAccessibleForFree": true,
+          "inLanguage": ["en", "zh-CN"],
+          "image": "https://apps.starrylabs.dev/assets/og-image.png",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "featureList": [
+            "Straight Key mode with continuous zero-latency CW sidetone and optional auto-adapting WPM",
+            "Iambic dual-paddle electronic keyer supporting Curtis Mode A and Mode B squeeze alternation and multi-touch",
+            "Automatic pause-driven live Morse to text decoding with letter and word space detection",
+            "Real-time HTML5 Canvas scrolling timing oscilloscope with per-pulse accuracy coloring",
+            "Live 1:3 dot-to-dash ratio gauge, measured WPM readout, and rhythm consistency score"
+          ]
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Learn Hub",
+              "item": "https://apps.starrylabs.dev/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Free Keyer",
+              "item": "https://apps.starrylabs.dev/keyer/"
+            }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What is the standard dot-to-dash ratio in Morse code?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "International Morse code follows a 1:3 dot-to-dash ratio: one dash lasts exactly three times as long as one dot, intra-character gaps last one dot unit, inter-letter gaps last three units, and inter-word gaps last seven units. The live oscilloscope highlights pulses within ±18% of ideal timing in emerald green."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do Iambic Mode A and Mode B dual paddles work?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "In Iambic Paddle mode, holding the left paddle sends continuous dots and holding the right paddle sends continuous dashes at your chosen WPM. Squeezing both paddles together alternates dots and dashes automatically. When you release a squeeze mid-element, Mode B completes one trailing opposite element while Mode A stops right after the current element."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does the live decoder know when a letter or word ends?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The decoder measures silence after each key release relative to your active dot unit (1200 / WPM milliseconds). Pausing for about 2.4 dot units commits the buffered Morse symbols into a letter, and pausing for about 5.5 dot units inserts a word space."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+    <!-- Ambient Background -->
+    <div class="ambient-bg" aria-hidden="true">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="glass-header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 16h18"/>
+                        <path d="M6 16v-3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/>
+                        <circle cx="12" cy="8" r="2.2"/>
+                        <path d="M12 10.2V11"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <span class="logo-title" data-i18n="keyer_logo_title">Free Keyer</span>
+                    <span class="logo-subtitle" data-i18n="keyer_logo_subtitle">Live Decoder &amp; Scope</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <a href="../" class="home-btn" title="Back to Home" aria-label="Back to Home">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    <span data-i18n="nav_home">Home</span>
+                </a>
+                <select class="lang-select" id="lang-select" aria-label="Select language">
+                    <option value="en">EN</option>
+                    <option value="zh">中文</option>
+                </select>
+                <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="5"/>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Studio Container -->
+    <main class="main-container">
+        <section class="keyer-hero">
+            <h1 class="keyer-page-title" data-i18n="keyer_hero_title">Free Keyer &amp; Rhythm Oscilloscope</h1>
+            <p class="keyer-page-desc" data-i18n="keyer_hero_desc">Freestyle CW telegraph sandbox — key with a Straight Key or Iambic dual paddles, watch pauses auto-decode into text, and track your live 1:3 rhythm &amp; WPM.</p>
+        </section>
+
+        <!-- Audio Blocked Recovery Banner -->
+        <div class="audio-blocked-banner hidden" id="audio-blocked-banner" role="status">
+            <span data-i18n="audio_blocked_hint">Audio was paused by your browser. Tap Play to enable sound.</span>
+            <button type="button" class="secondary-btn compact-btn" id="btn-enable-audio" data-i18n="btn_enable_audio">Enable Audio</button>
+        </div>
+
+        <!-- Live Decoded Telegraph Tape -->
+        <section class="tape-card glass-card" aria-label="Live Decoded Output">
+            <div class="tape-header">
+                <div class="tape-heading">
+                    <span class="carrier-dot" id="carrier-dot" aria-hidden="true"></span>
+                    <span class="section-label" data-i18n="keyer_tape_label">LIVE DECODER TAPE</span>
+                    <span class="active-buffer-pill" id="active-buffer-pill" aria-live="polite"></span>
+                </div>
+                <div class="tape-actions">
+                    <button type="button" class="secondary-btn compact-btn" id="btn-playback" disabled>
+                        <span id="playback-label" data-i18n="keyer_btn_playback">Play Back</span>
+                    </button>
+                    <button type="button" class="secondary-btn compact-btn" id="btn-copy-text" disabled data-i18n="keyer_btn_copy_text">Copy Text</button>
+                    <button type="button" class="secondary-btn compact-btn" id="btn-copy-morse" disabled data-i18n="keyer_btn_copy_morse">Copy Morse</button>
+                    <button type="button" class="secondary-btn compact-btn danger-ghost-btn" id="btn-clear" data-i18n="btn_clear">Clear</button>
+                </div>
+            </div>
+
+            <div class="tape-screen" id="tape-screen" aria-live="polite">
+                <div class="tape-text-row" id="decoded-text-display"><span class="tape-placeholder" id="tape-placeholder" data-i18n="keyer_tape_placeholder">Key dots and dashes — pauses automatically decode into letters and words...</span><span class="tape-committed" id="decoded-committed"></span><span class="tape-pending" id="decoded-pending"></span><span class="tape-cursor" aria-hidden="true"></span></div>
+                <div class="tape-morse-row" id="decoded-morse-display"></div>
+            </div>
+        </section>
+
+        <!-- Primary Studio Grid: Keyer Hardware (Left) + Live Rhythm Oscilloscope (Right) -->
+        <div class="studio-grid">
+            <!-- Keyer Hardware Deck -->
+            <section class="keyer-deck glass-card" aria-label="CW Keyer Controls">
+                <div class="deck-toolbar">
+                    <div class="mode-switch" role="tablist" aria-label="Keyer Mode">
+                        <button type="button" class="mode-btn active" id="mode-straight" role="tab" aria-selected="true" data-mode="straight" data-i18n="keyer_mode_straight">Straight Key</button>
+                        <button type="button" class="mode-btn" id="mode-iambic" role="tab" aria-selected="false" data-mode="iambic" data-i18n="keyer_mode_iambic">Iambic Paddle</button>
+                    </div>
+
+                    <!-- Straight Key Option: Auto-Adapt WPM -->
+                    <div class="sub-options" id="straight-options">
+                        <label class="toggle-chip" for="auto-adapt-toggle">
+                            <input type="checkbox" id="auto-adapt-toggle" checked>
+                            <span data-i18n="keyer_auto_adapt">Auto-Adapt WPM</span>
+                        </label>
+                    </div>
+
+                    <!-- Iambic Paddle Options: Mode A/B + Swap -->
+                    <div class="sub-options hidden" id="iambic-options">
+                        <div class="mini-pill-group" role="radiogroup" aria-label="Iambic Mode">
+                            <button type="button" class="mini-pill active" id="iambic-mode-b" data-iambic-mode="B" aria-checked="true">Mode B</button>
+                            <button type="button" class="mini-pill" id="iambic-mode-a" data-iambic-mode="A" aria-checked="false">Mode A</button>
+                        </div>
+                        <button type="button" class="mini-pill" id="btn-swap-paddles" aria-pressed="false" data-i18n="keyer_swap_paddles">Swap L/R</button>
+                    </div>
+                </div>
+
+                <!-- Straight Key Hardware Surface -->
+                <div class="key-stage" id="straight-stage">
+                    <button type="button" class="straight-key-pad" id="straight-key-pad" aria-label="Straight Telegraph Key">
+                        <span class="key-rivets" aria-hidden="true"><span></span><span></span></span>
+                        <span class="key-knob" aria-hidden="true">
+                            <span class="key-knob-core" id="straight-knob-core">· / —</span>
+                        </span>
+                        <span class="key-primary-label" data-i18n="keyer_straight_label">PRESS &amp; HOLD TO KEY</span>
+                        <span class="key-hotkey-hint" data-i18n="keyer_straight_hint">Hold Space · Tap = Dot · Hold = Dash</span>
+                    </button>
+                </div>
+
+                <!-- Iambic Dual-Paddle Hardware Surface -->
+                <div class="paddle-stage hidden" id="iambic-stage">
+                    <div class="paddle-pair" id="paddle-pair">
+                        <button type="button" class="paddle-btn paddle-left" id="paddle-left" data-side="left" aria-label="Left Paddle (Dit)">
+                            <span class="paddle-symbol" id="paddle-left-symbol">·</span>
+                            <span class="paddle-name" id="paddle-left-name" data-i18n="keyer_paddle_dit">DIT</span>
+                            <span class="paddle-hotkey">Z / ←</span>
+                        </button>
+                        <div class="paddle-fulcrum" id="paddle-fulcrum" aria-hidden="true">
+                            <span class="fulcrum-led" id="squeeze-led"></span>
+                            <span class="fulcrum-tag">IAMBIC</span>
+                        </div>
+                        <button type="button" class="paddle-btn paddle-right" id="paddle-right" data-side="right" aria-label="Right Paddle (Dah)">
+                            <span class="paddle-symbol" id="paddle-right-symbol">—</span>
+                            <span class="paddle-name" id="paddle-right-name" data-i18n="keyer_paddle_dah">DAH</span>
+                            <span class="paddle-hotkey">X / →</span>
+                        </button>
+                    </div>
+                    <p class="paddle-tip" data-i18n="keyer_paddle_hint">Hold either paddle for continuous dots/dashes · Squeeze both together to alternate · — · —</p>
+                </div>
+
+                <!-- Optional Free-Play Inspiration Strip (non-graded) -->
+                <div class="sandbox-prompts">
+                    <div class="prompt-row">
+                        <span class="prompt-label" data-i18n="keyer_try_label">Try keying:</span>
+                        <div class="prompt-chips" id="prompt-chips">
+                            <button type="button" class="prompt-chip" data-phrase="SOS">SOS</button>
+                            <button type="button" class="prompt-chip" data-phrase="CQ DE">CQ DE</button>
+                            <button type="button" class="prompt-chip" data-phrase="73">73</button>
+                            <button type="button" class="prompt-chip" data-phrase="HELLO">HELLO</button>
+                            <button type="button" class="prompt-chip" data-phrase="PARIS">PARIS</button>
+                        </div>
+                    </div>
+                    <div class="prompt-guide hidden" id="prompt-guide" aria-live="polite">
+                        <span class="prompt-guide-phrase" id="prompt-guide-phrase"></span>
+                        <span class="prompt-guide-morse" id="prompt-guide-morse"></span>
+                        <button type="button" class="prompt-guide-close" id="prompt-guide-close" aria-label="Close reference">×</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Live Rhythm Oscilloscope & Metrics Panel -->
+            <section class="scope-panel glass-card" aria-label="Live Rhythm Oscilloscope and Timing Metrics">
+                <!-- Telemetry Metric Strip -->
+                <div class="metrics-strip">
+                    <div class="metric-tile metric-ratio">
+                        <div class="metric-top">
+                            <span class="metric-label" data-i18n="keyer_metric_ratio">DOT : DASH RATIO</span>
+                            <span class="ratio-badge status-pending" id="ratio-status-badge" data-i18n="keyer_ratio_pending">Target 1:3</span>
+                        </div>
+                        <div class="metric-value" id="metric-ratio-value">1 : —</div>
+                        <!-- 1:3 Ratio Balance Gauge (1.5x to 4.5x, optimal 2.65–3.35) -->
+                        <div class="ratio-gauge" aria-hidden="true">
+                            <div class="ratio-gauge-track">
+                                <div class="ratio-gauge-optimal"></div>
+                                <div class="ratio-gauge-center"></div>
+                                <div class="ratio-gauge-needle hidden" id="ratio-gauge-needle"></div>
+                            </div>
+                            <div class="ratio-gauge-scale">
+                                <span>1:1.5</span>
+                                <span>1:3.0</span>
+                                <span>1:4.5</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-tile">
+                        <span class="metric-label" data-i18n="keyer_metric_wpm">MEASURED WPM</span>
+                        <div class="metric-value-row">
+                            <span class="metric-value" id="metric-wpm-value">—</span>
+                            <span class="metric-unit">WPM</span>
+                        </div>
+                        <span class="metric-sub" id="metric-avg-ms" data-i18n="keyer_avg_empty">· — ms / — — ms</span>
+                    </div>
+
+                    <div class="metric-tile">
+                        <span class="metric-label" data-i18n="keyer_metric_precision">RHYTHM SCORE</span>
+                        <div class="metric-value-row">
+                            <span class="metric-value" id="metric-precision-value">—</span>
+                            <span class="metric-unit">%</span>
+                        </div>
+                        <span class="metric-sub" id="metric-pulse-count">0 pulses</span>
+                    </div>
+                </div>
+
+                <!-- Scope View Switcher Toolbar -->
+                <div class="scope-toolbar">
+                    <div class="mini-pill-group" role="radiogroup" aria-label="Oscilloscope view">
+                        <button type="button" class="mini-pill active" id="view-waterfall" data-scope-view="waterfall" aria-checked="true" data-i18n="keyer_view_waterfall">Waterfall</button>
+                        <button type="button" class="mini-pill" id="view-timeline" data-scope-view="timeline" aria-checked="false" data-i18n="keyer_view_timeline">Timeline</button>
+                    </div>
+                    <span class="scope-channel-tag" id="scope-channel-tag">750 Hz · SDR</span>
+                </div>
+
+                <!-- Real-Time Canvas Oscilloscope / Waterfall -->
+                <div class="scope-canvas-wrap" id="scope-canvas-wrap" data-scope-view="waterfall">
+                    <canvas id="rhythm-canvas" class="rhythm-canvas" aria-label="Real-time Morse code spectrum waterfall and timing oscilloscope"></canvas>
+                </div>
+
+                <!-- Color Legend -->
+                <div class="scope-legend" aria-hidden="true">
+                    <span class="legend-item"><span class="legend-swatch swatch-good"></span><span data-i18n="keyer_legend_good">On target (±18%)</span></span>
+                    <span class="legend-item"><span class="legend-swatch swatch-warn"></span><span data-i18n="keyer_legend_warn">Slight drift</span></span>
+                    <span class="legend-item"><span class="legend-swatch swatch-bad"></span><span data-i18n="keyer_legend_bad">Off rhythm (&gt;35%)</span></span>
+                </div>
+            </section>
+        </div>
+
+        <!-- Collapsible Audio & Speed Settings Panel (Collapsed on Mobile <= 768px) -->
+        <section class="settings-panel glass-card" id="settings-panel" aria-label="Keyer Audio Settings">
+            <button type="button" class="settings-summary-toggle" id="settings-toggle" aria-expanded="false" aria-controls="settings-controls">
+                <span class="settings-summary-title" data-i18n="keyer_settings_title">Audio &amp; Speed</span>
+                <span class="settings-summary-values" id="settings-summary">15 WPM · 750 Hz · 40%</span>
+                <svg class="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"/>
+                </svg>
+            </button>
+            <div class="settings-controls" id="settings-controls">
+                <div class="setting-item">
+                    <div class="setting-label-row">
+                        <label for="wpm-slider" data-i18n="keyer_target_wpm">Target Speed</label>
+                        <span class="setting-val" id="wpm-value">15 WPM</span>
+                    </div>
+                    <input type="range" id="wpm-slider" min="5" max="40" value="15" step="1">
+                </div>
+                <div class="setting-item">
+                    <div class="setting-label-row">
+                        <label for="freq-slider" data-i18n="settings_tone">Tone</label>
+                        <span class="setting-val" id="freq-value">750 Hz</span>
+                    </div>
+                    <input type="range" id="freq-slider" min="400" max="1000" value="750" step="25">
+                </div>
+                <div class="setting-item">
+                    <div class="setting-label-row">
+                        <label for="vol-slider" data-i18n="settings_volume">Volume</label>
+                        <span class="setting-val" id="vol-value">40%</span>
+                    </div>
+                    <input type="range" id="vol-slider" min="0" max="100" value="40" step="5">
+                </div>
+            </div>
+        </section>
+
+        <!-- Static Crawlable SEO & FAQ Section -->
+        <section class="seo-faq-section" id="faq" aria-labelledby="faq-heading">
+            <h2 id="faq-heading">Free Keyer &amp; CW Rhythm FAQ</h2>
+            <div class="seo-faq-list">
+                <details class="seo-faq-item"><summary>What is the standard dot-to-dash ratio in Morse code?</summary><p>International Morse code follows a 1:3 dot-to-dash ratio: one dash lasts exactly three times as long as one dot, intra-character gaps last one dot unit, inter-letter gaps last three units, and inter-word gaps last seven units. The live oscilloscope highlights pulses within ±18% of ideal timing in emerald green.</p></details>
+                <details class="seo-faq-item"><summary>How do Iambic Mode A and Mode B dual paddles work?</summary><p>In Iambic Paddle mode, holding the left paddle sends continuous dots and holding the right paddle sends continuous dashes at your chosen WPM. Squeezing both paddles together alternates dots and dashes automatically. When you release a squeeze mid-element, Mode B completes one trailing opposite element while Mode A stops right after the current element.</p></details>
+                <details class="seo-faq-item"><summary>How does the live decoder know when a letter or word ends?</summary><p>The decoder measures silence after each key release relative to your active dot unit (1200 / WPM milliseconds). Pausing for about 2.4 dot units commits the buffered Morse symbols into a letter, and pausing for about 5.5 dot units inserts a word space.</p></details>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Feedback -->
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Footer -->
+    <footer class="glass-footer">
+        <p>
+            <span data-i18n="home_title">Learn Hub</span> • <span id="footer-year"></span> •
+            <a href="../morse/" data-i18n="home_morse_title">Morse</a> •
+            <a href="../keyer/" data-i18n="home_keyer_title">Free Keyer</a> •
+            <a href="../signal/" data-i18n="home_signal_title">Signal Lab</a> •
+            <a href="../cw-defense/" data-i18n="home_defense_title">CW Defense</a> •
+            <a href="../ham-guide/" data-i18n="home_guide_title">HAM Radio Guide</a>
+        </p>
+    </footer>
+
+    <script src="../morse/js/morse-data.js?v=11"></script>
+    <script src="../morse/js/audio.js?v=21"></script>
+    <script src="../morse/js/i18n.js?v=19"></script>
+    <script src="../js/site-common.js?v=20"></script>
+    <script src="./js/keyer-engine.js?v=18"></script>
+    <script src="./js/oscilloscope.js?v=19"></script>
+    <script src="./js/app.js?v=21"></script>
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "15479ed0f17b4fe38c5a1153faad4b43"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

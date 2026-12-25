@@ -1,0 +1,18 @@
+# Learn Hub
+
+> Free, ad-free interactive learning tools for Morse code (CW) and amateur (HAM) radio, available in English and Chinese. No sign-up; progress is stored locally in the browser.
+
+Learn Hub is a static website at https://apps.starrylabs.dev/. Pages are plain HTML with the main reference content included in the page source.
+
+## Tools
+
+- [Morse Code Trainer & Reference Chart](https://apps.starrylabs.dev/morse/): International Morse Code chart (A–Z, 0–9), real-time CW audio with adjustable speed (5–40 WPM) and tone (400–1000 Hz), encode/decode drills, flashcards, speed quiz, and HAM radio practice (Q-codes, prosigns, callsigns, abbreviations, QSO and two-way CW simulation). Includes a static FAQ and full Q-code, prosign and abbreviation tables.
+- [Free Keyer & Live Rhythm Oscilloscope](https://apps.starrylabs.dev/keyer/): Freestyle CW telegraph sandbox with a Straight Key (optional auto-adapting WPM) and Iambic Mode A/B dual-paddle keyer, automatic pause-based live Morse decoding, real-time Canvas scrolling timing oscilloscope, 1:3 dot-dash ratio meter, and measured WPM readout.
+- [Signal Lab](https://apps.starrylabs.dev/signal/): Zero-backend bidirectional Morse code translator, AES-128-GCM encrypted shareable retro telegram cards (stored strictly in URL `#hash` fragments), pure-JS 44.1 kHz 16-bit PCM WAV ringtone exporter, and full-screen optical flashlight SOS signaler.
+- [CW Barrage Defense](https://apps.starrylabs.dev/cw-defense/): Free arcade Morse code defense game with Send Defense (key dots & dashes or use Straight Key mode) and Listen Defense (copy real-time CW audio), progressive waves, HAM carriers, Boss cruisers, combos, and EMP pulse.
+- [HAM Radio Beginner's Guide](https://apps.starrylabs.dev/ham-guide/): How to make a first CQ contact, NATO phonetic alphabet, RST signal reports (599), essential abbreviations (73, 88, GM, FB, OM, YL), operating tips, and FAQ. Written with AI assistance; verify against official regulations.
+
+## Optional
+
+- [Full content as plain text](https://apps.starrylabs.dev/llms-full.txt): Complete Morse table, Q-codes, prosigns, abbreviations and FAQ in one file.
+- [Sitemap](https://apps.starrylabs.dev/sitemap.xml)
