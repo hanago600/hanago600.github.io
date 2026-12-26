@@ -125,6 +125,33 @@
         return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
     }
 
+    const STYLE_TIMELINE_OVERRIDES = {
+        instrument: {
+            dark:  { bgTop: '#0d1016', bgBottom: '#080a0e', liveDot: '#f59e0b', liveDotFill: 'rgba(245, 158, 11, 0.28)', playhead: 'rgba(245, 158, 11, 0.72)', badgeBg: 'rgba(245, 158, 11, 0.16)', badgeBorder: 'rgba(245, 158, 11, 0.45)', badgeText: '#fef3c7', gapBarLetter: '#f59e0b' },
+            light: { bgTop: '#f6f4ef', bgBottom: '#e7e4dc', liveDot: '#c2410c', liveDotFill: 'rgba(194, 65, 12, 0.2)',  playhead: 'rgba(194, 65, 12, 0.65)',  badgeBg: 'rgba(194, 65, 12, 0.12)', badgeBorder: 'rgba(194, 65, 12, 0.36)', badgeText: '#7c2d12', gapBarLetter: '#c2410c' }
+        },
+        avionics: {
+            dark:  { bgTop: '#08101e', bgBottom: '#050912', liveDot: '#22d3ee', liveDotFill: 'rgba(34, 211, 238, 0.28)', playhead: 'rgba(34, 211, 238, 0.72)', badgeBg: 'rgba(34, 211, 238, 0.16)', badgeBorder: 'rgba(34, 211, 238, 0.45)', badgeText: '#cffafe', gapBarLetter: '#22d3ee' },
+            light: { bgTop: '#f5f9fd', bgBottom: '#e6eff8', liveDot: '#0284c7', liveDotFill: 'rgba(2, 132, 199, 0.2)',  playhead: 'rgba(2, 132, 199, 0.65)',  badgeBg: 'rgba(2, 132, 199, 0.12)', badgeBorder: 'rgba(2, 132, 199, 0.36)', badgeText: '#0c4a6e', gapBarLetter: '#0284c7' }
+        },
+        editorial: {
+            dark:  { bgTop: '#161513', bgBottom: '#0e0d0c', liveDot: '#e09124', liveDotFill: 'rgba(224, 145, 36, 0.26)', playhead: 'rgba(224, 145, 36, 0.7)',  badgeBg: 'rgba(224, 145, 36, 0.16)', badgeBorder: 'rgba(224, 145, 36, 0.45)', badgeText: '#fef3c7', gapBarLetter: '#e09124' },
+            light: { bgTop: '#fcfaf6', bgBottom: '#efeae0', liveDot: '#b45309', liveDotFill: 'rgba(180, 83, 9, 0.2)',   playhead: 'rgba(180, 83, 9, 0.65)',   badgeBg: 'rgba(180, 83, 9, 0.11)',  badgeBorder: 'rgba(180, 83, 9, 0.36)',  badgeText: '#78350f', gapBarLetter: '#b45309' }
+        },
+        phosphor: {
+            dark:  { bgTop: '#0b1210', bgBottom: '#060a09', liveDot: '#2dd4bf', liveDotFill: 'rgba(45, 212, 191, 0.28)', playhead: 'rgba(45, 212, 191, 0.72)', badgeBg: 'rgba(45, 212, 191, 0.16)', badgeBorder: 'rgba(45, 212, 191, 0.45)', badgeText: '#ccfbf1', gapBarLetter: '#2dd4bf' },
+            light: { bgTop: '#f3f7f4', bgBottom: '#e1eae4', liveDot: '#0d9488', liveDotFill: 'rgba(13, 148, 136, 0.2)', playhead: 'rgba(13, 148, 136, 0.65)', badgeBg: 'rgba(13, 148, 136, 0.12)', badgeBorder: 'rgba(13, 148, 136, 0.36)', badgeText: '#115e59', gapBarLetter: '#0d9488' }
+        }
+    };
+
+    function getTimelinePalette() {
+        const isLight = typeof document !== 'undefined' && document.body.classList.contains('light-theme');
+        const styleId = (typeof document !== 'undefined' && (document.documentElement.dataset.style || document.body.dataset.style)) || 'instrument';
+        const base = isLight ? PALETTES.light : PALETTES.dark;
+        const styleEntry = STYLE_TIMELINE_OVERRIDES[styleId] || STYLE_TIMELINE_OVERRIDES.instrument;
+        return Object.assign({}, base, isLight ? styleEntry.light : styleEntry.dark);
+    }
+
     class OscilloscopeRenderer {
         constructor(canvas, options = {}) {
             this.canvas = canvas;
@@ -138,6 +165,7 @@
             this.cssWidth = 0;
             this.cssHeight = 0;
             this.dpr = 1;
+            this.lastSnapshot = null;
 
             // Offscreen waterfall pixel canvas
             this.wfCanvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
@@ -151,6 +179,13 @@
             this.wfNeedsBackfill = true;
 
             this.resize();
+            if (typeof window !== 'undefined') {
+                window.addEventListener('learnhub:themechange', () => {
+                    if (this.lastSnapshot) {
+                        this.render(this.lastSnapshot);
+                    }
+                });
+            }
         }
 
         setViewMode(mode) {
@@ -196,6 +231,7 @@
         }
 
         render(snapshot) {
+            this.lastSnapshot = snapshot;
             this.resize();
             if (this.viewMode === 'timeline') {
                 this._renderTimeline(snapshot);
@@ -663,8 +699,7 @@
             const w = this.cssWidth;
             const h = this.cssHeight;
             const dpr = this.dpr;
-            const isLight = typeof document !== 'undefined' && document.body.classList.contains('light-theme');
-            const pal = isLight ? PALETTES.light : PALETTES.dark;
+            const pal = getTimelinePalette();
 
             ctx.save();
             ctx.scale(dpr, dpr);

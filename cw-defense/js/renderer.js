@@ -72,17 +72,24 @@ class CWDefenseRenderer {
 
     _getPalette(tier = 0) {
         const isLight = typeof document !== 'undefined' && document.body.classList.contains('light-theme');
+        const styleId = (typeof document !== 'undefined' && (document.documentElement.dataset.style || document.body.dataset.style)) || 'instrument';
         const t = Math.max(0, Math.min(4, tier || 0));
         const apexHue = Math.round((this.time * 75) % 360);
         const apexHue2 = (apexHue + 70) % 360;
 
         if (isLight) {
+            const baseByStyle = {
+                instrument: { bgTop: '#f5f2ec', bgBottom: '#e8e3d8', grid: 'rgba(194, 65, 12, 0.11)', sweep: 'rgba(194, 65, 12, 0.14)', accent: '#c2410c', accent2: '#047857', aura: 'rgba(194, 65, 12, 0.16)' },
+                avionics:   { bgTop: '#eef6ff', bgBottom: '#ddeafd', grid: 'rgba(2, 132, 199, 0.12)', sweep: 'rgba(2, 132, 199, 0.14)', accent: '#0284c7', accent2: '#0891b2', aura: 'rgba(2, 132, 199, 0.14)' },
+                editorial:  { bgTop: '#faf7f2', bgBottom: '#efe8db', grid: 'rgba(180, 83, 9, 0.11)',  sweep: 'rgba(180, 83, 9, 0.14)',  accent: '#b45309', accent2: '#0f766e', aura: 'rgba(180, 83, 9, 0.15)' },
+                phosphor:   { bgTop: '#eef4f0', bgBottom: '#dce7e0', grid: 'rgba(13, 148, 136, 0.12)', sweep: 'rgba(13, 148, 136, 0.15)', accent: '#0d9488', accent2: '#d97706', aura: 'rgba(13, 148, 136, 0.16)' }
+            };
             const tierThemes = [
-                { bgTop: '#eef6ff', bgBottom: '#ddeafd', grid: 'rgba(14, 116, 144, 0.12)', sweep: 'rgba(14, 165, 233, 0.14)', accent: '#0284c7', accent2: '#06b6d4', aura: 'rgba(2, 132, 199, 0.14)' },
+                baseByStyle[styleId] || baseByStyle.instrument,
                 { bgTop: '#ecfdf5', bgBottom: '#d1fae5', grid: 'rgba(5, 150, 105, 0.14)', sweep: 'rgba(16, 185, 129, 0.16)', accent: '#059669', accent2: '#0891b2', aura: 'rgba(16, 185, 129, 0.18)' },
-                { bgTop: '#f5f3ff', bgBottom: '#e0e7ff', grid: 'rgba(124, 58, 237, 0.15)', sweep: 'rgba(139, 92, 246, 0.18)', accent: '#7c3aed', accent2: '#0284c7', aura: 'rgba(124, 58, 237, 0.2)' },
-                { bgTop: '#fffbeb', bgBottom: '#fce7f3', grid: 'rgba(217, 119, 6, 0.16)', sweep: 'rgba(245, 158, 11, 0.18)', accent: '#d97706', accent2: '#db2777', aura: 'rgba(245, 158, 11, 0.22)' },
-                { bgTop: '#f0fdfa', bgBottom: '#fae8ff', grid: `hsla(${apexHue}, 75%, 42%, 0.18)`, sweep: `hsla(${apexHue}, 82%, 48%, 0.18)`, accent: `hsl(${apexHue}, 80%, 42%)`, accent2: `hsl(${apexHue2}, 82%, 44%)`, aura: `hsla(${apexHue}, 85%, 52%, 0.22)` }
+                { bgTop: '#ecfeff', bgBottom: '#cffafe', grid: 'rgba(8, 145, 178, 0.15)', sweep: 'rgba(6, 182, 212, 0.18)', accent: '#0891b2', accent2: '#0284c7', aura: 'rgba(8, 145, 178, 0.2)' },
+                { bgTop: '#fffbeb', bgBottom: '#ffedd5', grid: 'rgba(217, 119, 6, 0.16)', sweep: 'rgba(245, 158, 11, 0.18)', accent: '#d97706', accent2: '#ea580c', aura: 'rgba(245, 158, 11, 0.22)' },
+                { bgTop: '#f0fdfa', bgBottom: '#ecfeff', grid: `hsla(${apexHue}, 75%, 42%, 0.18)`, sweep: `hsla(${apexHue}, 82%, 48%, 0.18)`, accent: `hsl(${apexHue}, 80%, 42%)`, accent2: `hsl(${apexHue2}, 82%, 44%)`, aura: `hsla(${apexHue}, 85%, 52%, 0.22)` }
             ];
             const tt = tierThemes[t];
             return {
@@ -103,28 +110,28 @@ class CWDefenseRenderer {
                 towerAccent: tt.accent2,
                 towerGlow: tt.aura,
                 standardFill: '#ffffff',
-                standardStroke: '#0284c7',
+                standardStroke: tt.accent,
                 scoutFill: '#fffbeb',
                 scoutStroke: '#d97706',
-                carrierFill: '#f5f3ff',
-                carrierStroke: '#7c3aed',
+                carrierFill: '#ecfeff',
+                carrierStroke: '#0891b2',
                 bossFill: '#fef2f2',
                 bossStroke: '#dc2626',
                 enemyText: '#0f172a',
                 enemyTextCleared: '#94a3b8',
-                hintText: '#0369a1',
+                hintText: tt.accent,
                 reticle: '#059669',
-                lockReticle: '#0284c7',
+                lockReticle: tt.accent,
                 beam: tt.accent,
                 beam2: tt.accent2,
                 beamCore: '#ffffff',
-                empColor: '#06b6d4',
+                empColor: '#0891b2',
                 fxSupernova: '#ea580c',
                 fxLightning: '#0284c7',
-                fxShatter: '#7c3aed',
+                fxShatter: '#0891b2',
                 fxMorse: '#059669',
-                fxFlare: '#db2777',
-                fxVortex: '#0891b2',
+                fxFlare: '#d97706',
+                fxVortex: '#0d9488',
                 bannerBg: 'rgba(255, 255, 255, 0.92)',
                 bannerText: '#0f172a',
                 bannerAccent: tt.accent,
@@ -132,12 +139,19 @@ class CWDefenseRenderer {
             };
         }
 
+        const darkBaseByStyle = {
+            instrument: { bgTop: '#0a0d12', bgBottom: '#131822', grid: 'rgba(245, 158, 11, 0.12)', sweep: 'rgba(245, 158, 11, 0.14)', accent: '#f59e0b', accent2: '#10b981', aura: 'rgba(245, 158, 11, 0.25)' },
+            avionics:   { bgTop: '#060a14', bgBottom: '#0c1528', grid: 'rgba(34, 211, 238, 0.12)', sweep: 'rgba(34, 211, 238, 0.14)', accent: '#22d3ee', accent2: '#38bdf8', aura: 'rgba(34, 211, 238, 0.25)' },
+            editorial:  { bgTop: '#11100e', bgBottom: '#1a1815', grid: 'rgba(224, 145, 36, 0.12)', sweep: 'rgba(224, 145, 36, 0.14)', accent: '#e09124', accent2: '#2dd4bf', aura: 'rgba(224, 145, 36, 0.25)' },
+            phosphor:   { bgTop: '#080d0b', bgBottom: '#0f1916', grid: 'rgba(45, 212, 191, 0.13)', sweep: 'rgba(45, 212, 191, 0.15)', accent: '#2dd4bf', accent2: '#fbbf24', aura: 'rgba(45, 212, 191, 0.28)' }
+        };
+
         const tierThemes = [
-            { bgTop: '#070b16', bgBottom: '#0d1528', grid: 'rgba(56, 189, 248, 0.11)', sweep: 'rgba(56, 189, 248, 0.12)', accent: '#38bdf8', accent2: '#22d3ee', aura: 'rgba(56, 189, 248, 0.25)' },
+            darkBaseByStyle[styleId] || darkBaseByStyle.instrument,
             { bgTop: '#05151a', bgBottom: '#0b262d', grid: 'rgba(52, 211, 153, 0.14)', sweep: 'rgba(16, 185, 129, 0.16)', accent: '#34d399', accent2: '#22d3ee', aura: 'rgba(16, 185, 129, 0.3)' },
-            { bgTop: '#100822', bgBottom: '#1d1042', grid: 'rgba(168, 85, 247, 0.16)', sweep: 'rgba(168, 85, 247, 0.18)', accent: '#c084fc', accent2: '#38bdf8', aura: 'rgba(168, 85, 247, 0.34)' },
-            { bgTop: '#1c0a14', bgBottom: '#2d1224', grid: 'rgba(251, 191, 36, 0.18)', sweep: 'rgba(245, 158, 11, 0.2)', accent: '#fbbf24', accent2: '#f472b6', aura: 'rgba(251, 191, 36, 0.38)' },
-            { bgTop: '#09071a', bgBottom: '#1c0e32', grid: `hsla(${apexHue}, 90%, 66%, 0.2)`, sweep: `hsla(${apexHue}, 95%, 64%, 0.2)`, accent: `hsl(${apexHue}, 95%, 68%)`, accent2: `hsl(${apexHue2}, 95%, 68%)`, aura: `hsla(${apexHue}, 95%, 62%, 0.42)` }
+            { bgTop: '#061522', bgBottom: '#0d2840', grid: 'rgba(34, 211, 238, 0.16)', sweep: 'rgba(34, 211, 238, 0.18)', accent: '#22d3ee', accent2: '#38bdf8', aura: 'rgba(34, 211, 238, 0.34)' },
+            { bgTop: '#1a1008', bgBottom: '#2b1a0c', grid: 'rgba(251, 191, 36, 0.18)', sweep: 'rgba(245, 158, 11, 0.2)', accent: '#fbbf24', accent2: '#fb923c', aura: 'rgba(251, 191, 36, 0.38)' },
+            { bgTop: '#07151a', bgBottom: '#102630', grid: `hsla(${apexHue}, 85%, 64%, 0.2)`, sweep: `hsla(${apexHue}, 90%, 62%, 0.2)`, accent: `hsl(${apexHue}, 90%, 66%)`, accent2: `hsl(${apexHue2}, 90%, 66%)`, aura: `hsla(${apexHue}, 90%, 60%, 0.42)` }
         ];
         const tt = tierThemes[t];
 
@@ -151,40 +165,40 @@ class CWDefenseRenderer {
             tierAccent: tt.accent,
             tierAccent2: tt.accent2,
             tierAura: tt.aura,
-            star: t >= 3 ? tt.accent : 'rgba(186, 230, 253, 0.65)',
+            star: t >= 3 ? tt.accent : 'rgba(226, 232, 240, 0.55)',
             defenseLine: tt.accent,
             defenseWarn: '#f59e0b',
             defenseDanger: '#ef4444',
             towerFill: tt.accent,
             towerAccent: tt.accent2,
             towerGlow: tt.aura,
-            standardFill: 'rgba(15, 23, 42, 0.92)',
-            standardStroke: '#38bdf8',
+            standardFill: 'rgba(15, 20, 30, 0.92)',
+            standardStroke: tt.accent,
             scoutFill: 'rgba(30, 22, 10, 0.92)',
             scoutStroke: '#f59e0b',
-            carrierFill: 'rgba(28, 16, 48, 0.92)',
-            carrierStroke: '#a855f7',
-            bossFill: 'rgba(42, 12, 20, 0.95)',
+            carrierFill: 'rgba(10, 28, 38, 0.92)',
+            carrierStroke: '#22d3ee',
+            bossFill: 'rgba(42, 12, 16, 0.95)',
             bossStroke: '#ef4444',
             enemyText: '#f8fafc',
             enemyTextCleared: '#64748b',
-            hintText: '#7dd3fc',
+            hintText: tt.accent2,
             reticle: '#10b981',
-            lockReticle: '#38bdf8',
+            lockReticle: tt.accent,
             beam: tt.accent,
             beam2: tt.accent2,
             beamCore: '#ffffff',
             empColor: '#22d3ee',
             fxSupernova: '#fb923c',
             fxLightning: '#38bdf8',
-            fxShatter: '#c084fc',
+            fxShatter: '#22d3ee',
             fxMorse: '#34d399',
-            fxFlare: '#f472b6',
-            fxVortex: '#22d3ee',
-            bannerBg: 'rgba(15, 23, 42, 0.88)',
+            fxFlare: '#fbbf24',
+            fxVortex: '#2dd4bf',
+            bannerBg: 'rgba(12, 16, 24, 0.9)',
             bannerText: '#f8fafc',
             bannerAccent: tt.accent,
-            comboBg: 'rgba(10, 14, 28, 0.78)'
+            comboBg: 'rgba(10, 14, 22, 0.82)'
         };
     }
 

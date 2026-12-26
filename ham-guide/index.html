@@ -29,9 +29,11 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="./css/styles.css?v=11">
+    <link rel="stylesheet" href="../css/themes.css?v=22">
+    <link rel="stylesheet" href="./css/styles.css?v=22">
+    <script>try{var d=JSON.parse(localStorage.getItem('morseCodeApp')||'{}'),s=d.settings&&d.settings.style;document.documentElement.dataset.style=['instrument','avionics','editorial','phosphor'].indexOf(s)>-1?s:'instrument';}catch(e){document.documentElement.dataset.style='instrument';}</script>
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -131,38 +133,49 @@
     </script>
 </head>
 <body>
-    <!-- Ambient Background -->
-    <div class="ambient-bg">
-        <div class="gradient-orb orb-1"></div>
-        <div class="gradient-orb orb-2"></div>
-        <div class="gradient-orb orb-3"></div>
-    </div>
-
     <!-- Header -->
     <header class="glass-header">
         <div class="header-content">
             <div class="logo">
-                <div class="logo-icon">
-                    <span class="pulse-dot"></span>
-                    <span class="pulse-dash"></span>
+                <div class="logo-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="8" width="18" height="12" rx="2"/>
+                        <path d="M7 8L17 3"/>
+                        <circle cx="16.5" cy="14" r="2.5"/>
+                        <line x1="6" y1="12" x2="11" y2="12"/>
+                        <line x1="6" y1="16" x2="11" y2="16"/>
+                    </svg>
                 </div>
                 <div class="logo-text">
                     <span class="logo-title" data-i18n="guide_logo_title">HAM Radio</span>
                     <span class="logo-subtitle" data-i18n="guide_title">Beginner's Guide</span>
                 </div>
             </div>
-            <a href="../" class="home-btn" title="Back to Home" aria-label="Back to Home">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                    <polyline points="9 22 9 12 15 12 15 22"/>
-                </svg>
-                <span data-i18n="nav_home">Home</span>
-            </a>
             <div class="header-actions">
+                <a href="../" class="home-btn" title="Back to Home" aria-label="Back to Home">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    <span data-i18n="nav_home">Home</span>
+                </a>
                 <select class="lang-select" id="lang-select" aria-label="Select language">
                     <option value="en">EN</option>
                     <option value="zh">中文</option>
                 </select>
+                <div class="style-switcher" id="style-switcher">
+                    <button type="button" class="style-toggle" id="style-toggle" aria-label="Visual style" aria-haspopup="true" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="13.5" cy="6.5" r="1" fill="currentColor"/>
+                            <circle cx="17.5" cy="10.5" r="1" fill="currentColor"/>
+                            <circle cx="8.5" cy="7.5" r="1" fill="currentColor"/>
+                            <circle cx="6.5" cy="12.5" r="1" fill="currentColor"/>
+                            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"/>
+                        </svg>
+                        <span class="style-toggle-dot" aria-hidden="true"></span>
+                    </button>
+                    <div class="style-menu" id="style-menu" role="menu" aria-labelledby="style-toggle" hidden></div>
+                </div>
                 <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
                     <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <circle cx="12" cy="12" r="5"/>
@@ -197,7 +210,10 @@
 
             <!-- Welcome Section -->
             <section class="guide-section glass-card">
-                <h2 data-i18n="guide_welcome_title">📻 Welcome to HAM Radio</h2>
+                <h2 class="guide-section-heading">
+                    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8L17 3"/><circle cx="16.5" cy="14" r="2.5"/><line x1="6" y1="12" x2="11" y2="12"/><line x1="6" y1="16" x2="11" y2="16"/></svg>
+                    <span data-i18n="guide_welcome_title">Welcome to HAM Radio</span>
+                </h2>
                 <p class="guide-lead" data-i18n="guide_welcome_desc">
                     Amateur Radio (HAM) is a hobby where you can communicate with people worldwide using radio waves. 
                     It's fun, educational, and can be crucial during emergencies when other communication systems fail.
@@ -206,7 +222,10 @@
 
             <!-- First Contact Guide -->
             <section class="guide-section glass-card guide-accent-indigo">
-                <h2 data-i18n="guide_first_contact_title">🎯 Making Your First Contact</h2>
+                <h2 class="guide-section-heading">
+                    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="3" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="21" y2="12"/></svg>
+                    <span data-i18n="guide_first_contact_title">Making Your First Contact</span>
+                </h2>
                 <ol class="guide-list">
                     <li><strong>CQ CQ CQ</strong> - <span data-i18n="guide_step1">Call "CQ" three times to indicate you're calling anyone</span></li>
                     <li><strong>DE [Callsign]</strong> - <span data-i18n="guide_step2">Say "DE" (this is) followed by your callsign</span></li>
@@ -222,7 +241,10 @@
 
             <!-- Phonetic Alphabet -->
             <section class="guide-section glass-card">
-                <h2 data-i18n="guide_phonetic_title">🔤 Phonetic Alphabet</h2>
+                <h2 class="guide-section-heading">
+                    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M6 15l4-10 4 10"/><path d="M7.5 11.5h5"/><path d="M16 9h4l-4 6h4"/></svg>
+                    <span data-i18n="guide_phonetic_title">Phonetic Alphabet</span>
+                </h2>
                 <p class="guide-subcopy" data-i18n="guide_phonetic_desc">Used to clearly spell out callsigns and important words:</p>
                 <div class="phonetic-grid">
                     <div class="guide-chip"><span class="chip-key">A</span> - Alpha</div>
@@ -256,7 +278,10 @@
 
             <!-- RST Signal Report -->
             <section class="guide-section glass-card guide-accent-green">
-                <h2 data-i18n="guide_rst_title">📊 RST Signal Report</h2>
+                <h2 class="guide-section-heading">
+                    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    <span data-i18n="guide_rst_title">RST Signal Report</span>
+                </h2>
                 <p class="guide-subcopy" data-i18n="guide_rst_desc">Used to report signal quality (Readability, Strength, Tone):</p>
                 <div class="rst-grid">
                     <div class="guide-item-card">
@@ -285,7 +310,10 @@
 
             <!-- Essential Abbreviations -->
             <section class="guide-section glass-card">
-                <h2 data-i18n="guide_abbreviations_title">💬 Essential Abbreviations</h2>
+                <h2 class="guide-section-heading">
+                    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span data-i18n="guide_abbreviations_title">Essential Abbreviations</span>
+                </h2>
                 <div class="abbr-grid">
                     <div class="guide-item-card">
                         <strong class="abbr-key">73</strong> - <span data-i18n="guide_abbr_73">Best regards</span>
@@ -328,7 +356,10 @@
 
             <!-- Tips Section -->
             <section class="guide-section glass-card guide-accent-amber">
-                <h2 data-i18n="guide_tips_title">💡 Tips for Success</h2>
+                <h2 class="guide-section-heading">
+                    <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span data-i18n="guide_tips_title">Tips for Success</span>
+                </h2>
                 <ul class="guide-list">
                     <li data-i18n="guide_tip1">Always listen before transmitting to avoid interrupting</li>
                     <li data-i18n="guide_tip2">Speak clearly and at a moderate pace</li>
@@ -368,8 +399,8 @@
         </p>
     </footer>
 
-    <script src="../morse/js/i18n.js?v=10"></script>
-    <script src="../js/site-common.js?v=10"></script>
+    <script src="../morse/js/i18n.js?v=22"></script>
+    <script src="../js/site-common.js?v=22"></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "15479ed0f17b4fe38c5a1153faad4b43"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

@@ -21,7 +21,7 @@ Defines the mobile-first layout invariants, touch interaction contracts, audio r
 - Every Morse navigation button (`.nav-item`) MUST display a readable text label on mobile viewports (never icon-only without labels) and carry an accessible `aria-label`.
 - Each of the 7 Morse navigation modes (`learn`, `encode`, `decode`, `flashcards`, `quiz`, `practiceall`, `ham`) MUST use a visually distinct icon.
 - The sticky `.nav-bar` MUST align flush beneath `.glass-header` with zero vertical overlap (`navBarRect.top >= headerRect.bottom - 1`).
-- Primary header controls (`.home-btn`, `.lang-select`, `.theme-toggle`) MUST maintain at least a `44px` touch target height and align vertically.
+- Primary header controls (`.home-btn`, `.lang-select`, `#style-toggle`, `.theme-toggle`) MUST maintain at least a `44px` touch target height and align vertically without horizontal overflow down to `360px`.
 
 ### 3. Mobile Viewport Budget & Collapsible Settings
 - On mobile viewports (`<= 768px`), the Morse audio settings panel (Speed, Tone, Volume) MUST default to a collapsed single-row summary toggle (`aria-expanded="false"`) displaying active values (e.g., `15 WPM · 800 Hz · 50%`).
@@ -56,13 +56,13 @@ Defines the mobile-first layout invariants, touch interaction contracts, audio r
 
 ### 9. HAM Guide Responsive Layout & Theme Parity
 - `ham-guide/index.html` MUST NOT use inline `padding`, `font-size`, or dark-only `rgba(0,0,0,...)` styles that override responsive breakpoints or break Light Theme contrast.
-- All surface containers across both `morse` and `ham-guide` MUST use theme-aware CSS variables (`--surface-subtle`, `--surface-code`) that maintain legible contrast in both Dark and Light themes.
+- All surface containers across all pages MUST use theme-aware CSS variables (`--surface-subtle`, `--surface-code`, `--color-bg-card`) that maintain legible contrast across all visual styles and Dark/Light polarities (`docs/specs/visual-themes.md`).
 
 ### 10. Touch Hover Hygiene, Safe Areas, Performance & Offline PWA
 - Hover-only elevation/translation transitions MUST be gated behind `@media (hover: hover)` to prevent sticky hover states on touchscreens.
 - All pages MUST include `viewport-fit=cover` and respect `env(safe-area-inset-*)` on sticky headers and footers.
-- Ambient background orb blur/animation reductions under `@media (pointer: coarse)` MUST apply consistently across Root Hub, Morse, and HAM Guide.
-- `site.webmanifest` MUST include `192x192` and `maskable` icon entries, and a lightweight Service Worker (`sw.js`) MUST precache core static assets for offline practice.
+- Pages MUST avoid heavy blurred floating background orbs (`filter: blur(...)` animations) on mobile and respect `@media (prefers-reduced-motion: reduce)` across all transitions and animations.
+- `site.webmanifest` MUST include `192x192` and `maskable` icon entries, and a lightweight Service Worker (`sw.js`) MUST precache core static assets (including `/css/themes.css`) for offline practice.
 
 ## Non-Goals
 - No build step, bundler, or third-party runtime UI framework is introduced; the site remains pure static HTML/CSS/JS suitable for GitHub Pages.

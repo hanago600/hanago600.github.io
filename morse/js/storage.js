@@ -19,9 +19,11 @@ class MorseStorage {
                 wpm: 15,
                 frequency: 800,
                 volume: 0.5,
-                theme: 'dark'
+                theme: 'dark',
+                style: 'instrument'
             }
         };
+        this.validStyles = ['instrument', 'avionics', 'editorial', 'phosphor'];
     }
 
     // Get all data
@@ -55,7 +57,8 @@ class MorseStorage {
                     wpm: Number.isFinite(rawSettings.wpm) ? rawSettings.wpm : defaults.settings.wpm,
                     frequency: Number.isFinite(rawSettings.frequency) ? rawSettings.frequency : defaults.settings.frequency,
                     volume: Number.isFinite(rawSettings.volume) ? rawSettings.volume : defaults.settings.volume,
-                    theme: rawSettings.theme === 'light' || rawSettings.theme === 'dark' ? rawSettings.theme : defaults.settings.theme
+                    theme: rawSettings.theme === 'light' || rawSettings.theme === 'dark' ? rawSettings.theme : defaults.settings.theme,
+                    style: this.validStyles.includes(rawSettings.style) ? rawSettings.style : defaults.settings.style
                 }
             };
         } catch (e) {
@@ -217,12 +220,23 @@ class MorseStorage {
 
     // Set theme
     setTheme(theme) {
-        this.updateSettings({ theme });
+        this.updateSettings({ theme: theme === 'light' ? 'light' : 'dark' });
     }
 
     // Get theme
     getTheme() {
         return this.getSettings().theme;
+    }
+
+    // Set visual style
+    setStyle(style) {
+        const normalized = this.validStyles.includes(style) ? style : 'instrument';
+        this.updateSettings({ style: normalized });
+    }
+
+    // Get visual style
+    getStyle() {
+        return this.getSettings().style;
     }
 
     // Reset all data

@@ -239,15 +239,17 @@ class MorseApp {
         const langSelect = document.getElementById('lang-select');
         if (langSelect) {
             langSelect.value = savedLang;
-            
-            // Add change listener
-            langSelect.addEventListener('change', (e) => {
-                i18n.setLanguage(e.target.value);
-            });
+            if (langSelect.dataset.langBound !== '1') {
+                langSelect.dataset.langBound = '1';
+                langSelect.addEventListener('change', (e) => {
+                    i18n.setLanguage(e.target.value);
+                });
+            }
         }
 
         window.addEventListener('languageChanged', () => {
             this.refreshDynamicTranslations();
+            this.syncHeaderHeight();
         });
         
         // Apply translations
@@ -292,7 +294,7 @@ class MorseApp {
         morseAudio.setWPM(settings.wpm);
         morseAudio.setFrequency(settings.frequency);
         morseAudio.setVolume(settings.volume);
-        this.applyTheme(settings.theme);
+        this.applyTheme(settings.theme, settings.style);
         if (settings.keyInputMode === 'straight' || settings.keyInputMode === 'pad') {
             this.keyInputMode = settings.keyInputMode;
         }
@@ -308,11 +310,18 @@ class MorseApp {
         this.applyKeyInputMode(this.keyInputMode);
     }
 
-    applyTheme(theme) {
-        if (theme === 'light') {
-            document.body.classList.add('light-theme');
+    applyTheme(theme, style) {
+        const activeStyle = style || morseStorage.getStyle();
+        if (window.LearnHubTheme) {
+            window.LearnHubTheme.applyDomState(activeStyle, theme, false);
         } else {
-            document.body.classList.remove('light-theme');
+            document.documentElement.dataset.style = activeStyle;
+            document.body.dataset.style = activeStyle;
+            if (theme === 'light') {
+                document.body.classList.add('light-theme');
+            } else {
+                document.body.classList.remove('light-theme');
+            }
         }
     }
 
@@ -358,6 +367,7 @@ class MorseApp {
     setupEventListeners() {
         // Keep sticky nav offset synced with actual header height
         window.addEventListener('resize', () => this.syncHeaderHeight(), { passive: true });
+        window.addEventListener('learnhub:themechange', () => this.syncHeaderHeight());
 
         // Collapsible settings toggle (mobile)
         const settingsToggle = document.getElementById('settings-toggle');
@@ -442,12 +452,20 @@ class MorseApp {
             morseStorage.updateSettings({ volume: vol });
         });
 
-        document.getElementById('theme-toggle').addEventListener('click', () => {
-            const currentTheme = morseStorage.getTheme();
-            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            this.applyTheme(newTheme);
-            morseStorage.setTheme(newTheme);
-        });
+        const themeBtn = document.getElementById('theme-toggle');
+        if (themeBtn && themeBtn.dataset.themeBound !== '1') {
+            themeBtn.dataset.themeBound = '1';
+            themeBtn.addEventListener('click', () => {
+                if (window.LearnHubTheme) {
+                    window.LearnHubTheme.toggleTheme();
+                } else {
+                    const currentTheme = morseStorage.getTheme();
+                    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                    this.applyTheme(newTheme);
+                    morseStorage.setTheme(newTheme);
+                }
+            });
+        }
 
         // Input handlers for practice modes
         this.setupKeyModeControls();
@@ -1268,19 +1286,28 @@ class MorseApp {
         this.scheduleAction(() => this.showQuizQuestion(), 1000);
     }
 
+    getResultBadgeSvg(percentage) {
+        if (percentage >= 90) {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3"/><path d="M17 6h3v2a3 3 0 0 1-3 3"/></svg>';
+        }
+        if (percentage >= 70) {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+        }
+        if (percentage >= 50) {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11 14 15 10"/></svg>';
+        }
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>';
+    }
+
     showQuizResults() {
         const percentage = Math.round((this.score / this.quizChars.length) * 100);
         let messageKey = 'results_keep_practicing';
-        let emoji = '💪';
         if (percentage >= 90) {
             messageKey = 'results_outstanding';
-            emoji = '🏆';
         } else if (percentage >= 70) {
             messageKey = 'results_great';
-            emoji = '⭐';
         } else if (percentage >= 50) {
             messageKey = 'results_good';
-            emoji = '👍';
         }
 
         const emojiEl = document.getElementById('quiz-result-emoji');
@@ -1288,7 +1315,7 @@ class MorseApp {
         const scoreEl = document.getElementById('quiz-result-score');
         const accuracyEl = document.getElementById('quiz-result-accuracy');
 
-        if (emojiEl) emojiEl.textContent = emoji;
+        if (emojiEl) emojiEl.innerHTML = this.getResultBadgeSvg(percentage);
         if (messageEl) messageEl.textContent = i18n.get(messageKey);
         if (scoreEl) scoreEl.textContent = `${this.score}/${this.quizChars.length}`;
         if (accuracyEl) accuracyEl.textContent = i18n.format('results_accuracy', { percentage });
@@ -1428,16 +1455,12 @@ class MorseApp {
     showPracticeAllResults() {
         const percentage = Math.round((this.practiceAllScore / this.practiceAllChars.length) * 100);
         let messageKey = 'results_all_keep';
-        let emoji = '💪';
         if (percentage >= 90) {
             messageKey = 'results_all_outstanding';
-            emoji = '🏆';
         } else if (percentage >= 70) {
             messageKey = 'results_all_great';
-            emoji = '⭐';
         } else if (percentage >= 50) {
             messageKey = 'results_all_good';
-            emoji = '👍';
         }
 
         const emojiEl = document.getElementById('practiceall-result-emoji');
@@ -1445,7 +1468,7 @@ class MorseApp {
         const scoreEl = document.getElementById('practiceall-result-score');
         const accuracyEl = document.getElementById('practiceall-result-accuracy');
 
-        if (emojiEl) emojiEl.textContent = emoji;
+        if (emojiEl) emojiEl.innerHTML = this.getResultBadgeSvg(percentage);
         if (messageEl) messageEl.textContent = i18n.get(messageKey);
         if (scoreEl) scoreEl.textContent = `${this.practiceAllScore}/${this.practiceAllChars.length}`;
         if (accuracyEl) accuracyEl.textContent = i18n.format('results_accuracy', { percentage });

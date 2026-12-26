@@ -1,78 +1,5 @@
-/* Free Keyer & Live Rhythm Oscilloscope Styles */
-
-:root {
-    --color-bg: #0a0c12;
-    --color-bg-elevated: #111622;
-    --color-bg-card: rgba(255, 255, 255, 0.035);
-    --surface-subtle: rgba(255, 255, 255, 0.045);
-    --surface-code: rgba(255, 255, 255, 0.075);
-    --surface-well: #070b13;
-
-    --primary-500: #0ea5e9;
-    --primary-400: #38bdf8;
-    --primary-300: #7dd3fc;
-    --primary-600: #0284c7;
-
-    --accent-cyan: #06b6d4;
-    --accent-amber: #f59e0b;
-    --accent-amber-soft: rgba(245, 158, 11, 0.16);
-    --accent-green: #10b981;
-    --accent-green-soft: rgba(16, 185, 129, 0.16);
-    --accent-red: #ef4444;
-    --accent-red-soft: rgba(239, 68, 68, 0.16);
-
-    --brass-top: #38332c;
-    --brass-bottom: #1d1b18;
-    --brass-rim: rgba(245, 158, 11, 0.34);
-    --brass-rim-active: rgba(245, 158, 11, 0.85);
-    --brass-knob-top: #d9a043;
-    --brass-knob-bottom: #8a5b16;
-
-    --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-tertiary: #64748b;
-
-    --border-color: rgba(255, 255, 255, 0.09);
-    --border-hover: rgba(255, 255, 255, 0.2);
-
-    --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.42);
-    --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.56);
-
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    --radius-xl: 20px;
-    --radius-full: 9999px;
-
-    --transition-fast: 140ms ease;
-    --transition-base: 220ms ease;
-}
-
-body.light-theme {
-    --color-bg: #f4f6f9;
-    --color-bg-elevated: #ffffff;
-    --color-bg-card: rgba(255, 255, 255, 0.92);
-    --surface-subtle: rgba(15, 23, 42, 0.045);
-    --surface-code: rgba(15, 23, 42, 0.075);
-    --surface-well: #eef2f7;
-
-    --brass-top: #f8f4ec;
-    --brass-bottom: #e7dfd0;
-    --brass-rim: rgba(180, 120, 24, 0.36);
-    --brass-rim-active: rgba(217, 119, 6, 0.85);
-    --brass-knob-top: #e2ae52;
-    --brass-knob-bottom: #a36d1c;
-
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-tertiary: #64748b;
-
-    --border-color: rgba(15, 23, 42, 0.11);
-    --border-hover: rgba(15, 23, 42, 0.24);
-
-    --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
-    --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.13);
-}
+/* Free Keyer & Live Rhythm Oscilloscope Styles
+   Shared color, typography, radius, and header/footer tokens live in /css/themes.css */
 
 *, *::before, *::after {
     margin: 0;
@@ -85,7 +12,7 @@ html {
 }
 
 body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-sans);
     background-color: var(--color-bg);
     color: var(--text-primary);
     line-height: 1.5;
@@ -99,70 +26,10 @@ body {
 }
 
 /* ========================================
-   AMBIENT BACKGROUND
-   ======================================== */
-.ambient-bg {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: -1;
-    overflow: hidden;
-}
-
-.gradient-orb {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(88px);
-    opacity: 0.24;
-    animation: floatOrb 24s infinite ease-in-out;
-}
-
-.orb-1 {
-    width: 500px;
-    height: 500px;
-    background: linear-gradient(135deg, var(--primary-500), var(--accent-cyan));
-    top: -190px;
-    right: -170px;
-}
-
-.orb-2 {
-    width: 440px;
-    height: 440px;
-    background: linear-gradient(135deg, var(--accent-amber), var(--accent-green));
-    bottom: -180px;
-    left: -160px;
-    animation-delay: -10s;
-}
-
-@keyframes floatOrb {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    50% { transform: translate(20px, -20px) scale(1.03); }
-}
-
-@media (pointer: coarse), (prefers-reduced-motion: reduce) {
-    .gradient-orb {
-        filter: blur(48px);
-        opacity: 0.16;
-        animation: none;
-    }
-}
-
-/* ========================================
-   GLASS HEADER
+   HEADER
    ======================================== */
 .glass-header {
-    position: sticky;
-    top: 0;
-    z-index: 60;
-    background: rgba(10, 12, 18, 0.86);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-bottom: 1px solid var(--border-color);
     padding: calc(0.65rem + env(safe-area-inset-top, 0px)) max(1rem, env(safe-area-inset-right, 0px)) 0.65rem max(1rem, env(safe-area-inset-left, 0px));
-}
-
-body.light-theme .glass-header {
-    background: rgba(244, 246, 249, 0.88);
 }
 
 .header-content {
@@ -181,28 +48,6 @@ body.light-theme .glass-header {
     min-width: 0;
 }
 
-.logo-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: var(--radius-md);
-    background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(245, 158, 11, 0.2));
-    border: 1px solid var(--border-color);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--primary-400);
-    flex-shrink: 0;
-}
-
-body.light-theme .logo-icon {
-    color: var(--primary-600);
-}
-
-.logo-icon svg {
-    width: 20px;
-    height: 20px;
-}
-
 .logo-text {
     display: flex;
     flex-direction: column;
@@ -212,31 +57,19 @@ body.light-theme .logo-icon {
 .logo-title {
     font-size: 1.05rem;
     font-weight: 700;
-    letter-spacing: -0.015em;
     line-height: 1.2;
 }
 
 .logo-subtitle {
+    font-family: var(--font-mono);
     font-size: 0.72rem;
     color: var(--text-secondary);
     line-height: 1.2;
 }
 
-.header-right {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-shrink: 0;
-}
-
 .home-btn,
 .lang-select,
 .theme-toggle {
-    height: 44px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-color);
-    background: var(--color-bg-card);
-    color: var(--text-primary);
     font-family: inherit;
     font-size: 0.85rem;
     font-weight: 500;
@@ -246,9 +79,6 @@ body.light-theme .logo-icon {
     gap: 0.4rem;
     cursor: pointer;
     text-decoration: none;
-    transition: border-color var(--transition-fast), background var(--transition-fast);
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
 }
 
 .home-btn {
@@ -262,31 +92,13 @@ body.light-theme .logo-icon {
 
 .lang-select {
     padding: 0 0.6rem;
+    font-family: var(--font-mono);
     outline: none;
 }
 
-.theme-toggle {
-    width: 44px;
-    padding: 0;
-}
-
-.theme-toggle svg {
-    width: 19px;
-    height: 19px;
-}
-
-.theme-toggle .sun-icon { display: block; }
-.theme-toggle .moon-icon { display: none; }
-body.light-theme .theme-toggle .sun-icon { display: none; }
-body.light-theme .theme-toggle .moon-icon { display: block; }
-
-@media (hover: hover) {
-    .home-btn:hover,
-    .lang-select:hover,
-    .theme-toggle:hover {
-        border-color: var(--border-hover);
-        background: var(--surface-subtle);
-    }
+.lang-select option {
+    background: var(--color-bg-elevated);
+    color: var(--text-primary);
 }
 
 /* ========================================
@@ -310,7 +122,6 @@ body.light-theme .theme-toggle .moon-icon { display: block; }
 .keyer-page-title {
     font-size: clamp(1.45rem, 2.6vw, 1.95rem);
     font-weight: 800;
-    letter-spacing: -0.025em;
     line-height: 1.2;
 }
 
@@ -324,8 +135,6 @@ body.light-theme .theme-toggle .moon-icon { display: block; }
     background: var(--color-bg-card);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-xl);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
     box-shadow: var(--shadow-md);
 }
 
@@ -375,13 +184,9 @@ body.light-theme .theme-toggle .moon-icon { display: block; }
 }
 
 .secondary-btn.playing {
-    background: rgba(14, 165, 233, 0.2);
-    border-color: rgba(56, 189, 248, 0.5);
-    color: var(--primary-300);
-}
-
-body.light-theme .secondary-btn.playing {
-    color: var(--primary-600);
+    background: var(--primary-soft);
+    border-color: var(--primary-border);
+    color: var(--primary-500);
 }
 
 .danger-ghost-btn {
@@ -675,14 +480,9 @@ body.light-theme .tape-pending {
 
 .mini-pill.active,
 .mini-pill[aria-pressed="true"] {
-    background: rgba(14, 165, 233, 0.2);
-    border-color: rgba(56, 189, 248, 0.45);
-    color: var(--primary-300);
-}
-
-body.light-theme .mini-pill.active,
-body.light-theme .mini-pill[aria-pressed="true"] {
-    color: var(--primary-600);
+    background: var(--primary-soft);
+    border-color: var(--primary-border);
+    color: var(--primary-500);
 }
 
 /* Straight Key Tactile Pad */

@@ -58,3 +58,4 @@ Keep this index up to date when adding or removing files in `docs/specs/`:
 - `docs/specs/cw-defense.md` — CW Barrage Defense arcade game invariants, Send/Listen modes, wave progression, scoring/EMP rules, input contracts, and persistence schema.
 - `docs/specs/signal-lab.md` — Signal Lab bidirectional Morse translator, AES-128-GCM encrypted hash dispatch links, PCM WAV export, and screen flashlight mode invariants.
 - `docs/specs/free-keyer.md` — Free Keyer & Live Rhythm Oscilloscope invariants: Straight Key & Iambic Mode A/B paddles, pause-based live decoding, 1:3 ratio & WPM analytics, and Canvas timing timeline.
+- `docs/specs/visual-themes.md` — Multi-style visual theme system (`Field Instrument`, `SDR Avionics`, `Swiss Manual`, `VFD Phosphor` × Dark/Light), shared CSS token contract, header style switcher UX, vector SVG iconography, and persistence schema.
