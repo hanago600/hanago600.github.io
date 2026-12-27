@@ -180,10 +180,35 @@ class MorseTrainerE2ETestCase(unittest.TestCase):
             self.assertTrue(page.locator("#practice-progress-bar").is_visible())
             self.assertIn("1", page.locator("#practice-step-label").inner_text())
 
-            # Switch to Words scope in Send mode -> Space button appears
+            # Switch to Words scope in Send mode -> no Space button, renders per-character cursor + pause meter
             page.click('[data-practice-scope="words"]')
             page.wait_for_timeout(80)
-            self.assertTrue(page.locator("#btn-space").is_visible())
+            self.assertEqual(page.locator(".pad-btn.space").count(), 0)
+            self.assertTrue(page.locator("#practice-pause-meter").is_visible())
+            self.assertGreaterEqual(page.locator("#encode-char .char-tok.current").count(), 1)
+
+            # Test pause-driven cursor advance + mismatch retry preserving prior characters
+            page.evaluate(
+                """() => {
+                    app.currentChar = 'OK';
+                    app.practiceCursor = createCursorTarget('OK', MORSE_CODE);
+                    app.renderCursorTarget(document.getElementById('encode-char'), app.practiceCursor);
+                    app.userInput = '';
+                    app.updatePracticeInputDisplay();
+                }"""
+            )
+            # Key 'O' ('---') and wait for pause auto-commit -> cursor advances to 'K'
+            for _ in range(3):
+                page.click("#btn-dash")
+            page.wait_for_timeout(850)
+            self.assertEqual(page.locator("#encode-char .char-tok.done").inner_text().strip(), "O")
+            self.assertEqual(page.locator("#encode-char .char-tok.current").inner_text().strip(), "K")
+
+            # Key wrong Morse ('.') for 'K' -> clears only current buffer, keeps 'O' done
+            page.click("#btn-dot")
+            page.wait_for_timeout(850)
+            self.assertEqual(page.locator("#encode-char .char-tok.done").inner_text().strip(), "O")
+            self.assertEqual(page.locator("#encode-char .char-tok.current").inner_text().strip(), "K")
         finally:
             ctx.close()
 

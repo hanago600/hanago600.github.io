@@ -2558,6 +2558,82 @@ input[type="range"]::-moz-range-thumb {
     font-weight: 700;
 }
 
+/* Per-Character Cursor Highlighting for Words & Sentences */
+.cursor-target {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    line-height: 1.25;
+}
+
+.cw-read-text .cursor-target,
+.twoway-target-text .cursor-target {
+    justify-content: flex-start;
+    gap: 3px;
+}
+
+.char-tok {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.15em;
+    padding: 0.08em 0.18em;
+    border-radius: var(--radius-sm);
+    border: 2px solid transparent;
+    transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform 120ms ease;
+}
+
+.char-tok.done {
+    color: var(--accent-green);
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(16, 185, 129, 0.35);
+}
+
+.char-tok.current {
+    color: var(--text-primary);
+    background: var(--primary-soft);
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 2px var(--primary-border);
+}
+
+.char-tok.pending {
+    color: var(--text-tertiary);
+    opacity: 0.72;
+}
+
+.char-tok.error {
+    color: var(--accent-red);
+    background: rgba(239, 68, 68, 0.14);
+    border-color: var(--accent-red);
+    animation: shake 0.35s ease;
+}
+
+.char-tok.gap {
+    min-width: 0.55em;
+    padding: 0;
+    border: none;
+    background: transparent;
+}
+
+/* Pause-Commit Countdown Meter */
+.pause-meter {
+    height: 4px;
+    width: 100%;
+    border-radius: var(--radius-full);
+    background: var(--border-color);
+    overflow: hidden;
+    margin-top: -0.5rem;
+}
+
+.pause-meter-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, var(--primary-500), var(--accent-green));
+}
+
 /* Summary, Missed Review & Ecosystem Handoff */
 .missed-review-box {
     margin: 1.25rem 0;

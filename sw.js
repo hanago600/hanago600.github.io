@@ -1,5 +1,5 @@
 // Lightweight offline Service Worker for Learn Hub
-const CACHE_NAME = 'learn-hub-v26';
+const CACHE_NAME = 'learn-hub-v27';
 
 const CORE_ASSETS = [
     '/',
@@ -10,13 +10,13 @@ const CORE_ASSETS = [
     '/js/site-common.js?v=24',
     '/morse/',
     '/morse/index.html',
-    '/morse/css/styles.css?v=26',
+    '/morse/css/styles.css?v=27',
     '/morse/js/morse-data.js?v=11',
-    '/morse/js/curriculum.js?v=25',
+    '/morse/js/curriculum.js?v=27',
     '/morse/js/audio.js?v=25',
     '/morse/js/storage.js?v=25',
-    '/morse/js/i18n.js?v=25',
-    '/morse/js/app.js?v=26',
+    '/morse/js/i18n.js?v=27',
+    '/morse/js/app.js?v=27',
     '/ham-guide/',
     '/ham-guide/index.html',
     '/ham-guide/css/styles.css?v=22',

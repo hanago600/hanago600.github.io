@@ -33,7 +33,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="../css/themes.css?v=24">
-    <link rel="stylesheet" href="./css/styles.css?v=26">
+    <link rel="stylesheet" href="./css/styles.css?v=27">
     <script>try{var d=JSON.parse(localStorage.getItem('morseCodeApp')||'{}'),st=d.settings||{},s=st.style,t=st.theme;document.documentElement.dataset.style=['instrument','avionics','editorial','phosphor'].indexOf(s)>-1?s:'instrument';var m=t==='light'||t==='dark'||t==='system'?t:'system';document.documentElement.dataset.themeMode=m;var l=m==='light'||(m==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.classList.toggle('light-theme',l);}catch(e){document.documentElement.dataset.style='instrument';document.documentElement.dataset.themeMode='system';}</script>
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
@@ -548,6 +548,9 @@
                                 <div class="input-preview" id="course-input-preview">
                                     <span class="placeholder" data-i18n="encode_placeholder">Your answer...</span>
                                 </div>
+                                <div class="pause-meter hidden" id="course-pause-meter" aria-hidden="true">
+                                    <div class="pause-meter-fill" id="course-pause-fill"></div>
+                                </div>
 
                                 <div class="key-mode-switch" role="group" aria-label="Input mode">
                                     <button type="button" class="key-mode-btn active" data-key-mode="pad" data-i18n="input_mode_pad">Dot / Dash</button>
@@ -571,12 +574,6 @@
                                         <span class="btn-content">
                                             <span class="btn-icon">●</span>
                                             <span class="btn-label" data-i18n="btn_straight_key_hint">Tap = Dot · Hold = Dash</span>
-                                        </span>
-                                    </button>
-                                    <button type="button" class="pad-btn space hidden" id="course-btn-space">
-                                        <span class="btn-content">
-                                            <span class="btn-icon">␣</span>
-                                            <span class="btn-label" data-i18n="btn_space">Space</span>
                                         </span>
                                     </button>
                                     <button type="button" class="pad-btn backspace" id="course-btn-backspace" aria-label="Backspace">
@@ -770,12 +767,15 @@
                         <div class="practice-display">
                             <div class="target-char" id="encode-char">A</div>
                             <div class="target-morse hidden" id="encode-morse">.-</div>
-                            <p class="word-send-hint hidden" id="practice-word-send-hint" data-i18n="practice_word_send_hint">Use Space between letters</p>
+                            <p class="word-send-hint hidden" id="practice-word-send-hint" data-i18n="practice_word_send_hint">Pause briefly after each letter to advance automatically</p>
                         </div>
 
                         <div class="input-section">
                             <div class="input-preview" id="user-input">
                                 <span class="placeholder" data-i18n="encode_placeholder">Your answer...</span>
+                            </div>
+                            <div class="pause-meter hidden" id="practice-pause-meter" aria-hidden="true">
+                                <div class="pause-meter-fill" id="practice-pause-fill"></div>
                             </div>
 
                             <div class="key-mode-switch" role="group" aria-label="Input mode">
@@ -800,12 +800,6 @@
                                     <span class="btn-content">
                                         <span class="btn-icon">●</span>
                                         <span class="btn-label" data-i18n="btn_straight_key_hint">Tap = Dot · Hold = Dash</span>
-                                    </span>
-                                </button>
-                                <button type="button" class="pad-btn space hidden" id="btn-space">
-                                    <span class="btn-content">
-                                        <span class="btn-icon">␣</span>
-                                        <span class="btn-label" data-i18n="btn_space">Space</span>
                                     </span>
                                 </button>
                                 <button type="button" class="pad-btn backspace" id="btn-backspace" aria-label="Backspace">
@@ -1140,8 +1134,11 @@
                                 </div>
 
                                 <div class="input-section">
-                                    <div class="input-preview cw-preview" id="cw-read-input-preview">
-                                        <span class="placeholder" data-i18n="cw_read_placeholder">Your Morse code (use Space between letters)...</span>
+                                    <div class="input-preview" id="cw-read-input-preview">
+                                        <span class="placeholder" data-i18n="cw_read_placeholder">Key the highlighted character — pause to advance...</span>
+                                    </div>
+                                    <div class="pause-meter" id="cwread-pause-meter" aria-hidden="true">
+                                        <div class="pause-meter-fill" id="cwread-pause-fill"></div>
                                     </div>
 
                                     <div class="key-mode-switch" role="group" aria-label="Input mode">
@@ -1149,7 +1146,7 @@
                                         <button type="button" class="key-mode-btn" data-key-mode="straight" data-i18n="input_mode_straight">Straight Key</button>
                                     </div>
 
-                                    <div class="input-pad with-space" data-morse-target="cwread">
+                                    <div class="input-pad" data-morse-target="cwread">
                                         <button type="button" class="pad-btn dot" data-cwread-sym=".">
                                             <span class="btn-content">
                                                 <span class="btn-icon">•</span>
@@ -1166,12 +1163,6 @@
                                             <span class="btn-content">
                                                 <span class="btn-icon">●</span>
                                                 <span class="btn-label" data-i18n="btn_straight_key_hint">Tap = Dot · Hold = Dash</span>
-                                            </span>
-                                        </button>
-                                        <button type="button" class="pad-btn space" data-cwread-sym=" ">
-                                            <span class="btn-content">
-                                                <span class="btn-icon">␣</span>
-                                                <span class="btn-label" data-i18n="btn_space">Space</span>
                                             </span>
                                         </button>
                                         <button type="button" class="pad-btn backspace" id="btn-cwread-backspace" aria-label="Backspace">
@@ -1230,8 +1221,11 @@
                                         <p class="twoway-target-meaning" id="twoway-target-meaning"></p>
                                     </div>
 
-                                    <div class="input-preview cw-preview" id="twoway-input-preview">
-                                        <span class="placeholder" data-i18n="cw_tap_reply">Tap Morse code to reply (use Space between letters)...</span>
+                                    <div class="input-preview" id="twoway-input-preview">
+                                        <span class="placeholder" data-i18n="cw_tap_reply">Key the highlighted character — pause to advance...</span>
+                                    </div>
+                                    <div class="pause-meter" id="twoway-pause-meter" aria-hidden="true">
+                                        <div class="pause-meter-fill" id="twoway-pause-fill"></div>
                                     </div>
 
                                     <div class="key-mode-switch" role="group" aria-label="Input mode">
@@ -1239,7 +1233,7 @@
                                         <button type="button" class="key-mode-btn" data-key-mode="straight" data-i18n="input_mode_straight">Straight Key</button>
                                     </div>
 
-                                    <div class="input-pad with-space" data-morse-target="twoway">
+                                    <div class="input-pad" data-morse-target="twoway">
                                         <button type="button" class="pad-btn dot" data-twoway-sym=".">
                                             <span class="btn-content">
                                                 <span class="btn-icon">•</span>
@@ -1256,12 +1250,6 @@
                                             <span class="btn-content">
                                                 <span class="btn-icon">●</span>
                                                 <span class="btn-label" data-i18n="btn_straight_key_hint">Tap = Dot · Hold = Dash</span>
-                                            </span>
-                                        </button>
-                                        <button type="button" class="pad-btn space" data-twoway-sym=" ">
-                                            <span class="btn-content">
-                                                <span class="btn-icon">␣</span>
-                                                <span class="btn-label" data-i18n="btn_space">Space</span>
                                             </span>
                                         </button>
                                         <button type="button" class="pad-btn backspace" id="btn-twoway-backspace" aria-label="Backspace">
@@ -1528,12 +1516,12 @@
 
     <!-- Scripts -->
     <script src="./js/morse-data.js?v=11"></script>
-    <script src="./js/curriculum.js?v=25"></script>
+    <script src="./js/curriculum.js?v=27"></script>
     <script src="./js/audio.js?v=25"></script>
     <script src="./js/storage.js?v=25"></script>
-    <script src="./js/i18n.js?v=25"></script>
+    <script src="./js/i18n.js?v=27"></script>
     <script src="../js/site-common.js?v=24"></script>
-    <script src="./js/app.js?v=26"></script>
+    <script src="./js/app.js?v=27"></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "15479ed0f17b4fe38c5a1153faad4b43"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

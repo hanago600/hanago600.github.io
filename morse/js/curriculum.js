@@ -487,6 +487,71 @@ function normalizeMorseSequence(morse) {
         .replace(/\s+/g, ' ');
 }
 
+// Compute natural inter-letter pause duration (ms) for auto-committing a keyed character.
+function calculatePauseCommitMs(wpm, farnsworthWpm = 0) {
+    const timing = calculateFarnsworthTiming(wpm, farnsworthWpm);
+    const base = Math.round(Math.max(420, Math.min(950, timing.dot * 6.5)));
+    if (timing.farnsworthActive) {
+        return Math.min(1200, Math.round(Math.max(base, timing.letterGap * 1.1)));
+    }
+    return base;
+}
+
+// Create a per-character cursor tracker for multi-character words and sentences.
+// Literal spaces and non-Morse characters are skipped automatically without requiring a Space button.
+function createCursorTarget(text, morseTable) {
+    const normalized = String(text || '').trim().toUpperCase();
+    const tokens = [];
+    for (let i = 0; i < normalized.length; i++) {
+        const ch = normalized[i];
+        const expected = ch === ' ' ? '' : (morseTable[ch] || '');
+        tokens.push({
+            char: ch,
+            expected,
+            isSpace: ch === ' ' || !expected
+        });
+    }
+    let cursorIndex = 0;
+    while (cursorIndex < tokens.length && tokens[cursorIndex].isSpace) {
+        cursorIndex++;
+    }
+    return {
+        text: normalized,
+        tokens,
+        cursorIndex,
+        hadMistake: false,
+        completed: cursorIndex >= tokens.length
+    };
+}
+
+function getActiveCursorToken(state) {
+    if (!state || state.completed || state.cursorIndex >= state.tokens.length) return null;
+    return state.tokens[state.cursorIndex];
+}
+
+// Commit buffered Morse symbols for the active cursor character.
+// Advances past following spaces on match; preserves prior progress on mismatch.
+function commitCursorSymbol(state, bufferedMorse) {
+    const active = getActiveCursorToken(state);
+    const received = String(bufferedMorse || '').trim();
+    if (!active || !received) {
+        return { status: 'empty' };
+    }
+    if (received === active.expected) {
+        state.cursorIndex++;
+        while (state.cursorIndex < state.tokens.length && state.tokens[state.cursorIndex].isSpace) {
+            state.cursorIndex++;
+        }
+        if (state.cursorIndex >= state.tokens.length) {
+            state.completed = true;
+            return { status: 'completed', char: active.char, expected: active.expected, nextIndex: state.cursorIndex };
+        }
+        return { status: 'advance', char: active.char, expected: active.expected, nextIndex: state.cursorIndex };
+    }
+    state.hadMistake = true;
+    return { status: 'mismatch', char: active.char, expected: active.expected, received };
+}
+
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
         LESSON_PASS_THRESHOLD,
@@ -502,6 +567,10 @@ if (typeof module !== 'undefined' && module.exports) {
         getPriorChars,
         formatCadence,
         calculateFarnsworthTiming,
+        calculatePauseCommitMs,
+        createCursorTarget,
+        getActiveCursorToken,
+        commitCursorSymbol,
         buildLessonQueue,
         computeDerivedCompletedLessons,
         getRecommendedLessonId,

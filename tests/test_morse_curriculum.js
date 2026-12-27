@@ -164,4 +164,41 @@ test('MORSE_TREE_LEVELS matches exact left=dot / right=dash binary encoding for 
     assert.equal(seen.size, 26);
 });
 
+test('calculatePauseCommitMs scales smoothly with WPM and Farnsworth spacing', () => {
+    const fast = curriculum.calculatePauseCommitMs(30, 0);
+    const med = curriculum.calculatePauseCommitMs(15, 0);
+    const farn = curriculum.calculatePauseCommitMs(20, 8);
+    assert.ok(fast >= 420 && fast <= 950);
+    assert.ok(med > fast);
+    assert.ok(farn > curriculum.calculatePauseCommitMs(20, 0));
+});
+
+test('per-character cursor state machine advances past spaces, preserves progress on mismatch, and completes cleanly', () => {
+    const state = curriculum.createCursorTarget('HI OK', MORSE_CODE);
+    assert.equal(curriculum.getActiveCursorToken(state).char, 'H');
+
+    // Mismatch on H does not advance cursor and marks hadMistake
+    const bad = curriculum.commitCursorSymbol(state, '...');
+    assert.equal(bad.status, 'mismatch');
+    assert.equal(bad.char, 'H');
+    assert.equal(bad.expected, '....');
+    assert.equal(state.hadMistake, true);
+    assert.equal(curriculum.getActiveCursorToken(state).char, 'H');
+
+    // Correct H advances to I
+    assert.equal(curriculum.commitCursorSymbol(state, '....').status, 'advance');
+    assert.equal(curriculum.getActiveCursorToken(state).char, 'I');
+
+    // Correct I automatically skips literal space and lands on O
+    assert.equal(curriculum.commitCursorSymbol(state, '..').status, 'advance');
+    assert.equal(curriculum.getActiveCursorToken(state).char, 'O');
+
+    // Correct O -> K, then K completes
+    assert.equal(curriculum.commitCursorSymbol(state, '---').status, 'advance');
+    assert.equal(curriculum.getActiveCursorToken(state).char, 'K');
+    const done = curriculum.commitCursorSymbol(state, '-.-');
+    assert.equal(done.status, 'completed');
+    assert.equal(state.completed, true);
+});
+
 console.log(`\nAll ${passed} Morse curriculum unit tests passed.`);
