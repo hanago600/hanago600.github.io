@@ -19,11 +19,12 @@ class MorseStorage {
                 wpm: 15,
                 frequency: 800,
                 volume: 0.5,
-                theme: 'dark',
+                theme: 'system',
                 style: 'instrument'
             }
         };
         this.validStyles = ['instrument', 'avionics', 'editorial', 'phosphor'];
+        this.validThemes = ['system', 'dark', 'light'];
     }
 
     // Get all data
@@ -57,7 +58,7 @@ class MorseStorage {
                     wpm: Number.isFinite(rawSettings.wpm) ? rawSettings.wpm : defaults.settings.wpm,
                     frequency: Number.isFinite(rawSettings.frequency) ? rawSettings.frequency : defaults.settings.frequency,
                     volume: Number.isFinite(rawSettings.volume) ? rawSettings.volume : defaults.settings.volume,
-                    theme: rawSettings.theme === 'light' || rawSettings.theme === 'dark' ? rawSettings.theme : defaults.settings.theme,
+                    theme: this.validThemes.includes(rawSettings.theme) ? rawSettings.theme : defaults.settings.theme,
                     style: this.validStyles.includes(rawSettings.style) ? rawSettings.style : defaults.settings.style
                 }
             };
@@ -220,7 +221,8 @@ class MorseStorage {
 
     // Set theme
     setTheme(theme) {
-        this.updateSettings({ theme: theme === 'light' ? 'light' : 'dark' });
+        const normalized = this.validThemes.includes(theme) ? theme : 'system';
+        this.updateSettings({ theme: normalized });
     }
 
     // Get theme

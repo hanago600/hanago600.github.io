@@ -9,6 +9,7 @@
    -------------------------------------------------------------------------- */
 :root,
 [data-style="instrument"] {
+    color-scheme: dark;
     /* Typography */
     --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -102,9 +103,12 @@
 }
 
 /* FIELD INSTRUMENT — LIGHT (Braun Warm Aluminum) */
+html.light-theme,
 body.light-theme,
+html[data-style="instrument"].light-theme,
 [data-style="instrument"] body.light-theme,
 body[data-style="instrument"].light-theme {
+    color-scheme: light;
     --color-bg: #f2f0eb;
     --color-bg-elevated: #faf9f6;
     --color-bg-card: #fcfbf9;
@@ -239,8 +243,10 @@ body[data-style="instrument"].light-theme {
     --shadow-glow: 0 0 0 1px rgba(34, 211, 238, 0.32);
 }
 
+html[data-style="avionics"].light-theme,
 [data-style="avionics"] body.light-theme,
 body[data-style="avionics"].light-theme {
+    color-scheme: light;
     --color-bg: #f2f6fb;
     --color-bg-elevated: #ffffff;
     --color-bg-card: #ffffff;
@@ -370,8 +376,10 @@ body[data-style="avionics"].light-theme {
     --shadow-glow: none;
 }
 
+html[data-style="editorial"].light-theme,
 [data-style="editorial"] body.light-theme,
 body[data-style="editorial"].light-theme {
+    color-scheme: light;
     --color-bg: #faf7f2;
     --color-bg-elevated: #ffffff;
     --color-bg-card: #ffffff;
@@ -501,8 +509,10 @@ body[data-style="editorial"].light-theme {
     --shadow-glow: 0 0 0 1px rgba(45, 212, 191, 0.3);
 }
 
+html[data-style="phosphor"].light-theme,
 [data-style="phosphor"] body.light-theme,
 body[data-style="phosphor"].light-theme {
+    color-scheme: light;
     --color-bg: #edf2ef;
     --color-bg-elevated: #f8fbf9;
     --color-bg-card: #f9fcfb;
@@ -698,20 +708,22 @@ kbd,
     flex-shrink: 0;
 }
 
-/* Consistent Sun / Moon icon toggle across all 7 pages:
-   Dark mode shows Moon (current mode) or Sun? Keep consistent across site:
-   Moon visible in Dark mode, Sun visible in Light mode */
-.theme-toggle .sun-icon {
-    display: none !important;
-}
+/* 3-state theme mode indicator across all 7 pages:
+   system (auto contrast circle), light (sun), dark (moon) */
+.theme-toggle .system-icon,
+.theme-toggle .sun-icon,
 .theme-toggle .moon-icon {
-    display: block !important;
-}
-body.light-theme .theme-toggle .sun-icon {
-    display: block !important;
-}
-body.light-theme .theme-toggle .moon-icon {
     display: none !important;
+}
+:root:not([data-theme-mode]) .theme-toggle .system-icon,
+[data-theme-mode="system"] .theme-toggle .system-icon {
+    display: block !important;
+}
+[data-theme-mode="light"] .theme-toggle .sun-icon {
+    display: block !important;
+}
+[data-theme-mode="dark"] .theme-toggle .moon-icon {
+    display: block !important;
 }
 
 @media (hover: hover) {

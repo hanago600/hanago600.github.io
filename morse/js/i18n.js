@@ -436,7 +436,10 @@ const TRANSLATIONS = {
         style_editorial_name: 'Swiss Manual',
         style_editorial_desc: 'Archival paper & telegraph brass',
         style_phosphor_name: 'VFD Phosphor',
-        style_phosphor_desc: 'Vacuum mint-teal & warm filament'
+        style_phosphor_desc: 'Vacuum mint-teal & warm filament',
+        theme_mode_system: 'Theme: Auto (System)',
+        theme_mode_light: 'Theme: Light',
+        theme_mode_dark: 'Theme: Dark'
     },
 
     zh: {
@@ -875,7 +878,10 @@ const TRANSLATIONS = {
         style_editorial_name: '瑞士技术手册',
         style_editorial_desc: '档案纸白 · 电报黄铜色',
         style_phosphor_name: '复古荧光 VFD',
-        style_phosphor_desc: '薄荷荧光 · 真空暖灯丝'
+        style_phosphor_desc: '薄荷荧光 · 真空暖灯丝',
+        theme_mode_system: '主题：跟随系统',
+        theme_mode_light: '主题：浅色模式',
+        theme_mode_dark: '主题：深色模式'
     }
 };
 

@@ -5,8 +5,15 @@
 
     const STORAGE_KEY = 'morseCodeApp';
     const VALID_STYLES = ['instrument', 'avionics', 'editorial', 'phosphor'];
+    const VALID_THEMES = ['system', 'dark', 'light'];
     const DEFAULT_STYLE = 'instrument';
-    const DEFAULT_THEME = 'dark';
+    const DEFAULT_THEME = 'system';
+
+    const SYSTEM_ICON_SVG =
+        '<svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<circle cx="12" cy="12" r="9"/>' +
+            '<path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/>' +
+        '</svg>';
 
     const STYLE_CATALOG = [
         {
@@ -64,7 +71,19 @@
     }
 
     function normalizeTheme(theme) {
-        return theme === 'light' || theme === 'dark' ? theme : DEFAULT_THEME;
+        return VALID_THEMES.includes(theme) ? theme : DEFAULT_THEME;
+    }
+
+    function getSystemTheme() {
+        if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+            return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        return 'dark';
+    }
+
+    function resolveTheme(themeMode) {
+        const mode = normalizeTheme(themeMode);
+        return mode === 'system' ? getSystemTheme() : mode;
     }
 
     function readStore() {
@@ -101,31 +120,57 @@
         return fallback;
     }
 
-    function updateMetaThemeColor(style, theme) {
+    function updateMetaThemeColor(style, resolvedTheme) {
         const entry = STYLE_CATALOG.find((item) => item.id === style) || STYLE_CATALOG[0];
-        const color = entry.metaBg[theme] || entry.metaBg.dark;
+        const color = entry.metaBg[resolvedTheme] || entry.metaBg.dark;
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) {
             meta.setAttribute('content', color);
         }
     }
 
-    function applyDomState(style, theme, emitEvent) {
+    function refreshThemeToggleUI(themeMode) {
+        const toggleBtn = document.getElementById('theme-toggle');
+        if (!toggleBtn) return;
+
+        if (!toggleBtn.querySelector('.system-icon')) {
+            toggleBtn.insertAdjacentHTML('afterbegin', SYSTEM_ICON_SVG);
+        }
+
+        const mode = normalizeTheme(themeMode);
+        toggleBtn.dataset.themeMode = mode;
+
+        const labelMap = {
+            system: translate('theme_mode_system', 'Theme: Auto (System)'),
+            light: translate('theme_mode_light', 'Theme: Light'),
+            dark: translate('theme_mode_dark', 'Theme: Dark')
+        };
+        const label = labelMap[mode] || labelMap.system;
+        toggleBtn.setAttribute('aria-label', label);
+        toggleBtn.setAttribute('title', label);
+    }
+
+    function applyDomState(style, themeMode, emitEvent) {
         const validStyle = normalizeStyle(style);
-        const validTheme = normalizeTheme(theme);
+        const validThemeMode = normalizeTheme(themeMode);
+        const resolvedTheme = resolveTheme(validThemeMode);
 
         document.documentElement.dataset.style = validStyle;
+        document.documentElement.dataset.themeMode = validThemeMode;
+        document.documentElement.classList.toggle('light-theme', resolvedTheme === 'light');
         if (document.body) {
             document.body.dataset.style = validStyle;
-            document.body.classList.toggle('light-theme', validTheme === 'light');
+            document.body.dataset.themeMode = validThemeMode;
+            document.body.classList.toggle('light-theme', resolvedTheme === 'light');
         }
-        updateMetaThemeColor(validStyle, validTheme);
-        refreshStyleMenuUI(validStyle, validTheme);
+        updateMetaThemeColor(validStyle, resolvedTheme);
+        refreshThemeToggleUI(validThemeMode);
+        refreshStyleMenuUI(validStyle, resolvedTheme);
 
         if (emitEvent) {
             window.dispatchEvent(
                 new CustomEvent('learnhub:themechange', {
-                    detail: { style: validStyle, theme: validTheme }
+                    detail: { style: validStyle, theme: resolvedTheme, themeMode: validThemeMode }
                 })
             );
         }
@@ -137,18 +182,19 @@
         if (!store.settings || typeof store.settings !== 'object') {
             store.settings = {};
         }
-        const currentTheme = document.body && document.body.classList.contains('light-theme')
-            ? 'light'
-            : normalizeTheme(store.settings.theme);
+        const currentThemeMode = normalizeTheme(
+            store.settings.theme ||
+            document.documentElement.dataset.themeMode
+        );
         store.settings.style = validStyle;
-        store.settings.theme = currentTheme;
+        store.settings.theme = currentThemeMode;
         writeStore(store);
-        applyDomState(validStyle, currentTheme, true);
+        applyDomState(validStyle, currentThemeMode, true);
         return validStyle;
     }
 
     function setTheme(nextTheme) {
-        const validTheme = normalizeTheme(nextTheme);
+        const validThemeMode = normalizeTheme(nextTheme);
         const store = readStore();
         if (!store.settings || typeof store.settings !== 'object') {
             store.settings = {};
@@ -158,18 +204,27 @@
             document.documentElement.dataset.style ||
             store.settings.style
         );
-        store.settings.theme = validTheme;
+        store.settings.theme = validThemeMode;
         store.settings.style = currentStyle;
         writeStore(store);
-        applyDomState(currentStyle, validTheme, true);
-        return validTheme;
+        applyDomState(currentStyle, validThemeMode, true);
+        return validThemeMode;
     }
 
     function toggleTheme() {
-        const isCurrentlyLight = document.body
-            ? document.body.classList.contains('light-theme')
-            : getPreferences().theme === 'light';
-        return setTheme(isCurrentlyLight ? 'dark' : 'light');
+        const currentMode = getPreferences().theme;
+        const osPolarity = getSystemTheme();
+        const oppositePolarity = osPolarity === 'light' ? 'dark' : 'light';
+
+        let nextMode;
+        if (currentMode === 'system') {
+            nextMode = oppositePolarity;
+        } else if (currentMode === oppositePolarity) {
+            nextMode = osPolarity;
+        } else {
+            nextMode = 'system';
+        }
+        return setTheme(nextMode);
     }
 
     function buildStyleSwitcherMarkup() {
@@ -194,7 +249,7 @@
     function renderStyleMenuOptions(menuEl) {
         if (!menuEl) return;
         const prefs = getPreferences();
-        const activeTheme = document.body && document.body.classList.contains('light-theme') ? 'light' : prefs.theme;
+        const activeTheme = resolveTheme(prefs.theme);
         const activeStyle = normalizeStyle(
             (document.body && document.body.dataset.style) ||
             document.documentElement.dataset.style ||
@@ -343,11 +398,12 @@
 
         window.addEventListener('languageChanged', () => {
             const prefs = getPreferences();
-            const currentTheme = document.body && document.body.classList.contains('light-theme') ? 'light' : prefs.theme;
+            const resolvedTheme = resolveTheme(prefs.theme);
             const currentStyle = normalizeStyle(
                 (document.body && document.body.dataset.style) || prefs.style
             );
-            refreshStyleMenuUI(currentStyle, currentTheme);
+            refreshThemeToggleUI(prefs.theme);
+            refreshStyleMenuUI(currentStyle, resolvedTheme);
         });
     }
 
@@ -358,9 +414,32 @@
         }
     }
 
+    let systemThemeListenerBound = false;
+
+    function initSystemThemeListener() {
+        if (systemThemeListenerBound) return;
+        if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+        systemThemeListenerBound = true;
+
+        const mql = window.matchMedia('(prefers-color-scheme: light)');
+        const onSystemChange = () => {
+            const prefs = getPreferences();
+            if (prefs.theme === 'system') {
+                applyDomState(prefs.style, 'system', true);
+            }
+        };
+
+        if (typeof mql.addEventListener === 'function') {
+            mql.addEventListener('change', onSystemChange);
+        } else if (typeof mql.addListener === 'function') {
+            mql.addListener(onSystemChange);
+        }
+    }
+
     function initTheme() {
         const prefs = getPreferences();
         applyDomState(prefs.style, prefs.theme, false);
+        initSystemThemeListener();
 
         const themeToggle = document.getElementById('theme-toggle');
         if (themeToggle && themeToggle.dataset.themeBound !== '1') {
@@ -478,13 +557,17 @@
     // Apply early style/polarity immediately on script evaluation to prevent FOUC
     const initialPrefs = getPreferences();
     applyDomState(initialPrefs.style, initialPrefs.theme, false);
+    initSystemThemeListener();
 
     window.LearnHubTheme = {
         VALID_STYLES: VALID_STYLES.slice(),
+        VALID_THEMES: VALID_THEMES.slice(),
         STYLE_CATALOG,
         getPreferences,
         getStyle: () => getPreferences().style,
         getTheme: () => getPreferences().theme,
+        getResolvedTheme: () => resolveTheme(getPreferences().theme),
+        getSystemTheme,
         setStyle,
         setTheme,
         toggleTheme,
@@ -499,8 +582,8 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         initFooterYear();
-        initTheme();
         initLanguage();
+        initTheme();
         initStyleSwitcher();
         registerServiceWorker();
     });

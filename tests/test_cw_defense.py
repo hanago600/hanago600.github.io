@@ -235,9 +235,12 @@ class CWDefenseE2ETestCase(unittest.TestCase):
                 for h in heights:
                     self.assertGreaterEqual(h, 44, f"Header control < 44px at {width}: {heights}")
 
-                # Switch to Chinese + Light theme and verify Listen keyboard fits cleanly
+                # Switch to Chinese + toggle theme (system Light -> Dark -> pinned Light) and verify Listen keyboard fits cleanly
                 page.select_option("#lang-select", "zh")
                 self.assertIn("弹幕防御战", page.locator("h1").inner_text())
+                self.assertTrue(page.evaluate("() => document.body.classList.contains('light-theme')"))
+                page.click("#theme-toggle")
+                self.assertFalse(page.evaluate("() => document.body.classList.contains('light-theme')"))
                 page.click("#theme-toggle")
                 self.assertTrue(page.evaluate("() => document.body.classList.contains('light-theme')"))
 

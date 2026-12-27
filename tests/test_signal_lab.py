@@ -310,6 +310,9 @@ class SignalLabE2ETestCase(unittest.TestCase):
                         self.assert_no_overflow(page, f"/signal/@360-{style}")
 
                 if width == 375:
+                    self.assertTrue(page.evaluate("() => document.body.classList.contains('light-theme')"))
+                    page.locator("#theme-toggle").click()
+                    self.assertFalse(page.evaluate("() => document.body.classList.contains('light-theme')"))
                     page.locator("#theme-toggle").click()
                     self.assertTrue(page.evaluate("() => document.body.classList.contains('light-theme')"))
                     page.locator("#lang-select").select_option("zh")

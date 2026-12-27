@@ -318,13 +318,15 @@ class MorseApp {
         if (window.LearnHubTheme) {
             window.LearnHubTheme.applyDomState(activeStyle, theme, false);
         } else {
+            const mode = theme === 'light' || theme === 'dark' || theme === 'system' ? theme : 'system';
+            const isLight = mode === 'light' ||
+                (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
             document.documentElement.dataset.style = activeStyle;
+            document.documentElement.dataset.themeMode = mode;
+            document.documentElement.classList.toggle('light-theme', isLight);
             document.body.dataset.style = activeStyle;
-            if (theme === 'light') {
-                document.body.classList.add('light-theme');
-            } else {
-                document.body.classList.remove('light-theme');
-            }
+            document.body.dataset.themeMode = mode;
+            document.body.classList.toggle('light-theme', isLight);
         }
     }
 
@@ -468,7 +470,11 @@ class MorseApp {
                     window.LearnHubTheme.toggleTheme();
                 } else {
                     const currentTheme = morseStorage.getTheme();
-                    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                    const osPolarity = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+                    const opposite = osPolarity === 'light' ? 'dark' : 'light';
+                    const newTheme = currentTheme === 'system'
+                        ? opposite
+                        : (currentTheme === opposite ? osPolarity : 'system');
                     this.applyTheme(newTheme);
                     morseStorage.setTheme(newTheme);
                 }

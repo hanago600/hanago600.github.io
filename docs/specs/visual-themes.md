@@ -30,16 +30,18 @@ Defines the two-axis visual theme architecture (`Style × Polarity`), shared des
 
 ## Core Invariants
 
-### 1. Default State, Validation & Orthogonal Switching
-- First-time visitors with no stored preferences MUST default to `style: 'instrument'` and `theme: 'dark'`.
-- Unknown, missing, or corrupted `style` values in `localStorage` MUST fall back cleanly to `'instrument'`; unknown or invalid `theme` values MUST fall back to `'dark'`.
-- Switching `data-style` MUST preserve the user's current Dark/Light polarity (`light-theme`), and toggling `#theme-toggle` MUST preserve the user's active `data-style`.
-- Changing either `style` or `theme` MUST update `<meta name="theme-color">` to match the active background surface and dispatch a `learnhub:themechange` `CustomEvent` on `window` with `{ style, theme }`.
+### 1. Default State, System Sync, Validation & Orthogonal Switching
+- First-time visitors with no stored preferences MUST default to `style: 'instrument'` and `theme: 'system'` (automatically following the device's `prefers-color-scheme: light | dark` setting).
+- Unknown, missing, or corrupted `style` values in `localStorage` MUST fall back cleanly to `'instrument'`; unknown, missing, or invalid `theme` values MUST fall back cleanly to `'system'` (resolving to `'dark'` if `prefers-color-scheme` is unavailable).
+- While `theme` is `'system'`, the active polarity (`light-theme`), `<meta name="theme-color">`, `#style-menu` swatches, and Canvas sub-apps MUST update live whenever the operating system or browser toggles `prefers-color-scheme`.
+- Clicking `#theme-toggle` MUST cycle through all three theme modes (`'system'`, `'light'`, `'dark'`), starting from `'system'` by immediately flipping to the polarity opposite the current OS scheme (`'system' -> opposite(OS) -> same(OS) -> 'system'`) so the first click always produces immediate visual feedback while keeping `'system'` reachable, and displaying distinct vector icons and localized labels for `system`, `light`, and `dark`.
+- Switching `data-style` MUST preserve the user's current theme preference (`'system' | 'dark' | 'light'`, never flattening `'system'` into a hardcoded polarity), and toggling `#theme-toggle` MUST preserve the user's active `data-style`.
+- Changing `style`, `theme`, or the active OS color scheme (while in `'system'` mode) MUST update `<meta name="theme-color">` to match the resolved background surface and dispatch a `learnhub:themechange` `CustomEvent` on `window` with `{ style, theme, themeMode }` (where `theme` is the resolved `'dark' | 'light'` polarity and `themeMode` is `'system' | 'dark' | 'light'`).
 
 ### 2. Multi-Page Persistence & Zero-FOUC Sync
-- The active style persists under `localStorage['morseCodeApp'].settings.style` alongside `wpm`, `frequency`, `volume`, and `theme`.
-- Updating audio or theme settings in `/morse/` (`MorseStorage`), `/keyer/`, `/signal/`, `/cw-defense/`, `/ham-guide/`, or `/` (`site-common.js`) MUST never clobber `settings.style` (and vice versa).
-- Selecting a style on any page MUST persist immediately so navigating to any other page applies the exact same `data-style` and `light-theme` state.
+- The active style and theme mode persist under `localStorage['morseCodeApp'].settings` (`style` and `theme`) alongside `wpm`, `frequency`, and `volume`.
+- Updating audio or theme settings in `/morse/` (`MorseStorage`), `/keyer/`, `/signal/`, `/cw-defense/`, `/ham-guide/`, or `/` (`site-common.js`) MUST never clobber `settings.style` or `settings.theme` (including preserving `'system'`).
+- Selecting a style or theme mode on any page MUST persist immediately so navigating to any other page applies the exact same `data-style`, `data-theme-mode`, and resolved `light-theme` state without an initial dark/light flash.
 
 ### 3. Header Style Switcher UX, Accessibility & Mobile Viewport Fit
 - Every page header (`.glass-header`, including `/`, `/404.html`, `/morse/`, `/keyer/`, `/signal/`, `/cw-defense/`, and `/ham-guide/`) MUST render a style switcher button (`#style-toggle`) with a minimum `44px × 44px` touch target, `aria-haspopup="true"`, and `aria-expanded="false" | "true"`.
@@ -66,7 +68,7 @@ Extends `localStorage['morseCodeApp'].settings`:
   "wpm": 15,
   "frequency": 800,
   "volume": 0.5,
-  "theme": "dark",
+  "theme": "system",
   "style": "instrument"
 }
 ```

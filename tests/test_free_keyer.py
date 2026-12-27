@@ -251,8 +251,11 @@ class FreeKeyerE2ETestCase(unittest.TestCase):
             page.locator("#prompt-guide-close").click()
             self.assertTrue(page.locator("#prompt-guide").is_hidden())
 
-            # Switch to Iambic mode, Light theme, and Chinese language
+            # Switch to Iambic mode, toggle theme (system Light -> Dark -> pinned Light), and switch to Chinese
             page.locator("#mode-iambic").click()
+            self.assertTrue(page.evaluate("() => document.body.classList.contains('light-theme')"))
+            page.locator("#theme-toggle").click()
+            self.assertFalse(page.evaluate("() => document.body.classList.contains('light-theme')"))
             page.locator("#theme-toggle").click()
             page.locator("#lang-select").select_option("zh")
             page.wait_for_timeout(80)

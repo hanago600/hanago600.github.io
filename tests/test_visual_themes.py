@@ -79,11 +79,12 @@ class VisualThemesTestCase(unittest.TestCase):
             cls.httpd.shutdown()
             cls.httpd.server_close()
 
-    def new_page(self, width: int, height: int, has_touch: bool = True):
+    def new_page(self, width: int, height: int, has_touch: bool = True, color_scheme: str = "dark"):
         context = self.browser.new_context(
             viewport={"width": width, "height": height},
             has_touch=has_touch,
             is_mobile=width <= 768,
+            color_scheme=color_scheme,
         )
         page = context.new_page()
         page.route(
@@ -114,27 +115,96 @@ class VisualThemesTestCase(unittest.TestCase):
                 self.assertNotIn("gradient-orb", html)
                 self.assertNotIn("ambient-bg", html)
                 self.assertIn('id="style-toggle"', html)
+                self.assertIn('class="system-icon"', html)
 
-    def test_default_state_and_corrupted_storage_fallback(self) -> None:
-        ctx, page = self.new_page(1280, 800, has_touch=False)
+    def test_default_state_system_sync_and_corrupted_storage_fallback(self) -> None:
+        # 1. First-time visitor on a Light-mode device defaults to instrument + system (resolved Light)
+        ctx_light, page_light = self.new_page(1280, 800, has_touch=False, color_scheme="light")
         try:
-            # First-time visitor defaults to instrument + dark
+            page_light.goto(f"{self.base_url}/", wait_until="domcontentloaded")
+            page_light.wait_for_timeout(60)
+            state_light = page_light.evaluate(
+                """() => ({
+                    htmlStyle: document.documentElement.dataset.style,
+                    bodyStyle: document.body.dataset.style,
+                    themeMode: document.documentElement.dataset.themeMode,
+                    htmlLight: document.documentElement.classList.contains('light-theme'),
+                    bodyLight: document.body.classList.contains('light-theme'),
+                    themeColor: document.querySelector('meta[name="theme-color"]').getAttribute('content'),
+                    systemIconVisible: getComputedStyle(document.querySelector('#theme-toggle .system-icon')).display !== 'none'
+                })"""
+            )
+            self.assertEqual(state_light["htmlStyle"], "instrument")
+            self.assertEqual(state_light["bodyStyle"], "instrument")
+            self.assertEqual(state_light["themeMode"], "system")
+            self.assertTrue(state_light["htmlLight"])
+            self.assertTrue(state_light["bodyLight"])
+            self.assertEqual(state_light["themeColor"], "#f2f0eb")
+            self.assertTrue(state_light["systemIconVisible"])
+
+            # Live OS transition Light -> Dark updates DOM, theme-color, and dispatches learnhub:themechange
+            page_light.evaluate(
+                """() => {
+                    window.__sysEvents = [];
+                    window.addEventListener('learnhub:themechange', (e) => window.__sysEvents.push(e.detail));
+                }"""
+            )
+            page_light.emulate_media(color_scheme="dark")
+            page_light.wait_for_timeout(50)
+            after_dark = page_light.evaluate(
+                """() => ({
+                    themeMode: document.documentElement.dataset.themeMode,
+                    bodyLight: document.body.classList.contains('light-theme'),
+                    themeColor: document.querySelector('meta[name="theme-color"]').getAttribute('content'),
+                    events: window.__sysEvents
+                })"""
+            )
+            self.assertEqual(after_dark["themeMode"], "system")
+            self.assertFalse(after_dark["bodyLight"])
+            self.assertEqual(after_dark["themeColor"], "#0c0e12")
+            self.assertEqual(
+                after_dark["events"][-1],
+                {"style": "instrument", "theme": "dark", "themeMode": "system"},
+            )
+
+            # Switching style while in 'system' preserves theme='system' (never flattens it)
+            page_light.evaluate("() => window.LearnHubTheme.setStyle('avionics')")
+            saved_sys = page_light.evaluate("() => JSON.parse(localStorage.getItem('morseCodeApp')).settings")
+            self.assertEqual(saved_sys["style"], "avionics")
+            self.assertEqual(saved_sys["theme"], "system")
+
+            # Live OS transition Dark -> Light still tracks automatically after style switch
+            page_light.emulate_media(color_scheme="light")
+            page_light.wait_for_timeout(50)
+            self.assertTrue(page_light.evaluate("() => document.body.classList.contains('light-theme')"))
+            self.assertEqual(
+                page_light.evaluate("() => document.querySelector('meta[name=\"theme-color\"]').getAttribute('content')"),
+                "#f2f6fb",
+            )
+        finally:
+            ctx_light.close()
+
+        # 2. First-time visitor on a Dark-mode device & corrupted storage fallback
+        ctx, page = self.new_page(1280, 800, has_touch=False, color_scheme="dark")
+        try:
             page.goto(f"{self.base_url}/", wait_until="domcontentloaded")
             page.wait_for_timeout(60)
             state = page.evaluate(
                 """() => ({
                     htmlStyle: document.documentElement.dataset.style,
                     bodyStyle: document.body.dataset.style,
+                    themeMode: document.documentElement.dataset.themeMode,
                     isLight: document.body.classList.contains('light-theme'),
                     themeColor: document.querySelector('meta[name="theme-color"]').getAttribute('content')
                 })"""
             )
             self.assertEqual(state["htmlStyle"], "instrument")
             self.assertEqual(state["bodyStyle"], "instrument")
+            self.assertEqual(state["themeMode"], "system")
             self.assertFalse(state["isLight"])
             self.assertEqual(state["themeColor"], "#0c0e12")
 
-            # Unknown style + invalid theme fall back cleanly
+            # Unknown style + invalid theme fall back cleanly to instrument + system
             page.evaluate(
                 """() => localStorage.setItem('morseCodeApp', JSON.stringify({
                     settings: { style: 'nonexistent-glass', theme: 'neon', wpm: 22 }
@@ -145,10 +215,12 @@ class VisualThemesTestCase(unittest.TestCase):
             fallback = page.evaluate(
                 """() => ({
                     style: document.documentElement.dataset.style,
+                    themeMode: document.documentElement.dataset.themeMode,
                     isLight: document.body.classList.contains('light-theme')
                 })"""
             )
             self.assertEqual(fallback["style"], "instrument")
+            self.assertEqual(fallback["themeMode"], "system")
             self.assertFalse(fallback["isLight"])
 
             # Malformed JSON falls back cleanly without throwing
@@ -159,11 +231,61 @@ class VisualThemesTestCase(unittest.TestCase):
             page.wait_for_timeout(60)
             self.assertEqual(errors, [])
             self.assertEqual(page.evaluate("() => document.documentElement.dataset.style"), "instrument")
+            self.assertEqual(page.evaluate("() => document.documentElement.dataset.themeMode"), "system")
+        finally:
+            ctx.close()
+
+    def test_three_state_theme_toggle_cycle_from_light_and_dark_os(self) -> None:
+        # Starting on a Light OS: system (light) -> dark -> light -> system
+        ctx, page = self.new_page(1280, 800, has_touch=False, color_scheme="light")
+        try:
+            page.goto(f"{self.base_url}/", wait_until="domcontentloaded")
+            page.wait_for_timeout(60)
+
+            def read_toggle_state():
+                return page.evaluate(
+                    """() => ({
+                        mode: document.documentElement.dataset.themeMode,
+                        isLight: document.body.classList.contains('light-theme'),
+                        sysVis: getComputedStyle(document.querySelector('#theme-toggle .system-icon')).display !== 'none',
+                        sunVis: getComputedStyle(document.querySelector('#theme-toggle .sun-icon')).display !== 'none',
+                        moonVis: getComputedStyle(document.querySelector('#theme-toggle .moon-icon')).display !== 'none'
+                    })"""
+                )
+
+            s0 = read_toggle_state()
+            self.assertEqual(s0, {"mode": "system", "isLight": True, "sysVis": True, "sunVis": False, "moonVis": False})
+
+            # Click 1: immediately flips to manual Dark
+            page.locator("#theme-toggle").click()
+            s1 = read_toggle_state()
+            self.assertEqual(s1, {"mode": "dark", "isLight": False, "sysVis": False, "sunVis": False, "moonVis": True})
+
+            # While pinned to manual Dark, OS changes do NOT override it
+            page.emulate_media(color_scheme="dark")
+            page.emulate_media(color_scheme="light")
+            page.wait_for_timeout(40)
+            self.assertFalse(page.evaluate("() => document.body.classList.contains('light-theme')"))
+
+            # Click 2: flips to manual Light
+            page.locator("#theme-toggle").click()
+            s2 = read_toggle_state()
+            self.assertEqual(s2, {"mode": "light", "isLight": True, "sysVis": False, "sunVis": True, "moonVis": False})
+
+            # Click 3: returns to Auto (System)
+            page.locator("#theme-toggle").click()
+            s3 = read_toggle_state()
+            self.assertEqual(s3, {"mode": "system", "isLight": True, "sysVis": True, "sunVis": False, "moonVis": False})
+
+            # Now OS switching to Dark takes effect again immediately
+            page.emulate_media(color_scheme="dark")
+            page.wait_for_timeout(40)
+            self.assertFalse(page.evaluate("() => document.body.classList.contains('light-theme')"))
         finally:
             ctx.close()
 
     def test_switcher_popover_accessibility_orthogonal_axes_and_cross_page_sync(self) -> None:
-        ctx, page = self.new_page(360, 740, has_touch=True)
+        ctx, page = self.new_page(360, 740, has_touch=True, color_scheme="dark")
         try:
             page.goto(f"{self.base_url}/", wait_until="domcontentloaded")
             page.wait_for_timeout(80)
@@ -216,7 +338,7 @@ class VisualThemesTestCase(unittest.TestCase):
             self.assertTrue(menu.is_hidden())
             self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
 
-            # Switch to Light mode, then switch style -> Light mode must stay preserved (orthogonal)
+            # Switch to Light mode (system -> light on Dark OS), then switch style -> Light mode stays preserved
             page.locator("#theme-toggle").click()
             self.assertTrue(page.evaluate("() => document.body.classList.contains('light-theme')"))
             self.assertEqual(page.evaluate("() => document.documentElement.dataset.style"), "instrument")
@@ -232,10 +354,11 @@ class VisualThemesTestCase(unittest.TestCase):
             )
 
             events = page.evaluate("() => window.__themeEvents")
-            self.assertEqual(events[-1], {"style": "editorial", "theme": "light"})
+            self.assertEqual(events[-1], {"style": "editorial", "theme": "light", "themeMode": "light"})
 
-            # Switch language to Chinese and verify localized style menu labels
+            # Switch language to Chinese and verify localized style menu & theme button labels
             page.select_option("#lang-select", "zh")
+            self.assertIn("浅色", page.locator("#theme-toggle").get_attribute("aria-label") or "")
             toggle.click()
             menu_text = menu.inner_text()
             self.assertIn("瑞士技术手册", menu_text)
@@ -244,7 +367,7 @@ class VisualThemesTestCase(unittest.TestCase):
             self.assertIn("复古荧光 VFD", menu_text)
             toggle.click()
 
-            # Navigate to /morse/ and verify style & theme persisted, and changing WPM doesn't clobber style
+            # Navigate to /morse/ and verify style & theme persisted, and changing WPM doesn't clobber style/theme
             page.goto(f"{self.base_url}/morse/", wait_until="domcontentloaded")
             page.wait_for_timeout(80)
             self.assertEqual(page.evaluate("() => document.documentElement.dataset.style"), "editorial")
@@ -256,10 +379,21 @@ class VisualThemesTestCase(unittest.TestCase):
             self.assertEqual(saved["theme"], "light")
             self.assertEqual(saved["wpm"], 24)
 
-            # Toggling #theme-toggle on /morse/ preserves style='editorial'
+            # Toggling #theme-toggle on /morse/ preserves style='editorial' (light -> dark -> system)
             page.locator("#theme-toggle").click()
             self.assertFalse(page.evaluate("() => document.body.classList.contains('light-theme')"))
+            self.assertEqual(page.evaluate("() => document.documentElement.dataset.themeMode"), "dark")
             self.assertEqual(page.evaluate("() => document.documentElement.dataset.style"), "editorial")
+
+            page.locator("#theme-toggle").click()
+            self.assertEqual(page.evaluate("() => document.documentElement.dataset.themeMode"), "system")
+            self.assertEqual(page.evaluate("() => document.documentElement.dataset.style"), "editorial")
+
+            # Updating WPM in MorseStorage while in 'system' preserves theme='system'
+            page.evaluate("() => morseStorage.updateSettings({ wpm: 20 })")
+            saved_after = page.evaluate("() => JSON.parse(localStorage.getItem('morseCodeApp')).settings")
+            self.assertEqual(saved_after["theme"], "system")
+            self.assertEqual(saved_after["style"], "editorial")
         finally:
             ctx.close()
 
