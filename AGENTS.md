@@ -53,6 +53,7 @@ Keep every spec file concise, modular (one file per domain or subsystem), and fo
 
 Keep this index up to date when adding or removing files in `docs/specs/`:
 
+- `docs/specs/morse-trainer.md` — Guided 12-lesson Morse curriculum, 4-tab architecture (`Course`, `Practice`, `HAM CW`, `Reference`), Farnsworth timing, visual Morse tree, and persistence compatibility.
 - `docs/specs/mobile-ux.md` — Mobile UX invariants, responsive layouts, touch controls, audio resilience, and offline PWA behavior.
 - `docs/specs/seo-geo.md` — Search engine and AI-search (GEO) invariants: crawlable static content, page metadata, FAQ integrity, crawler policy, and LLM files.
 - `docs/specs/cw-defense.md` — CW Barrage Defense arcade game invariants, Send/Listen modes, wave progression, scoring/EMP rules, input contracts, and persistence schema.

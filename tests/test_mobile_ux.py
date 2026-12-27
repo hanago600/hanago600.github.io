@@ -132,13 +132,14 @@ class MobileUXTestCase(unittest.TestCase):
                     };
                 })"""
             )
-            self.assertEqual(len(nav_info), 7)
+            self.assertEqual(len(nav_info), 4)
+            self.assertEqual([item["mode"] for item in nav_info], ["course", "practice", "ham", "reference"])
             for item in nav_info:
                 self.assertTrue(item["labelVisible"], f"Nav label hidden on mobile for mode={item['mode']}")
                 self.assertTrue(bool(item["ariaLabel"]), f"Missing aria-label on nav-item mode={item['mode']}")
 
             svg_set = {item["svgHtml"] for item in nav_info}
-            self.assertEqual(len(svg_set), 7, "Navigation icons are duplicated across modes")
+            self.assertEqual(len(svg_set), 4, "Navigation icons are duplicated across modes")
 
             rects = page.evaluate(
                 """() => {
@@ -185,7 +186,7 @@ class MobileUXTestCase(unittest.TestCase):
                 """() => Array.from(document.querySelectorAll('#settings-panel input[type="range"]'))
                     .map(el => el.getBoundingClientRect().width)"""
             )
-            self.assertEqual(len(slider_widths), 3)
+            self.assertEqual(len(slider_widths), 4)
             for w in slider_widths:
                 self.assertGreaterEqual(w, 150, f"Mobile slider too narrow to drag accurately: {w}px")
         finally:
@@ -203,6 +204,7 @@ class MobileUXTestCase(unittest.TestCase):
         ctx, page = self.new_page(360, 667)
         try:
             page.goto(f"{self.base_url}/morse/", wait_until="domcontentloaded")
+            page.click('.nav-item[data-mode="reference"]')
             page.wait_for_timeout(100)
 
             info = page.evaluate(
@@ -226,25 +228,39 @@ class MobileUXTestCase(unittest.TestCase):
                 page.goto(f"{self.base_url}/morse/", wait_until="domcontentloaded")
                 page.wait_for_timeout(80)
 
-                page.click('.nav-item[data-mode="decode"]')
-                page.wait_for_timeout(80)
-                with self.subTest(mode="decode", width=width):
-                    self.assert_no_horizontal_overflow(page, f"decode@{width}")
-                    self.assert_children_inside_card(page, "#mode-decode .practice-card", ".key-btn", f"decode@{width}")
+                # Course dashboard & lesson view
+                self.assert_no_horizontal_overflow(page, f"course@{width}")
 
+                # Practice Listen keyboard
+                page.click('.nav-item[data-mode="practice"]')
+                page.wait_for_timeout(80)
+                with self.subTest(mode="practice-listen", width=width):
+                    self.assert_no_horizontal_overflow(page, f"practice-listen@{width}")
+                    self.assert_children_inside_card(page, "#practice-card", ".key-btn", f"practice-listen@{width}")
+
+                # Reference views (chart, length, tree)
+                page.click('.nav-item[data-mode="reference"]')
+                page.wait_for_timeout(60)
+                for ref_view in ["chart", "length", "tree"]:
+                    page.click(f'[data-ref-view="{ref_view}"]')
+                    page.wait_for_timeout(50)
+                    with self.subTest(mode=f"ref-{ref_view}", width=width):
+                        self.assert_no_horizontal_overflow(page, f"ref-{ref_view}@{width}")
+
+                # Streamlined HAM CW subsections
                 page.click('.nav-item[data-mode="ham"]')
                 page.wait_for_timeout(80)
-                for ham_mode in ["qcodes", "prosigns", "callsigns", "abbr", "qso", "cwpractice"]:
+                for ham_mode in ["codes", "callsigns", "qsolab"]:
                     page.click(f'.ham-nav-btn[data-ham-mode="{ham_mode}"]')
                     page.wait_for_timeout(80)
                     with self.subTest(mode=f"ham-{ham_mode}", width=width):
                         self.assert_no_horizontal_overflow(page, f"ham-{ham_mode}@{width}")
-                        if ham_mode in {"qcodes", "prosigns", "callsigns", "abbr"}:
+                        if ham_mode in {"codes", "callsigns"}:
                             self.assert_children_inside_card(
                                 page, f"#ham-{ham_mode} .practice-card", ".key-btn", f"ham-{ham_mode}@{width}"
                             )
-                    if ham_mode == "cwpractice":
-                        for cw_mode in ["listen", "read", "twoway"]:
+                    if ham_mode == "qsolab":
+                        for cw_mode in ["demo", "listen", "read", "twoway"]:
                             page.click(f'.cw-tab-btn[data-cw-mode="{cw_mode}"]')
                             page.wait_for_timeout(80)
                             with self.subTest(mode=f"cw-{cw_mode}", width=width):
@@ -258,7 +274,8 @@ class MobileUXTestCase(unittest.TestCase):
             page.goto(f"{self.base_url}/morse/", wait_until="domcontentloaded")
             page.wait_for_timeout(100)
 
-            page.click('.nav-item[data-mode="encode"]')
+            page.click('.nav-item[data-mode="practice"]')
+            page.click('[data-practice-dir="send"]')
             page.wait_for_timeout(80)
             page.evaluate("() => { app.currentChar = 'B'; }")
             page.click("#btn-dot")
@@ -267,17 +284,19 @@ class MobileUXTestCase(unittest.TestCase):
             page.click("#btn-backspace")
             self.assertEqual(page.locator("#user-input").inner_text().strip(), ".")
 
-            page.click('.nav-item[data-mode="quiz"]')
+            # Course Meet pad backspace
+            page.click('.nav-item[data-mode="course"]')
+            page.click("#course-primary-cta")
             page.wait_for_timeout(80)
-            page.evaluate("() => { app.currentChar = '0'; }")
-            page.click("#mode-quiz .pad-btn.dot")
-            page.click("#mode-quiz .pad-btn.dash")
-            self.assertEqual(page.locator("#quiz-input-preview").inner_text().strip(), ".-")
-            page.click("#mode-quiz .pad-btn.backspace")
-            self.assertEqual(page.locator("#quiz-input-preview").inner_text().strip(), ".")
+            page.evaluate("() => { app.lessonQueue[0].item = 'B'; }")
+            page.click("#course-btn-dot")
+            page.click("#course-btn-dash")
+            self.assertEqual(page.locator("#course-input-preview").inner_text().strip(), ".-")
+            page.click("#course-btn-backspace")
+            self.assertEqual(page.locator("#course-input-preview").inner_text().strip(), ".")
 
             page.click('.nav-item[data-mode="ham"]')
-            page.click('.ham-nav-btn[data-ham-mode="cwpractice"]')
+            page.click('.ham-nav-btn[data-ham-mode="qsolab"]')
             page.click('.cw-tab-btn[data-cw-mode="read"]')
             page.wait_for_timeout(80)
             page.click("#cw-read .pad-btn.dot")
@@ -303,15 +322,16 @@ class MobileUXTestCase(unittest.TestCase):
         ctx, page = self.new_page(375, 812)
         try:
             page.goto(f"{self.base_url}/morse/", wait_until="domcontentloaded")
-            page.click('.nav-item[data-mode="encode"]')
+            page.click('.nav-item[data-mode="practice"]')
+            page.click('[data-practice-dir="send"]')
             page.wait_for_timeout(80)
             page.evaluate("() => { app.currentChar = '0'; }")
 
-            toggle = page.locator('#mode-encode .key-mode-btn[data-key-mode="straight"]')
+            toggle = page.locator('#practice-send-pane .key-mode-btn[data-key-mode="straight"]')
             self.assertTrue(toggle.is_visible())
             toggle.click()
 
-            key_btn = page.locator("#mode-encode .straight-key-btn")
+            key_btn = page.locator("#practice-send-pane .straight-key-btn")
             self.assertTrue(key_btn.is_visible())
 
             key_btn.dispatch_event("pointerdown", {"pointerId": 1, "isPrimary": True})
@@ -331,7 +351,8 @@ class MobileUXTestCase(unittest.TestCase):
         try:
             page.goto(f"{self.base_url}/morse/", wait_until="domcontentloaded")
             page.click('.nav-item[data-mode="ham"]')
-            page.click('.ham-nav-btn[data-ham-mode="cwpractice"]')
+            page.click('.ham-nav-btn[data-ham-mode="qsolab"]')
+            page.click('.cw-tab-btn[data-cw-mode="listen"]')
             page.wait_for_timeout(80)
 
             attrs = page.evaluate(
@@ -352,7 +373,7 @@ class MobileUXTestCase(unittest.TestCase):
             self.assertEqual(attrs["spellcheck"], "false")
             self.assertEqual(attrs["enterkeyhint"], "done")
 
-            page.click('.ham-nav-btn[data-ham-mode="qso"]')
+            page.click('.cw-tab-btn[data-cw-mode="demo"]')
             page.wait_for_timeout(80)
             qso_play_btn = page.locator("#btn-play-qso")
             self.assertTrue(qso_play_btn.is_visible())
@@ -362,50 +383,6 @@ class MobileUXTestCase(unittest.TestCase):
             qso_play_btn.click()
             page.wait_for_timeout(80)
             self.assertEqual(qso_play_btn.get_attribute("data-playing"), "false")
-        finally:
-            ctx.close()
-
-    def test_flashcard_swipe_gestures_next_and_previous(self) -> None:
-        ctx, page = self.new_page(375, 812)
-        try:
-            page.goto(f"{self.base_url}/morse/", wait_until="domcontentloaded")
-            page.click('.nav-item[data-mode="flashcards"]')
-            page.wait_for_timeout(80)
-
-            first_char = page.locator("#flashcard .card-char").inner_text().strip()
-
-            page.evaluate(
-                """() => {
-                    const card = document.getElementById('flashcard');
-                    const start = new TouchEvent('touchstart', {
-                        touches: [new Touch({ identifier: 1, target: card, clientX: 280, clientY: 200 })]
-                    });
-                    const end = new TouchEvent('touchend', {
-                        changedTouches: [new Touch({ identifier: 1, target: card, clientX: 80, clientY: 205 })]
-                    });
-                    card.dispatchEvent(start);
-                    card.dispatchEvent(end);
-                }"""
-            )
-            page.wait_for_timeout(80)
-            self.assertTrue(page.evaluate("() => Array.isArray(app.flashcardHistory) && app.flashcardHistory.length >= 2"))
-
-            page.evaluate(
-                """() => {
-                    const card = document.getElementById('flashcard');
-                    const start = new TouchEvent('touchstart', {
-                        touches: [new Touch({ identifier: 2, target: card, clientX: 80, clientY: 200 })]
-                    });
-                    const end = new TouchEvent('touchend', {
-                        changedTouches: [new Touch({ identifier: 2, target: card, clientX: 280, clientY: 205 })]
-                    });
-                    card.dispatchEvent(start);
-                    card.dispatchEvent(end);
-                }"""
-            )
-            page.wait_for_timeout(80)
-            back_char = page.locator("#flashcard .card-char").inner_text().strip()
-            self.assertEqual(back_char, first_char)
         finally:
             ctx.close()
 
@@ -446,8 +423,8 @@ class MobileUXTestCase(unittest.TestCase):
             page.goto(f"{self.base_url}/morse/", wait_until="domcontentloaded")
             page.wait_for_timeout(100)
 
-            # Touch prompt on Decode mode
-            page.click('.nav-item[data-mode="decode"]')
+            # Touch prompt on Practice Listen mode
+            page.click('.nav-item[data-mode="practice"]')
             page.wait_for_timeout(80)
             prompt = page.locator("#decode-instruction-text").inner_text()
             self.assertIn("Tap", prompt)
@@ -465,10 +442,10 @@ class MobileUXTestCase(unittest.TestCase):
             page.wait_for_timeout(80)
             btn_metrics = page.evaluate(
                 """() => {
-                    const row = document.querySelector('#ham-qcodes .ham-action-row');
+                    const row = document.querySelector('#ham-codes .ham-action-row');
                     const sub = row.querySelector('.submit-btn').getBoundingClientRect();
                     const play = row.querySelector('.ham-play-btn').getBoundingClientRect();
-                    const card = document.querySelector('#ham-qcodes .practice-card').getBoundingClientRect();
+                    const card = document.querySelector('#ham-codes .practice-card').getBoundingClientRect();
                     return { subWidth: sub.width, playWidth: play.width, playRight: play.right, cardRight: card.right };
                 }"""
             )
@@ -544,12 +521,13 @@ class MobileUXTestCase(unittest.TestCase):
                     self.assertTrue(res["ssPrevented"])
                     self.assertEqual(res["selection"], "")
 
-            # 2. Morse Trainer: Encode Dot, Dash, and Straight Key + single tap emission check
+            # 2. Morse Trainer: Practice Send Dot, Dash, and Straight Key + single tap emission check
             page.goto(f"{self.base_url}/morse/", wait_until="domcontentloaded")
             page.wait_for_timeout(100)
-            page.click('.nav-item[data-mode="encode"]')
+            page.click('.nav-item[data-mode="practice"]')
+            page.click('[data-practice-dir="send"]')
             page.wait_for_timeout(80)
-            for sel in ("#btn-dot", "#btn-dash", '#mode-encode .straight-key-btn'):
+            for sel in ("#btn-dot", "#btn-dash", '#practice-send-pane .straight-key-btn'):
                 res = page.evaluate(check_js, sel)
                 with self.subTest(app="morse", selector=sel):
                     self.assertTrue(res["found"])
@@ -560,6 +538,7 @@ class MobileUXTestCase(unittest.TestCase):
                     self.assertEqual(res["selection"], "")
 
             # Verify touch tap on #btn-dot emits '.' exactly once without double-firing
+            page.evaluate("() => { app.currentChar = '0'; }")
             page.locator("#btn-clear").click()
             page.locator("#btn-dot").tap()
             self.assertEqual(page.locator("#user-input").inner_text().strip(), ".")
@@ -678,8 +657,10 @@ class MobileUXTestCase(unittest.TestCase):
             # 2. Morse Trainer: Dot/Dash still plays sidetone even when 6-symbol buffer is full + interrupted recovery
             page.goto(f"{self.base_url}/morse/", wait_until="domcontentloaded")
             page.wait_for_timeout(80)
-            page.click('.nav-item[data-mode="encode"]')
+            page.click('.nav-item[data-mode="practice"]')
+            page.click('[data-practice-dir="send"]')
             page.wait_for_timeout(80)
+            page.evaluate("() => { app.currentChar = 'H'; }")
             # Fill buffer beyond 6 symbols with '-' presses (always >= 7 clicks)
             for _ in range(7):
                 page.locator("#btn-dash").click()

@@ -1,76 +1,84 @@
-// Main Application Controller - Morse Code Learning App
-// Features: Learn Chart, Encode/Decode Practice, Flashcards, Quiz, HAM Radio, CW Practice
+// Main Application Controller - Morse Code Trainer
+// 4-Tab Guided Architecture: Course (12-Lesson Path), Practice Studio, HAM CW, Reference & Visual Tree
 class MorseApp {
     constructor() {
-        // Core app state
-        this.currentMode = 'learn';
-        this.currentChar = null;
-        this.userInput = '';
-        this.score = 0;
+        // Core navigation & input state
+        this.currentMode = 'course';
         this.pendingTimers = new Set();
         this.keyInputMode = 'pad'; // 'pad' | 'straight'
         this.activeLongPlayback = null; // 'qso' | 'cwlisten' | null
         this.activeLongPlaybackToken = null;
         this.isTouchDevice = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
-        
-        // Practice locks (prevent double-submission during transition delays)
-        this.encodeLocked = false;
-        this.decodeLocked = false;
-        this.quizLocked = false;
-        this.practiceAllLocked = false;
-        this.abbrLocked = false;
-        this.callsignLocked = false;
-        this.qcodeLocked = false;
-        this.prosignLocked = false;
-        
-        // Quiz & Flashcard state
-        this.timer = null;
-        this.flashcardFront = true;
-        this.flashcardHistory = [];
-        this.flashcardHistoryIndex = -1;
-        this.suppressFlashcardClick = false;
-        this.quizChars = [];
-        this.quizIndex = 0;
-        
-        // HAM Radio practice state
-        this.currentHAMMode = 'qcodes';
-        this.hamNavInitialized = false;
-        this.currentAbbreviation = null;
+
+        // Course lesson player state
+        this.activeLesson = null;
+        this.lessonStepIndex = 0;
+        this.lessonQueue = [];
+        this.lessonItemIndex = 0;
+        this.lessonInput = '';
+        this.lessonLocked = false;
+        this.lessonCheckScore = 0;
+        this.lessonCheckTotal = 0;
+        this.lessonMissed = new Set();
+
+        // Unified Practice Studio state
+        this.practiceDir = 'listen'; // 'listen' | 'send' | 'mixed'
+        this.practiceScope = 'learned'; // 'learned' | 'weak' | 'letters' | 'numbers' | 'all' | 'words'
+        this.practiceSession = 'endless'; // 'endless' | 'sprint' | 'sweep'
+        this.practiceQueue = [];
+        this.practiceIndex = 0;
+        this.practiceScore = 0;
+        this.practiceMissed = new Set();
+        this.practiceActiveKind = 'listen'; // 'listen' | 'send'
+        this.practiceIsWord = false;
+        this.currentChar = null; // Current practice prompt (char or word)
+        this.userInput = ''; // Practice send Morse buffer
+        this.practiceLocked = false;
+
+        // Reference state
+        this.currentRefView = 'chart'; // 'chart' | 'length' | 'tree'
+        this.refHideCodes = false;
+
+        // HAM CW state (3 streamlined subsections: codes, callsigns, qsolab)
+        this.currentHAMMode = 'codes';
+        this.hamCodeCategory = 'qcodes'; // 'qcodes' | 'prosigns' | 'abbr'
+        this.currentHamCode = null;
+        this.hamCodeLocked = false;
         this.currentCallsign = null;
-        this.currentQCode = null;
-        this.currentProsign = null;
+        this.callsignLocked = false;
+
+        // QSO Lab state
+        this.currentCWMode = 'demo'; // 'demo' | 'listen' | 'read' | 'twoway'
         this.currentQSO = null;
-        
-        // CW Communication practice state
-        this.currentCWMode = 'listen';
+        this.cwListenSentence = null;
         this.cwListenSolved = false;
         this.cwReadSentence = null;
         this.cwReadInput = '';
-        this.cwListenSentence = null;
+        this.cwReadSolved = false;
         this.currentTwoWayQSO = null;
         this.twoWayTurnIndex = 0;
         this.twoWayInput = '';
-        
+
         this.init();
     }
 
     // ==========================================
     // INITIALIZATION & SETUP
     // ==========================================
-    
+
     init() {
         this.loadSettings();
         this.renderKeyboards();
         this.setupLanguage();
         this.setupEventListeners();
         this.syncHeaderHeight();
-        this.updateDecodeInstruction();
-        this.renderChart();
+        this.updateDecodeInstructions();
+        this.renderReferenceViews();
+        this.renderCourseDashboard();
         this.updateStats();
-        this.switchMode('learn');
+        this.switchMode('course');
         this.registerServiceWorker();
-        
-        // Pause sound wave animations initially to save battery
+
         document.querySelectorAll('.sound-wave, .sound-wave-large').forEach(wave => {
             wave.classList.add('paused');
         });
@@ -79,7 +87,7 @@ class MorseApp {
     registerServiceWorker() {
         if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
             navigator.serviceWorker.register('../sw.js').catch(() => {
-                // Ignore registration failures in restricted or private contexts
+                // Ignore registration failures in restricted contexts
             });
         }
     }
@@ -99,17 +107,36 @@ class MorseApp {
     updateSettingsSummary() {
         const summaryEl = document.getElementById('settings-summary');
         if (!summaryEl) return;
-        const wpm = document.getElementById('wpm-slider')?.value || morseAudio.wpm;
-        const freq = document.getElementById('freq-slider')?.value || morseAudio.frequency;
-        const vol = document.getElementById('volume-slider')?.value || Math.round(morseAudio.volume * 100);
-        summaryEl.textContent = `${wpm} WPM · ${freq} Hz · ${vol}%`;
+        const wpm = parseInt(document.getElementById('wpm-slider')?.value, 10) || morseAudio.wpm;
+        const freq = parseInt(document.getElementById('freq-slider')?.value, 10) || morseAudio.frequency;
+        const vol = parseInt(document.getElementById('volume-slider')?.value, 10);
+        const safeVol = Number.isFinite(vol) ? vol : Math.round(morseAudio.volume * 100);
+        const speedText = morseAudio.farnsworthWpm > 0
+            ? `${wpm}/${morseAudio.farnsworthWpm} WPM`
+            : `${wpm} WPM`;
+        summaryEl.textContent = `${speedText} · ${freq} Hz · ${safeVol}%`;
     }
 
-    updateDecodeInstruction() {
-        const el = document.getElementById('decode-instruction-text');
-        if (!el) return;
+    updateFarnsworthControlUI() {
+        const slider = document.getElementById('farnsworth-slider');
+        const label = document.getElementById('farnsworth-value');
+        if (!slider || !label) return;
+        const maxF = Math.max(4, morseAudio.wpm - 1);
+        slider.max = String(maxF);
+        const current = morseAudio.farnsworthWpm >= 5 && morseAudio.farnsworthWpm < morseAudio.wpm
+            ? morseAudio.farnsworthWpm
+            : 4;
+        slider.value = String(current);
+        label.textContent = current >= 5 ? `${current} WPM` : i18n.get('farnsworth_off');
+    }
+
+    updateDecodeInstructions() {
         const key = this.isTouchDevice ? 'decode_instruction_touch' : 'decode_instruction';
-        el.textContent = i18n.get(key);
+        const text = i18n.get(key);
+        const pEl = document.getElementById('decode-instruction-text');
+        if (pEl) pEl.textContent = text;
+        const cEl = document.getElementById('course-listen-instruction-text');
+        if (cEl) cEl.textContent = text;
     }
 
     triggerKeyFeedback(symbol, { playTone = true } = {}) {
@@ -120,10 +147,132 @@ class MorseApp {
             try {
                 navigator.vibrate(symbol === '-' ? 32 : 14);
             } catch (e) {
-                // Vibration may be blocked by browser policy
+                // Ignore blocked vibration
             }
         }
     }
+
+    loadSettings() {
+        const settings = morseStorage.getSettings();
+        morseAudio.setWPM(settings.wpm);
+        morseAudio.setFarnsworthWPM(settings.farnsworthWpm || 0);
+        morseAudio.setFrequency(settings.frequency);
+        morseAudio.setVolume(settings.volume);
+        this.applyTheme(settings.theme, settings.style);
+
+        if (settings.keyInputMode === 'straight' || settings.keyInputMode === 'pad') {
+            this.keyInputMode = settings.keyInputMode;
+        }
+
+        const wpmSlider = document.getElementById('wpm-slider');
+        const freqSlider = document.getElementById('freq-slider');
+        const volSlider = document.getElementById('volume-slider');
+        if (wpmSlider) wpmSlider.value = String(morseAudio.wpm);
+        const wpmVal = document.getElementById('wpm-value');
+        if (wpmVal) wpmVal.textContent = `${morseAudio.wpm} WPM`;
+        if (freqSlider) freqSlider.value = String(settings.frequency);
+        const freqVal = document.getElementById('freq-value');
+        if (freqVal) freqVal.textContent = `${settings.frequency} Hz`;
+        if (volSlider) volSlider.value = String(Math.round(settings.volume * 100));
+        const volVal = document.getElementById('volume-value');
+        if (volVal) volVal.textContent = `${Math.round(settings.volume * 100)}%`;
+
+        this.updateFarnsworthControlUI();
+        this.updateSettingsSummary();
+        this.applyKeyInputMode(this.keyInputMode);
+
+        // Quick-start collapsed preference
+        const quickCard = document.getElementById('quick-start-card');
+        const quickToggle = document.getElementById('quick-start-toggle');
+        const collapsed = morseStorage.getIntroCollapsed();
+        if (quickCard && quickToggle) {
+            quickCard.classList.toggle('collapsed', collapsed);
+            quickToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        }
+    }
+
+    applyTheme(theme, style) {
+        const activeStyle = style || morseStorage.getStyle();
+        if (window.LearnHubTheme) {
+            window.LearnHubTheme.applyDomState(activeStyle, theme, false);
+        } else {
+            const mode = theme === 'light' || theme === 'dark' || theme === 'system' ? theme : 'system';
+            const isLight = mode === 'light' ||
+                (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+            document.documentElement.dataset.style = activeStyle;
+            document.documentElement.dataset.themeMode = mode;
+            document.documentElement.classList.toggle('light-theme', isLight);
+            document.body.dataset.style = activeStyle;
+            document.body.dataset.themeMode = mode;
+            document.body.classList.toggle('light-theme', isLight);
+        }
+    }
+
+    applyKeyInputMode(mode) {
+        this.keyInputMode = mode === 'straight' ? 'straight' : 'pad';
+        document.querySelectorAll('.key-mode-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.keyMode === this.keyInputMode);
+        });
+        document.querySelectorAll('[data-morse-target]').forEach(pad => {
+            const isStraight = this.keyInputMode === 'straight';
+            pad.classList.toggle('straight-mode', isStraight);
+            pad.querySelector('.pad-btn.dot')?.classList.toggle('hidden', isStraight);
+            pad.querySelector('.pad-btn.dash')?.classList.toggle('hidden', isStraight);
+            pad.querySelector('.pad-btn.straight-key-btn')?.classList.toggle('hidden', !isStraight);
+        });
+    }
+
+    setupLanguage() {
+        const savedLang = i18n.getCurrentLang();
+        const langSelect = document.getElementById('lang-select');
+        if (langSelect) {
+            langSelect.value = savedLang;
+            if (langSelect.dataset.langBound !== '1') {
+                langSelect.dataset.langBound = '1';
+                langSelect.addEventListener('change', (e) => {
+                    i18n.setLanguage(e.target.value);
+                });
+            }
+        }
+
+        window.addEventListener('languageChanged', () => {
+            this.refreshDynamicTranslations();
+            this.syncHeaderHeight();
+        });
+
+        i18n.updatePageText();
+    }
+
+    refreshDynamicTranslations() {
+        this.updateDecodeInstructions();
+        this.updateFarnsworthControlUI();
+        this.updateSettingsSummary();
+        this.renderCourseDashboard();
+        this.renderReferenceViews();
+        this.updatePracticeInputDisplay();
+        this.updateCourseInputDisplay();
+        this.updateCWReadDisplay();
+        this.updateTwoWayDisplay();
+        this.updateLongPlaybackButtons();
+        this.updatePracticeMetaUI();
+        this.updateHamCodesPlaceholder();
+
+        if (this.activeLesson) {
+            this.renderLessonStepBar();
+            this.renderLessonPromptHeader();
+        }
+
+        const qsoTranslation = document.getElementById('qso-translation');
+        const qsoBtnLabel = document.getElementById('qso-translation-btn-label');
+        if (qsoTranslation && qsoBtnLabel) {
+            const isShown = qsoTranslation.style.display !== 'none';
+            qsoBtnLabel.textContent = i18n.get(isShown ? 'btn_hide_translation' : 'btn_show_translation');
+        }
+    }
+
+    // ==========================================
+    // ON-SCREEN KEYBOARDS
+    // ==========================================
 
     renderKeyboards() {
         const numberRow = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
@@ -137,22 +286,23 @@ class MorseApp {
         const enterSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
 
         const configs = {
-            decode: { includeNumbers: true, includeActions: false, onKey: (k) => this.handleDecodeKey(k) },
-            qcode: {
-                includeNumbers: false,
-                includeActions: true,
-                onKey: (k) => this.handleQCodeKey(k),
-                onBackspace: () => this.handleQCodeBackspace(),
-                onClear: () => this.handleQCodeClear(),
-                onEnter: () => this.handleQCodeEnter()
+            'course-listen': {
+                includeNumbers: true,
+                includeActions: false,
+                onKey: (k) => this.handleCourseListenKey(k)
             },
-            prosign: {
-                includeNumbers: false,
+            'practice-listen': {
+                includeNumbers: true,
+                includeActions: false,
+                onKey: (k) => this.handlePracticeListenKey(k)
+            },
+            'ham-codes': {
+                includeNumbers: true,
                 includeActions: true,
-                onKey: (k) => this.handleProsignKey(k),
-                onBackspace: () => this.handleProsignBackspace(),
-                onClear: () => this.handleProsignClear(),
-                onEnter: () => this.handleProsignEnter()
+                onKey: (k) => this.handleHamCodeKey(k),
+                onBackspace: () => this.handleHamCodeBackspace(),
+                onClear: () => this.handleHamCodeClear(),
+                onEnter: () => this.checkHamCode()
             },
             callsign: {
                 includeNumbers: true,
@@ -160,15 +310,7 @@ class MorseApp {
                 onKey: (k) => this.handleCallsignKey(k),
                 onBackspace: () => this.handleCallsignBackspace(),
                 onClear: () => this.handleCallsignClear(),
-                onEnter: () => this.handleCallsignEnter()
-            },
-            abbr: {
-                includeNumbers: true,
-                includeActions: true,
-                onKey: (k) => this.handleAbbrKey(k),
-                onBackspace: () => this.handleAbbrBackspace(),
-                onClear: () => this.handleAbbrClear(),
-                onEnter: () => this.handleAbbrEnter()
+                onEnter: () => this.checkCallsign()
             }
         };
 
@@ -186,6 +328,7 @@ class MorseApp {
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = 'key-btn number';
+                    btn.dataset.key = num;
                     btn.textContent = num;
                     btn.addEventListener('click', () => cfg.onKey(num));
                     rowEl.appendChild(btn);
@@ -200,6 +343,7 @@ class MorseApp {
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = 'key-btn';
+                    btn.dataset.key = letter;
                     btn.textContent = letter;
                     btn.addEventListener('click', () => cfg.onKey(letter));
                     rowEl.appendChild(btn);
@@ -236,141 +380,11 @@ class MorseApp {
         });
     }
 
-    setupLanguage() {
-        // Set initial language from localStorage
-        const savedLang = i18n.getCurrentLang();
-        const langSelect = document.getElementById('lang-select');
-        if (langSelect) {
-            langSelect.value = savedLang;
-            if (langSelect.dataset.langBound !== '1') {
-                langSelect.dataset.langBound = '1';
-                langSelect.addEventListener('change', (e) => {
-                    i18n.setLanguage(e.target.value);
-                });
-            }
-        }
-
-        window.addEventListener('languageChanged', () => {
-            this.refreshDynamicTranslations();
-            this.syncHeaderHeight();
-        });
-        
-        // Apply translations
-        i18n.updatePageText();
-    }
-
-    refreshDynamicTranslations() {
-        this.updateDecodeInstruction();
-        this.updateInputDisplay();
-        this.updateQuizInputDisplay();
-        this.updatePracticeAllInputDisplay();
-        this.updateCWReadDisplay();
-        this.updateTwoWayDisplay();
-        this.updateLongPlaybackButtons();
-
-        const quizProgressEl = document.getElementById('quiz-progress');
-        if (quizProgressEl && this.quizChars.length > 0 && this.quizIndex < this.quizChars.length) {
-            quizProgressEl.textContent = i18n.format('quiz_step', {
-                current: this.quizIndex + 1,
-                total: this.quizChars.length
-            });
-        }
-
-        const paProgressEl = document.getElementById('practiceall-progress');
-        if (paProgressEl && this.practiceAllChars?.length > 0 && this.practiceAllIndex < this.practiceAllChars.length) {
-            paProgressEl.textContent = i18n.format('practiceall_step', {
-                current: this.practiceAllIndex + 1,
-                total: this.practiceAllChars.length
-            });
-        }
-
-        const qsoTranslation = document.getElementById('qso-translation');
-        const qsoBtnLabel = document.getElementById('qso-translation-btn-label');
-        if (qsoTranslation && qsoBtnLabel) {
-            const isShown = qsoTranslation.style.display !== 'none';
-            qsoBtnLabel.textContent = i18n.get(isShown ? 'btn_hide_translation' : 'btn_show_translation');
-        }
-    }
-
-    loadSettings() {
-        const settings = morseStorage.getSettings();
-        morseAudio.setWPM(settings.wpm);
-        morseAudio.setFrequency(settings.frequency);
-        morseAudio.setVolume(settings.volume);
-        this.applyTheme(settings.theme, settings.style);
-        if (settings.keyInputMode === 'straight' || settings.keyInputMode === 'pad') {
-            this.keyInputMode = settings.keyInputMode;
-        }
-        
-        // Update slider values
-        document.getElementById('wpm-slider').value = settings.wpm;
-        document.getElementById('wpm-value').textContent = settings.wpm + ' WPM';
-        document.getElementById('freq-slider').value = settings.frequency;
-        document.getElementById('freq-value').textContent = settings.frequency + ' Hz';
-        document.getElementById('volume-slider').value = settings.volume * 100;
-        document.getElementById('volume-value').textContent = Math.round(settings.volume * 100) + '%';
-        this.updateSettingsSummary();
-        this.applyKeyInputMode(this.keyInputMode);
-    }
-
-    applyTheme(theme, style) {
-        const activeStyle = style || morseStorage.getStyle();
-        if (window.LearnHubTheme) {
-            window.LearnHubTheme.applyDomState(activeStyle, theme, false);
-        } else {
-            const mode = theme === 'light' || theme === 'dark' || theme === 'system' ? theme : 'system';
-            const isLight = mode === 'light' ||
-                (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
-            document.documentElement.dataset.style = activeStyle;
-            document.documentElement.dataset.themeMode = mode;
-            document.documentElement.classList.toggle('light-theme', isLight);
-            document.body.dataset.style = activeStyle;
-            document.body.dataset.themeMode = mode;
-            document.body.classList.toggle('light-theme', isLight);
-        }
-    }
-
-    applyKeyInputMode(mode) {
-        this.keyInputMode = mode === 'straight' ? 'straight' : 'pad';
-        document.querySelectorAll('.key-mode-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.keyMode === this.keyInputMode);
-        });
-        document.querySelectorAll('[data-morse-target]').forEach(pad => {
-            const isStraight = this.keyInputMode === 'straight';
-            pad.classList.toggle('straight-mode', isStraight);
-            pad.querySelector('.pad-btn.dot')?.classList.toggle('hidden', isStraight);
-            pad.querySelector('.pad-btn.dash')?.classList.toggle('hidden', isStraight);
-            pad.querySelector('.pad-btn.straight-key-btn')?.classList.toggle('hidden', !isStraight);
-        });
-    }
-
-    updateLongPlaybackButtons() {
-        const updateBtn = (btnId, labelId, isPlaying) => {
-            const btn = document.getElementById(btnId);
-            const label = document.getElementById(labelId);
-            if (!btn) return;
-            btn.setAttribute('data-playing', isPlaying ? 'true' : 'false');
-            btn.querySelector('.play-icon')?.classList.toggle('hidden', isPlaying);
-            btn.querySelector('.stop-icon')?.classList.toggle('hidden', !isPlaying);
-            if (label) {
-                label.textContent = i18n.get(isPlaying ? 'btn_stop' : 'btn_play_message');
-            }
-        };
-
-        updateBtn('btn-play-qso', 'qso-play-btn-label', this.activeLongPlayback === 'qso');
-        updateBtn('btn-play-cw-listen', 'cw-listen-play-btn-label', this.activeLongPlayback === 'cwlisten');
-    }
-
-    resetLongPlayback() {
-        if (this.activeLongPlayback || this.activeLongPlaybackToken) {
-            this.activeLongPlayback = null;
-            this.activeLongPlaybackToken = null;
-            this.updateLongPlaybackButtons();
-        }
-    }
+    // ==========================================
+    // EVENT LISTENERS & AUDIO RESILIENCE
+    // ==========================================
 
     setupEventListeners() {
-        // Keep sticky nav offset synced with actual header height
         window.addEventListener('resize', () => this.syncHeaderHeight(), { passive: true });
         window.addEventListener('learnhub:themechange', () => this.syncHeaderHeight());
         const headerEl = document.querySelector('.glass-header');
@@ -379,7 +393,7 @@ class MorseApp {
             this.headerResizeObserver.observe(headerEl);
         }
 
-        // Collapsible settings toggle (mobile)
+        // Collapsible mobile settings panel
         const settingsToggle = document.getElementById('settings-toggle');
         const settingsCard = document.getElementById('settings-card');
         if (settingsToggle && settingsCard) {
@@ -389,7 +403,7 @@ class MorseApp {
             });
         }
 
-        // Navigation
+        // Top 4-tab navigation
         document.querySelectorAll('.nav-item').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 const mode = e.currentTarget.dataset.mode;
@@ -397,7 +411,7 @@ class MorseApp {
             });
         });
 
-        // Resilient AudioContext recovery on any user interaction (handles iOS Safari background suspend & interrupted states)
+        // Resilient AudioContext recovery on every user interaction
         const ensureAudioUnlocked = () => {
             if (morseAudio.isSuspended()) {
                 morseAudio.init(1500);
@@ -409,7 +423,7 @@ class MorseApp {
         document.addEventListener('click', ensureAudioUnlocked, { passive: true });
         document.addEventListener('keydown', ensureAudioUnlocked);
 
-        // Surface non-intrusive banner if browser blocks autoplay
+        // Autoplay-blocked banner
         window.addEventListener('morseAudioBlocked', (e) => {
             const banner = document.getElementById('audio-unlock-banner');
             if (banner) {
@@ -424,44 +438,50 @@ class MorseApp {
                 this.replayActiveModeAudio();
             }
         });
-        
-        // Pause sound wave animations when playback ends
+
+        // Sound wave animation toggle
         window.addEventListener('morsePlayState', (e) => {
-            const soundWaves = document.querySelectorAll('.sound-wave, .sound-wave-large');
-            soundWaves.forEach(wave => {
-                if (e.detail.playing) {
-                    wave.classList.remove('paused');
-                } else {
-                    wave.classList.add('paused');
-                }
+            document.querySelectorAll('.sound-wave, .sound-wave-large').forEach(wave => {
+                wave.classList.toggle('paused', !e.detail.playing);
             });
         });
 
-        // Settings
-        document.getElementById('wpm-slider').addEventListener('input', (e) => {
+        // Settings sliders
+        document.getElementById('wpm-slider')?.addEventListener('input', (e) => {
             const wpm = parseInt(e.target.value, 10);
             morseAudio.setWPM(wpm);
-            document.getElementById('wpm-value').textContent = wpm + ' WPM';
+            document.getElementById('wpm-value').textContent = `${wpm} WPM`;
+            this.updateFarnsworthControlUI();
             this.updateSettingsSummary();
-            morseStorage.updateSettings({ wpm });
+            morseStorage.updateSettings({ wpm: morseAudio.wpm, farnsworthWpm: morseAudio.farnsworthWpm });
         });
 
-        document.getElementById('freq-slider').addEventListener('input', (e) => {
+        document.getElementById('farnsworth-slider')?.addEventListener('input', (e) => {
+            const raw = parseInt(e.target.value, 10);
+            const fwpm = raw >= 5 ? raw : 0;
+            morseAudio.setFarnsworthWPM(fwpm);
+            this.updateFarnsworthControlUI();
+            this.updateSettingsSummary();
+            morseStorage.updateSettings({ farnsworthWpm: morseAudio.farnsworthWpm });
+        });
+
+        document.getElementById('freq-slider')?.addEventListener('input', (e) => {
             const freq = parseInt(e.target.value, 10);
             morseAudio.setFrequency(freq);
-            document.getElementById('freq-value').textContent = freq + ' Hz';
+            document.getElementById('freq-value').textContent = `${freq} Hz`;
             this.updateSettingsSummary();
             morseStorage.updateSettings({ frequency: freq });
         });
 
-        document.getElementById('volume-slider').addEventListener('input', (e) => {
+        document.getElementById('volume-slider')?.addEventListener('input', (e) => {
             const vol = parseFloat(e.target.value) / 100;
             morseAudio.setVolume(vol);
-            document.getElementById('volume-value').textContent = e.target.value + '%';
+            document.getElementById('volume-value').textContent = `${e.target.value}%`;
             this.updateSettingsSummary();
             morseStorage.updateSettings({ volume: vol });
         });
 
+        // Theme toggle fallback
         const themeBtn = document.getElementById('theme-toggle');
         if (themeBtn && themeBtn.dataset.themeBound !== '1') {
             themeBtn.dataset.themeBound = '1';
@@ -481,30 +501,266 @@ class MorseApp {
             });
         }
 
-        // Input handlers for practice modes
+        // Course dashboard & player controls
+        this.setupCourseListeners();
+        // Unified practice controls
+        this.setupPracticeListeners();
+        // HAM CW controls
+        this.setupHAMListeners();
+        // Reference view controls
+        this.setupReferenceListeners();
+        // Key mode switcher, straight keys, touch long-press protection & global keyboard shortcuts
         this.setupKeyModeControls();
         this.setupStraightKeys();
-        this.setupInputHandlers();
-        this.setupAutoCheckInputs();
-        this.setupFlashcardGestures();
+        this.setupGlobalKeyboard();
     }
 
-    replayActiveModeAudio() {
-        if (this.currentMode === 'decode') {
-            this.playCurrentDecode();
-        } else if (this.currentMode === 'ham') {
-            if (this.currentHAMMode === 'qcodes') this.playCurrentQCode();
-            else if (this.currentHAMMode === 'prosigns') this.playCurrentProsign();
-            else if (this.currentHAMMode === 'callsigns') this.playCurrentCallsign();
-            else if (this.currentHAMMode === 'abbr') this.playCurrentAbbreviation();
+    setupCourseListeners() {
+        document.getElementById('quick-start-toggle')?.addEventListener('click', () => {
+            const card = document.getElementById('quick-start-card');
+            const toggle = document.getElementById('quick-start-toggle');
+            if (!card || !toggle) return;
+            const collapsed = card.classList.toggle('collapsed');
+            toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            morseStorage.setIntroCollapsed(collapsed);
+        });
+
+        document.getElementById('btn-demo-dot')?.addEventListener('click', async () => {
+            await morseAudio.init();
+            await morseAudio.playMorse('.');
+        });
+
+        document.getElementById('btn-demo-dash')?.addEventListener('click', async () => {
+            await morseAudio.init();
+            await morseAudio.playMorse('-');
+        });
+
+        document.getElementById('course-primary-cta')?.addEventListener('click', () => {
+            const completed = morseStorage.getCompletedLessons();
+            const nextId = getRecommendedLessonId(completed);
+            this.startLesson(nextId);
+        });
+
+        document.getElementById('course-weak-cta')?.addEventListener('click', () => {
+            this.jumpToWeakPractice();
+        });
+
+        document.getElementById('btn-lesson-back')?.addEventListener('click', () => this.exitLesson());
+        document.getElementById('btn-course-summary-back')?.addEventListener('click', () => this.exitLesson());
+        document.getElementById('btn-lesson-replay')?.addEventListener('click', () => this.playCurrentLessonPrompt());
+
+        document.getElementById('course-btn-dot')?.addEventListener('click', () => this.handleCourseMorseInput('.'));
+        document.getElementById('course-btn-dash')?.addEventListener('click', () => this.handleCourseMorseInput('-'));
+        document.getElementById('course-btn-space')?.addEventListener('click', () => this.handleCourseMorseInput(' '));
+        document.getElementById('course-btn-backspace')?.addEventListener('click', () => this.backspaceCourseInput());
+        document.getElementById('course-btn-clear')?.addEventListener('click', () => this.clearCourseInput());
+        document.getElementById('course-btn-submit')?.addEventListener('click', () => this.submitCourseSend());
+        document.getElementById('course-btn-meet-next')?.addEventListener('click', () => this.advanceLessonItem());
+
+        document.getElementById('btn-course-listen-word-submit')?.addEventListener('click', () => this.submitCourseListenWord());
+        document.getElementById('course-listen-word-input')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                this.submitCourseListenWord();
+            }
+        });
+
+        document.getElementById('btn-course-retry')?.addEventListener('click', () => {
+            if (this.activeLesson) this.startLesson(this.activeLesson.id);
+        });
+
+        document.getElementById('btn-course-next-lesson')?.addEventListener('click', () => {
+            if (!this.activeLesson) return;
+            const nextId = getNextLessonId(this.activeLesson.id);
+            if (nextId) this.startLesson(nextId);
+            else this.exitLesson();
+        });
+    }
+
+    setupPracticeListeners() {
+        document.querySelectorAll('[data-practice-dir]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                this.practiceDir = btn.dataset.practiceDir;
+                document.querySelectorAll('[data-practice-dir]').forEach(b => {
+                    b.classList.toggle('active', b.dataset.practiceDir === this.practiceDir);
+                });
+                this.startPracticeSession();
+            });
+        });
+
+        document.querySelectorAll('[data-practice-scope]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                this.practiceScope = btn.dataset.practiceScope;
+                document.querySelectorAll('[data-practice-scope]').forEach(b => {
+                    b.classList.toggle('active', b.dataset.practiceScope === this.practiceScope);
+                });
+                this.startPracticeSession();
+            });
+        });
+
+        document.querySelectorAll('[data-practice-session]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                this.practiceSession = btn.dataset.practiceSession;
+                document.querySelectorAll('[data-practice-session]').forEach(b => {
+                    b.classList.toggle('active', b.dataset.practiceSession === this.practiceSession);
+                });
+                this.startPracticeSession();
+            });
+        });
+
+        document.getElementById('btn-dot')?.addEventListener('click', () => this.handlePracticeMorseInput('.'));
+        document.getElementById('btn-dash')?.addEventListener('click', () => this.handlePracticeMorseInput('-'));
+        document.getElementById('btn-space')?.addEventListener('click', () => this.handlePracticeMorseInput(' '));
+        document.getElementById('btn-backspace')?.addEventListener('click', () => this.backspacePracticeInput());
+        document.getElementById('btn-clear')?.addEventListener('click', () => this.clearPracticeInput());
+        document.getElementById('btn-submit')?.addEventListener('click', () => this.submitPracticeSend());
+        document.getElementById('btn-practice-replay')?.addEventListener('click', () => this.playCurrentPracticeAudio());
+        document.getElementById('btn-practice-skip')?.addEventListener('click', () => this.skipPracticePrompt());
+        document.getElementById('btn-practice-restart')?.addEventListener('click', () => this.startPracticeSession());
+
+        document.getElementById('btn-practice-word-submit')?.addEventListener('click', () => this.submitPracticeListenWord());
+        document.getElementById('practice-listen-word-input')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                this.submitPracticeListenWord();
+            }
+        });
+    }
+
+    setupHAMListeners() {
+        document.getElementById('btn-ham-go-course')?.addEventListener('click', () => {
+            this.switchMode('course');
+        });
+
+        document.querySelectorAll('.ham-nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                this.switchHAMMode(btn.dataset.hamMode);
+            });
+        });
+
+        document.querySelectorAll('[data-code-cat]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                this.switchHamCodeCategory(btn.dataset.codeCat);
+            });
+        });
+
+        document.getElementById('btn-ham-code-next')?.addEventListener('click', () => this.nextHamCode());
+        document.getElementById('btn-ham-code-submit')?.addEventListener('click', () => this.checkHamCode());
+        document.getElementById('btn-ham-code-play')?.addEventListener('click', () => this.playCurrentHamCode());
+        document.getElementById('btn-ham-code-reveal')?.addEventListener('click', () => this.revealHamCode());
+
+        document.getElementById('btn-callsign-next')?.addEventListener('click', () => this.nextCallsign());
+        document.getElementById('btn-callsign-submit')?.addEventListener('click', () => this.checkCallsign());
+        document.getElementById('btn-callsign-play')?.addEventListener('click', () => this.playCurrentCallsign());
+        document.getElementById('btn-callsign-reveal')?.addEventListener('click', () => this.revealCallsign());
+
+        // QSO Lab tabs & buttons
+        document.querySelectorAll('.cw-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => this.switchCWMode(btn.dataset.cwMode));
+        });
+
+        document.getElementById('btn-qso-next')?.addEventListener('click', () => this.nextQSO());
+        document.getElementById('btn-play-qso')?.addEventListener('click', () => this.toggleQSOPlayback());
+        document.getElementById('btn-qso-translation')?.addEventListener('click', () => this.toggleQSOAnswer());
+
+        document.getElementById('btn-cw-listen-next')?.addEventListener('click', () => this.nextCWListen());
+        document.getElementById('btn-play-cw-listen')?.addEventListener('click', () => this.toggleCWListenPlayback());
+        document.getElementById('btn-cw-listen-hint')?.addEventListener('click', () => this.showCWListenHint());
+        document.getElementById('btn-cw-listen-check')?.addEventListener('click', () => this.checkCWListen());
+
+        document.getElementById('btn-cw-read-next')?.addEventListener('click', () => this.nextCWRead());
+        document.querySelectorAll('[data-cwread-sym]').forEach(btn => {
+            btn.addEventListener('click', () => this.handleCWReadInput(btn.dataset.cwreadSym));
+        });
+        document.getElementById('btn-cwread-backspace')?.addEventListener('click', () => this.backspaceCWReadInput());
+        document.getElementById('btn-cwread-clear')?.addEventListener('click', () => this.clearCWReadInput());
+        document.getElementById('btn-cwread-submit')?.addEventListener('click', () => this.checkCWRead());
+
+        document.getElementById('btn-twoway-new')?.addEventListener('click', () => this.startNewTwoWay());
+        document.getElementById('btn-twoway-restart')?.addEventListener('click', () => this.startNewTwoWay());
+        document.querySelectorAll('[data-twoway-sym]').forEach(btn => {
+            btn.addEventListener('click', () => this.handleTwoWayInput(btn.dataset.twowaySym));
+        });
+        document.getElementById('btn-twoway-backspace')?.addEventListener('click', () => this.backspaceTwoWayInput());
+        document.getElementById('btn-twoway-clear')?.addEventListener('click', () => this.clearTwoWayInput());
+        document.getElementById('btn-twoway-submit')?.addEventListener('click', () => this.submitTwoWayResponse());
+
+        // Auto-check CW Listen input and bind alphanumeric HAM fields
+        const cwListenInput = document.getElementById('cw-listen-input');
+        if (cwListenInput) {
+            cwListenInput.addEventListener('input', (e) => {
+                if (this.cwListenSentence && !this.cwListenSolved) {
+                    const normalizedInput = e.target.value.trim().replace(/\s+/g, ' ').toUpperCase();
+                    const normalizedTarget = this.cwListenSentence.message.trim().replace(/\s+/g, ' ').toUpperCase();
+                    if (normalizedInput === normalizedTarget) {
+                        this.checkCWListen();
+                    }
+                }
+            });
+            cwListenInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    this.checkCWListen();
+                }
+            });
         }
+
+        const bindAlphanumericInput = (id, onSubmit) => {
+            const inputEl = document.getElementById(id);
+            if (!inputEl) return;
+            if (this.isTouchDevice) {
+                inputEl.setAttribute('readonly', 'readonly');
+            }
+            inputEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    onSubmit();
+                } else if (
+                    e.ctrlKey || e.metaKey || e.altKey ||
+                    ['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)
+                ) {
+                    // Allow navigation/edit keys
+                } else if (e.key.length === 1 && /[a-zA-Z0-9]/.test(e.key)) {
+                    // Allow alphanumeric
+                } else {
+                    e.preventDefault();
+                }
+            });
+        };
+
+        bindAlphanumericInput('ham-code-input', () => this.checkHamCode());
+        bindAlphanumericInput('callsign-input', () => this.checkCallsign());
+    }
+
+    setupReferenceListeners() {
+        document.querySelectorAll('[data-ref-view]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                this.currentRefView = btn.dataset.refView;
+                document.querySelectorAll('[data-ref-view]').forEach(b => {
+                    b.classList.toggle('active', b.dataset.refView === this.currentRefView);
+                });
+                this.updateReferenceViewVisibility();
+            });
+        });
+
+        document.getElementById('btn-ref-hide-codes')?.addEventListener('click', (e) => {
+            this.refHideCodes = !this.refHideCodes;
+            e.currentTarget.setAttribute('aria-pressed', this.refHideCodes ? 'true' : 'false');
+            document.getElementById('mode-reference')?.classList.toggle('codes-hidden', this.refHideCodes);
+            if (!this.refHideCodes) {
+                document.querySelectorAll('#mode-reference .revealed').forEach(el => el.classList.remove('revealed'));
+            }
+        });
+
+        document.getElementById('btn-ref-practice-weak')?.addEventListener('click', () => {
+            this.jumpToWeakPractice();
+        });
     }
 
     setupKeyModeControls() {
         document.querySelectorAll('.key-mode-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                const mode = btn.dataset.keyMode;
-                this.applyKeyInputMode(mode);
+                this.applyKeyInputMode(btn.dataset.keyMode);
                 morseStorage.updateSettings({ keyInputMode: this.keyInputMode });
             });
         });
@@ -514,9 +770,8 @@ class MorseApp {
         const DASH_THRESHOLD_MS = 220;
         const dispatchSymbol = (target, symbol) => {
             const opts = { playTone: false };
-            if (target === 'encode') this.handleSymbolInput(symbol, opts);
-            else if (target === 'quiz') this.handleQuizInput(symbol, opts);
-            else if (target === 'practiceall') this.handlePracticeAllInput(symbol, opts);
+            if (target === 'course') this.handleCourseMorseInput(symbol, opts);
+            else if (target === 'practice') this.handlePracticeMorseInput(symbol, opts);
             else if (target === 'cwread') this.handleCWReadInput(symbol, opts);
             else if (target === 'twoway') this.handleTwoWayInput(symbol, opts);
         };
@@ -544,7 +799,7 @@ class MorseApp {
                     try {
                         btn.setPointerCapture(e.pointerId);
                     } catch (err) {
-                        // Synthetic pointer events in tests may not have an active pointer
+                        // Synthetic pointer events in tests
                     }
                 }
                 morseAudio.startContinuousTone();
@@ -571,7 +826,6 @@ class MorseApp {
             btn.addEventListener('dragstart', (e) => e.preventDefault());
         });
 
-        // Prevent iOS/Android long-press Select All on Dot/Dash and all Morse pad controls
         const clearStraySelection = () => {
             const active = document.activeElement;
             const tag = active && active.tagName;
@@ -640,151 +894,61 @@ class MorseApp {
         });
     }
 
-    setupFlashcardGestures() {
-        const card = document.getElementById('flashcard');
-        if (!card) return;
-        let startX = 0;
-        let startY = 0;
-
-        card.addEventListener('touchstart', (e) => {
-            if (!e.touches || e.touches.length === 0) return;
-            startX = e.touches[0].clientX;
-            startY = e.touches[0].clientY;
-        }, { passive: true });
-
-        card.addEventListener('touchend', (e) => {
-            if (!e.changedTouches || e.changedTouches.length === 0) return;
-            const dx = e.changedTouches[0].clientX - startX;
-            const dy = e.changedTouches[0].clientY - startY;
-            if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-                this.suppressFlashcardClick = true;
-                if (dx < 0) {
-                    this.nextFlashcard();
-                } else {
-                    this.prevFlashcard();
-                }
-                setTimeout(() => {
-                    this.suppressFlashcardClick = false;
-                }, 250);
-            }
-        }, { passive: true });
-    }
-
-    setupAutoCheckInputs() {
-        // Auto-check CW Listen input as user types (keep editable on mobile since there is no virtual keyboard)
-        const cwListenInput = document.getElementById('cw-listen-input');
-        if (cwListenInput) {
-            cwListenInput.addEventListener('input', (e) => {
-                if (this.cwListenSentence && !this.cwListenSolved) {
-                    const normalizedInput = e.target.value.trim().replace(/\s+/g, ' ').toUpperCase();
-                    const normalizedTarget = this.cwListenSentence.message.trim().replace(/\s+/g, ' ').toUpperCase();
-                    if (normalizedInput === normalizedTarget) {
-                        this.checkCWListen();
-                    }
-                }
-            });
-
-            // Handle Enter key for CW Listen while allowing full text/punctuation (e.g. '?') and navigation keys
-            cwListenInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    this.checkCWListen();
-                }
-            });
-        }
-
-        const bindAlphanumericInput = (id, onSubmit) => {
-            const inputEl = document.getElementById(id);
-            if (!inputEl) return;
-
-            // Prevent native virtual keyboard on touch devices (on-screen keyboard is provided)
-            if (this.isTouchDevice) {
-                inputEl.setAttribute('readonly', 'readonly');
-            }
-
-            inputEl.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    onSubmit();
-                } else if (
-                    e.ctrlKey || e.metaKey || e.altKey ||
-                    ['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)
-                ) {
-                    // Allow editing, navigation, and copy/paste shortcuts
-                } else if (e.key.length === 1 && /[a-zA-Z0-9]/.test(e.key)) {
-                    // Allow alphanumeric characters
-                } else {
-                    e.preventDefault();
-                }
-            });
-        };
-
-        bindAlphanumericInput('callsign-input', () => this.checkCallsign());
-        bindAlphanumericInput('qcode-input', () => this.checkQCode());
-        bindAlphanumericInput('prosign-input', () => this.checkProsign());
-        bindAlphanumericInput('abbr-input', () => this.checkAbbreviation());
-    }
-
-    setupInputHandlers() {
-        // Dot, Dash, Backspace, Clear, Submit buttons
-        document.getElementById('btn-dot')?.addEventListener('click', () => this.handleSymbolInput('.'));
-        document.getElementById('btn-dash')?.addEventListener('click', () => this.handleSymbolInput('-'));
-        document.getElementById('btn-backspace')?.addEventListener('click', () => this.backspaceInput());
-        document.getElementById('btn-clear')?.addEventListener('click', () => this.clearInput());
-        document.getElementById('btn-submit')?.addEventListener('click', () => this.submitInput());
-        
-        // Keyboard support
+    setupGlobalKeyboard() {
         document.addEventListener('keydown', (e) => {
             const activeTag = document.activeElement?.tagName;
             const isTypingInField = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
+            if (isTypingInField) return;
 
-            if (this.currentMode === 'encode') {
-                if (e.key === '.' || e.key === 'e' || e.key === 'E') {
-                    this.handleSymbolInput('.');
-                } else if (e.key === '-' || e.key === 't' || e.key === 'T') {
-                    this.handleSymbolInput('-');
-                } else if (e.key === 'Enter') {
-                    this.submitInput();
-                } else if (e.key === 'Backspace') {
-                    e.preventDefault();
-                    this.backspaceInput();
-                } else if (e.key === 'Escape') {
-                    this.clearInput();
+            if (this.currentMode === 'course' && this.activeLesson) {
+                const current = this.getCurrentLessonItem();
+                if (!current) return;
+                if (current.kind === 'listen' && !current.isWord) {
+                    if (e.key.length === 1 && /[a-zA-Z0-9]/.test(e.key)) {
+                        this.handleCourseListenKey(e.key.toUpperCase());
+                    }
+                } else if (current.kind === 'send' || current.kind === 'meet') {
+                    if (e.key === '.' || e.key === 'e' || e.key === 'E') {
+                        this.handleCourseMorseInput('.');
+                    } else if (e.key === '-' || e.key === 't' || e.key === 'T') {
+                        this.handleCourseMorseInput('-');
+                    } else if (e.key === ' ' && current.isWord) {
+                        e.preventDefault();
+                        this.handleCourseMorseInput(' ');
+                    } else if (e.key === 'Enter') {
+                        e.preventDefault();
+                        this.submitCourseSend();
+                    } else if (e.key === 'Backspace') {
+                        e.preventDefault();
+                        this.backspaceCourseInput();
+                    } else if (e.key === 'Escape') {
+                        this.clearCourseInput();
+                    }
                 }
-            } else if (this.currentMode === 'decode') {
-                if (e.key.length === 1 && /[a-zA-Z0-9]/.test(e.key)) {
-                    this.checkDecodeAnswer(e.key.toUpperCase());
+            } else if (this.currentMode === 'practice') {
+                if (this.practiceActiveKind === 'listen' && !this.practiceIsWord) {
+                    if (e.key.length === 1 && /[a-zA-Z0-9]/.test(e.key)) {
+                        this.handlePracticeListenKey(e.key.toUpperCase());
+                    }
+                } else if (this.practiceActiveKind === 'send') {
+                    if (e.key === '.' || e.key === 'e' || e.key === 'E') {
+                        this.handlePracticeMorseInput('.');
+                    } else if (e.key === '-' || e.key === 't' || e.key === 'T') {
+                        this.handlePracticeMorseInput('-');
+                    } else if (e.key === ' ' && this.practiceIsWord) {
+                        e.preventDefault();
+                        this.handlePracticeMorseInput(' ');
+                    } else if (e.key === 'Enter') {
+                        e.preventDefault();
+                        this.submitPracticeSend();
+                    } else if (e.key === 'Backspace') {
+                        e.preventDefault();
+                        this.backspacePracticeInput();
+                    } else if (e.key === 'Escape') {
+                        this.clearPracticeInput();
+                    }
                 }
-            } else if (this.currentMode === 'quiz') {
-                if (e.key === '.' || e.key === 'e' || e.key === 'E') {
-                    this.handleQuizInput('.');
-                } else if (e.key === '-' || e.key === 't' || e.key === 'T') {
-                    this.handleQuizInput('-');
-                } else if (e.key === 'Enter') {
-                    e.preventDefault();
-                    this.submitQuizAnswer();
-                } else if (e.key === 'Backspace') {
-                    e.preventDefault();
-                    this.backspaceQuizInput();
-                } else if (e.key === 'Escape') {
-                    this.clearQuizInput();
-                }
-            } else if (this.currentMode === 'practiceall') {
-                if (e.key === '.' || e.key === 'e' || e.key === 'E') {
-                    this.handlePracticeAllInput('.');
-                } else if (e.key === '-' || e.key === 't' || e.key === 'T') {
-                    this.handlePracticeAllInput('-');
-                } else if (e.key === 'Enter') {
-                    e.preventDefault();
-                    this.submitPracticeAllAnswer();
-                } else if (e.key === 'Backspace') {
-                    e.preventDefault();
-                    this.backspacePracticeAllInput();
-                } else if (e.key === 'Escape') {
-                    this.clearPracticeAllInput();
-                }
-            } else if (this.currentMode === 'ham' && this.currentHAMMode === 'cwpractice' && !isTypingInField) {
-                // Handle CW Read mode physical keyboard
+            } else if (this.currentMode === 'ham' && this.currentHAMMode === 'qsolab') {
                 if (this.currentCWMode === 'read') {
                     if (e.key === '.' || e.key === 'e' || e.key === 'E') {
                         this.handleCWReadInput('.');
@@ -802,10 +966,7 @@ class MorseApp {
                     } else if (e.key === 'Escape') {
                         this.clearCWReadInput();
                     }
-                }
-                
-                // Handle Two-way mode physical keyboard
-                if (this.currentCWMode === 'twoway') {
+                } else if (this.currentCWMode === 'twoway') {
                     if (e.key === '.' || e.key === 'e' || e.key === 'E') {
                         this.handleTwoWayInput('.');
                     } else if (e.key === '-' || e.key === 't' || e.key === 'T') {
@@ -825,18 +986,10 @@ class MorseApp {
                 }
             }
         });
-
-        // Flashcard controls
-        document.getElementById('flashcard')?.addEventListener('click', () => this.flipFlashcard());
-        document.getElementById('btn-next-card')?.addEventListener('click', () => this.nextFlashcard());
-        document.getElementById('btn-play-card')?.addEventListener('click', (e) => {
-            e.stopPropagation();
-            this.playCurrentFlashcard();
-        });
     }
 
     // ==========================================
-    // TIMER HELPERS & MODE SWITCHING
+    // TIMERS, MODE SWITCHING & VISUALIZER HELPERS
     // ==========================================
 
     scheduleAction(fn, delay) {
@@ -852,719 +1005,1111 @@ class MorseApp {
         this.pendingTimers.forEach(id => clearTimeout(id));
         this.pendingTimers.clear();
     }
-    
+
+    updateLongPlaybackButtons() {
+        const updateBtn = (btnId, labelId, isPlaying) => {
+            const btn = document.getElementById(btnId);
+            const label = document.getElementById(labelId);
+            if (!btn) return;
+            btn.setAttribute('data-playing', isPlaying ? 'true' : 'false');
+            btn.querySelector('.play-icon')?.classList.toggle('hidden', isPlaying);
+            btn.querySelector('.stop-icon')?.classList.toggle('hidden', !isPlaying);
+            if (label) {
+                label.textContent = i18n.get(isPlaying ? 'btn_stop' : 'btn_play_message');
+            }
+        };
+
+        updateBtn('btn-play-qso', 'qso-play-btn-label', this.activeLongPlayback === 'qso');
+        updateBtn('btn-play-cw-listen', 'cw-listen-play-btn-label', this.activeLongPlayback === 'cwlisten');
+    }
+
+    resetLongPlayback() {
+        if (this.activeLongPlayback || this.activeLongPlaybackToken) {
+            this.activeLongPlayback = null;
+            this.activeLongPlaybackToken = null;
+            this.updateLongPlaybackButtons();
+        }
+    }
+
     switchMode(mode) {
+        const valid = ['course', 'practice', 'ham', 'reference'];
+        const nextMode = valid.includes(mode) ? mode : 'course';
+
         this.clearPendingTimers();
         morseAudio.stop();
         this.resetLongPlayback();
-        this.currentMode = mode;
-        
-        // Update navigation
+        this.currentMode = nextMode;
+
         document.querySelectorAll('.nav-item').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.mode === mode);
+            btn.classList.toggle('active', btn.dataset.mode === nextMode);
         });
 
-        // Show/hide sections
         document.querySelectorAll('.mode-section').forEach(section => {
-            section.classList.toggle('active', section.id === `mode-${mode}`);
+            section.classList.toggle('active', section.id === `mode-${nextMode}`);
         });
 
-        // Initialize mode
-        if (mode === 'encode') this.initEncodeMode();
-        else if (mode === 'decode') this.initDecodeMode();
-        else if (mode === 'flashcards') this.initFlashcards();
-        else if (mode === 'quiz') this.initQuiz();
-        else if (mode === 'practiceall') this.initPracticeAll();
-        else if (mode === 'ham') this.initHAMMode();
+        if (nextMode === 'course') {
+            this.renderCourseDashboard();
+        } else if (nextMode === 'practice') {
+            this.startPracticeSession();
+        } else if (nextMode === 'ham') {
+            this.initHAMMode();
+        } else if (nextMode === 'reference') {
+            this.renderReferenceViews();
+        }
+    }
+
+    replayActiveModeAudio() {
+        if (this.currentMode === 'course' && this.activeLesson) {
+            this.playCurrentLessonPrompt();
+        } else if (this.currentMode === 'practice') {
+            this.playCurrentPracticeAudio();
+        } else if (this.currentMode === 'ham') {
+            if (this.currentHAMMode === 'codes') this.playCurrentHamCode();
+            else if (this.currentHAMMode === 'callsigns') this.playCurrentCallsign();
+        }
+    }
+
+    renderRhythmVisualizer(containerId, item) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        const morse = textToMorseSequence(item, MORSE_CODE);
+        let html = '';
+        let idx = 0;
+        for (let i = 0; i < morse.length; i++) {
+            const sym = morse[i];
+            if (sym === '.') {
+                html += `<span class="rhythm-pill dot" data-elem-idx="${idx++}"></span>`;
+            } else if (sym === '-') {
+                html += `<span class="rhythm-pill dash" data-elem-idx="${idx++}"></span>`;
+            } else if (sym === ' ') {
+                html += `<span class="rhythm-sep"></span>`;
+            }
+        }
+        container.innerHTML = html;
+    }
+
+    async playItemWithVisualizer(item, containerId) {
+        const container = containerId ? document.getElementById(containerId) : null;
+        const onElement = container
+            ? (idx, _sym, phase) => {
+                container.querySelectorAll('.rhythm-pill').forEach(pill => {
+                    const pIdx = parseInt(pill.dataset.elemIdx, 10);
+                    pill.classList.toggle('active', phase === 'start' && pIdx === idx);
+                });
+            }
+            : null;
+
+        if (item.length === 1 && MORSE_CODE[item]) {
+            await morseAudio.playChar(item, { onElement });
+        } else {
+            await morseAudio.playText(item, { onElement });
+        }
     }
 
     // ==========================================
-    // LEARN MODE - Reference Chart
+    // TAB 1: GUIDED COURSE (12-LESSON PATH)
     // ==========================================
-    
-    renderChart() {
-        const chartContainer = document.getElementById('morse-chart');
-        if (!chartContainer) return;
 
-        let html = '<div class="chart-grid">';
-        
-        // Letters A-M
-        html += '<div class="chart-column"><h3>A - M</h3>';
-        LETTERS.slice(0, 13).forEach(char => {
-            html += this.createChartItem(char);
-        });
-        html += '</div>';
-        
-        // Letters N-Z
-        html += '<div class="chart-column"><h3>N - Z</h3>';
-        LETTERS.slice(13).forEach(char => {
-            html += this.createChartItem(char);
-        });
-        html += '</div>';
-        
-        // Numbers
-        html += '<div class="chart-column"><h3>0 - 9</h3>';
-        NUMBERS.forEach(char => {
-            html += this.createChartItem(char);
-        });
-        html += '</div>';
-        
-        html += '</div>';
-        chartContainer.innerHTML = html;
+    renderCourseDashboard() {
+        const completed = morseStorage.getCompletedLessons();
+        const completedSet = new Set(completed);
+        const learned = morseStorage.getLearnedLetters();
+        const learnedSet = new Set(learned);
+        const recommendedId = getRecommendedLessonId(completed);
+        const recommended = getLessonById(recommendedId);
+        const weakChars = getWeakCharacters(morseStorage.getAllLetterAccuracy(), 6);
 
-        // Add click handlers
-        chartContainer.querySelectorAll('.chart-item').forEach(item => {
-            item.addEventListener('click', async () => {
-                await morseAudio.init();
-                const char = item.dataset.char;
-                await this.playChar(char);
+        const pct = Math.round((completed.length / COURSE_LESSONS.length) * 100);
+        const fillEl = document.getElementById('course-overall-fill');
+        if (fillEl) fillEl.style.width = `${pct}%`;
+
+        const progressEl = document.getElementById('course-progress-text');
+        if (progressEl) {
+            progressEl.textContent = i18n.format('course_progress_label', {
+                done: completed.length,
+                total: COURSE_LESSONS.length,
+                learned: learned.length
+            });
+        }
+
+        const ctaLabel = document.getElementById('course-primary-cta-label');
+        if (ctaLabel) {
+            if (completed.length === 0) {
+                ctaLabel.textContent = i18n.get('course_cta_start');
+            } else if (completed.length >= COURSE_LESSONS.length) {
+                ctaLabel.textContent = i18n.get('course_cta_all_done');
+            } else {
+                ctaLabel.textContent = i18n.format('course_cta_continue', {
+                    num: recommended.number,
+                    title: i18n.get(recommended.titleKey)
+                });
+            }
+        }
+
+        const weakBtn = document.getElementById('course-weak-cta');
+        const weakLabel = document.getElementById('course-weak-cta-label');
+        if (weakBtn && weakLabel) {
+            weakBtn.classList.toggle('hidden', weakChars.length === 0);
+            weakLabel.textContent = i18n.format('course_cta_review_weak', { count: weakChars.length });
+        }
+
+        const roadmap = document.getElementById('course-roadmap');
+        if (!roadmap) return;
+
+        let html = '';
+        for (const stage of COURSE_STAGES) {
+            const stageLessons = COURSE_LESSONS.filter(l => l.stage === stage.id);
+            html += `<div class="stage-block">`;
+            html += `<div class="stage-header"><h2>${i18n.get(stage.titleKey)}</h2><p>${i18n.get(stage.descKey)}</p></div>`;
+            html += `<div class="stage-lessons-grid">`;
+
+            for (const lesson of stageLessons) {
+                const isDone = completedSet.has(lesson.id);
+                const isRec = lesson.id === recommendedId && !isDone;
+                const cardClass = [
+                    'lesson-card',
+                    isDone ? 'completed' : '',
+                    isRec ? 'recommended' : ''
+                ].filter(Boolean).join(' ');
+
+                let badgeHtml = '';
+                if (isDone) {
+                    badgeHtml = `<span class="lesson-status-pill done">${i18n.get('course_badge_done')}</span>`;
+                } else if (isRec) {
+                    badgeHtml = `<span class="lesson-status-pill next">${i18n.get('course_badge_next')}</span>`;
+                } else if (lesson.milestone) {
+                    badgeHtml = `<span class="lesson-status-pill milestone">${i18n.get('course_badge_milestone')}</span>`;
+                }
+
+                const previewTargets = lesson.type === 'graduation'
+                    ? ['A–Z', '0–9']
+                    : lesson.targets.slice(0, 6);
+
+                const chipsHtml = previewTargets.map(t => {
+                    const chipLearned = t.length === 1 && learnedSet.has(t) ? 'learned' : '';
+                    return `<span class="target-chip ${chipLearned}">${t}</span>`;
+                }).join('');
+
+                html += `
+                    <button type="button" class="${cardClass}" data-lesson-id="${lesson.id}">
+                        <div class="lesson-card-top">
+                            <span class="lesson-num">L${lesson.number}</span>
+                            ${badgeHtml}
+                        </div>
+                        <div class="lesson-card-title">${i18n.get(lesson.titleKey)}</div>
+                        <div class="lesson-card-desc">${i18n.get(lesson.descKey)}</div>
+                        <div class="lesson-target-chips">${chipsHtml}</div>
+                    </button>
+                `;
+            }
+
+            html += `</div></div>`;
+        }
+
+        roadmap.innerHTML = html;
+        roadmap.querySelectorAll('.lesson-card').forEach(card => {
+            card.addEventListener('click', () => {
+                this.startLesson(card.dataset.lessonId);
             });
         });
     }
 
-    createChartItem(char) {
-        const accuracy = morseStorage.getLetterAccuracy(char);
-        const learned = morseStorage.getLearnedLetters().includes(char);
-        let statusClass = '';
-        if (learned) statusClass = 'learned';
-        else if (accuracy > 0) statusClass = 'in-progress';
-        
-        return `
-            <div class="chart-item ${statusClass}" data-char="${char}">
-                <span class="char">${char}</span>
-                <span class="morse">${MORSE_CODE[char]}</span>
-            </div>
-        `;
-    }
-
-    async playChar(char) {
-        await morseAudio.playChar(char);
-    }
-
-    async playMorse(morse) {
-        await morseAudio.playMorse(morse);
-    }
-
-    // ==========================================
-    // PRACTICE MODE - Encode (Letter → Morse)
-    // ==========================================
-    
-    initEncodeMode() {
-        this.userInput = '';
-        this.updateInputDisplay();
-        this.hideFeedback('encode-feedback');
-        this.nextQuestion();
-    }
-
-    nextQuestion() {
-        this.clearPendingTimers();
-        this.encodeLocked = false;
-        this.currentChar = morseStorage.getWeightedRandomChar(ALL_CHARS);
-        this.userInput = '';
-        this.updateInputDisplay();
-        
-        const charEl = document.getElementById('encode-char');
-        const morseEl = document.getElementById('encode-morse');
-        
-        if (charEl) charEl.textContent = this.currentChar;
-        if (morseEl) {
-            morseEl.textContent = MORSE_CODE[this.currentChar];
-            morseEl.classList.add('hidden');
-        }
-        
-        this.hideFeedback('encode-feedback');
-    }
-
-    handleSymbolInput(symbol, options = {}) {
-        this.triggerKeyFeedback(symbol, options);
-        if (this.encodeLocked) return;
-        if (this.userInput.length < 6) {
-            this.userInput += symbol;
-            this.updateInputDisplay();
-            
-            // Auto-submit if answer is correct
-            if (this.currentMode === 'encode' && this.userInput === MORSE_CODE[this.currentChar]) {
-                this.clearPendingTimers();
-                this.scheduleAction(() => this.submitInput(), 300);
-            }
-        }
-    }
-
-    backspaceInput() {
-        if (this.encodeLocked || !this.userInput) return;
-        this.clearPendingTimers();
-        this.userInput = this.userInput.slice(0, -1);
-        this.updateInputDisplay();
-    }
-
-    clearInput() {
-        if (this.encodeLocked) return;
-        this.clearPendingTimers();
-        this.userInput = '';
-        this.updateInputDisplay();
-    }
-
-    updateInputDisplay() {
-        const display = document.getElementById('user-input');
-        if (display) {
-            if (this.userInput) {
-                display.textContent = this.userInput;
-                display.classList.add('has-input');
-            } else {
-                display.innerHTML = `<span class="placeholder">${i18n.get('encode_placeholder')}</span>`;
-                display.classList.remove('has-input');
-            }
-        }
-    }
-
-    submitInput() {
-        if (!this.currentChar || !this.userInput || this.encodeLocked) return;
-        
-        const correct = this.userInput === MORSE_CODE[this.currentChar];
-        
-        morseStorage.recordAttempt(correct);
-        morseStorage.recordLetterPractice(this.currentChar, correct);
-        
-        const morseEl = document.getElementById('encode-morse');
-        if (morseEl) morseEl.classList.remove('hidden');
-        
-        if (correct) {
-            this.encodeLocked = true;
-            this.clearPendingTimers();
-            this.showFeedback('encode-feedback', i18n.get('feedback_correct_great'), 'correct');
-            this.scheduleAction(() => this.nextQuestion(), 1500);
-        } else {
-            this.showFeedback('encode-feedback', i18n.format('feedback_wrong_morse', { answer: MORSE_CODE[this.currentChar] }), 'wrong');
-        }
-        
-        this.updateStats();
-        this.renderChart();
-    }
-
-    // ==========================================
-    // PRACTICE MODE - Decode (Morse → Letter)
-    // ==========================================
-    
-    initDecodeMode() {
-        this.nextDecodeQuestion();
-    }
-
-    nextDecodeQuestion() {
+    startLesson(lessonId) {
         this.clearPendingTimers();
         morseAudio.stop();
-        this.decodeLocked = false;
-        this.currentChar = morseStorage.getWeightedRandomChar(ALL_CHARS);
-        this.hideFeedback('decode-feedback');
-        
-        const answerEl = document.getElementById('decode-answer');
-        if (answerEl) {
-            answerEl.textContent = '?';
-            answerEl.className = 'decode-answer';
-        }
-        
-        // Auto-play the Morse code
-        this.scheduleAction(() => {
-            if (this.currentMode === 'decode' && this.currentChar) {
-                morseAudio.playChar(this.currentChar);
-            }
-        }, 500);
+
+        const lesson = getLessonById(lessonId);
+        this.activeLesson = lesson;
+        this.lessonStepIndex = 0;
+        this.lessonCheckScore = 0;
+        this.lessonCheckTotal = 0;
+        this.lessonMissed = new Set();
+
+        document.getElementById('course-dashboard')?.classList.add('hidden');
+        document.getElementById('course-player')?.classList.remove('hidden');
+        document.getElementById('lesson-stage-card')?.classList.remove('hidden');
+        document.getElementById('course-summary')?.classList.add('hidden');
+
+        this.loadLessonStep(0);
     }
 
-    async playCurrentDecode() {
-        // Replay the current character without changing it
-        if (this.currentChar) {
-            await morseAudio.init(); // Ensure audio context is initialized
-            await morseAudio.playChar(this.currentChar);
-        }
-    }
-
-    async checkDecodeAnswer(answer) {
-        if (!this.currentChar || this.decodeLocked) return;
-
-        this.decodeLocked = true;
+    exitLesson() {
         this.clearPendingTimers();
+        morseAudio.stop();
+        this.activeLesson = null;
+        document.getElementById('course-player')?.classList.add('hidden');
+        document.getElementById('course-dashboard')?.classList.remove('hidden');
+        this.renderCourseDashboard();
+    }
 
-        const correct = answer === this.currentChar;
-        const answerEl = document.getElementById('decode-answer');
-        
+    renderLessonStepBar() {
+        const bar = document.getElementById('lesson-steps-bar');
+        if (!bar || !this.activeLesson) return;
+        const labels = {
+            meet: i18n.get('course_step_meet'),
+            listen: i18n.get('course_step_listen'),
+            send: i18n.get('course_step_send'),
+            check: this.activeLesson.steps.length === 1
+                ? i18n.get('course_step_check_only')
+                : i18n.get('course_step_check')
+        };
+
+        bar.innerHTML = this.activeLesson.steps.map((step, idx) => {
+            const cls = idx < this.lessonStepIndex
+                ? 'lesson-step-pill done'
+                : (idx === this.lessonStepIndex ? 'lesson-step-pill active' : 'lesson-step-pill');
+            return `<div class="${cls}" role="tab" aria-selected="${idx === this.lessonStepIndex ? 'true' : 'false'}">${labels[step] || step}</div>`;
+        }).join('');
+    }
+
+    loadLessonStep(stepIndex) {
+        if (!this.activeLesson) return;
+        if (stepIndex >= this.activeLesson.steps.length) {
+            this.showLessonSummary();
+            return;
+        }
+
+        this.lessonStepIndex = stepIndex;
+        const step = this.activeLesson.steps[stepIndex];
+        this.lessonQueue = buildLessonQueue(this.activeLesson.id, step, morseStorage.getAllLetterAccuracy());
+        this.lessonItemIndex = 0;
+
+        if (step === 'check') {
+            this.lessonCheckScore = 0;
+            this.lessonCheckTotal = this.lessonQueue.length;
+            this.lessonMissed = new Set();
+        }
+
+        this.renderLessonStepBar();
+        this.showCurrentLessonItem();
+    }
+
+    getCurrentLessonItem() {
+        if (!this.activeLesson || !this.lessonQueue || this.lessonItemIndex >= this.lessonQueue.length) {
+            return null;
+        }
+        return this.lessonQueue[this.lessonItemIndex];
+    }
+
+    renderLessonPromptHeader() {
+        if (!this.activeLesson) return;
+        const titleEl = document.getElementById('lesson-player-title');
+        if (titleEl) {
+            titleEl.textContent = `L${this.activeLesson.number} · ${i18n.get(this.activeLesson.titleKey)}`;
+        }
+
+        const countEl = document.getElementById('lesson-step-counter');
+        if (countEl && this.lessonQueue.length > 0) {
+            countEl.textContent = `${Math.min(this.lessonItemIndex + 1, this.lessonQueue.length)} / ${this.lessonQueue.length}`;
+        }
+
+        const fillEl = document.getElementById('lesson-progress-fill');
+        if (fillEl && this.lessonQueue.length > 0) {
+            fillEl.style.width = `${(this.lessonItemIndex / this.lessonQueue.length) * 100}%`;
+        }
+
+        const step = this.activeLesson.steps[this.lessonStepIndex];
+        const badgeEl = document.getElementById('lesson-step-badge');
+        if (badgeEl) {
+            const keyMap = {
+                meet: 'course_step_meet',
+                listen: 'course_step_listen',
+                send: 'course_step_send',
+                check: this.activeLesson.steps.length === 1 ? 'course_step_check_only' : 'course_step_check'
+            };
+            badgeEl.textContent = i18n.get(keyMap[step] || 'course_step_check');
+        }
+    }
+
+    highlightCourseKeyboardScope() {
+        if (!this.activeLesson) return;
+        const allowed = new Set(getCumulativeChars(this.activeLesson.id));
+        const kb = document.getElementById('course-listen-keyboard');
+        if (!kb) return;
+        kb.querySelectorAll('.key-btn').forEach(btn => {
+            const key = btn.dataset.key;
+            const inScope = allowed.has(key);
+            btn.classList.toggle('in-scope', inScope);
+            btn.classList.toggle('dimmed', !inScope);
+        });
+    }
+
+    showCurrentLessonItem() {
+        this.clearPendingTimers();
+        morseAudio.stop();
+        this.lessonLocked = false;
+        this.lessonInput = '';
+        this.hideFeedback('course-feedback');
+
+        const current = this.getCurrentLessonItem();
+        if (!current) {
+            this.loadLessonStep(this.lessonStepIndex + 1);
+            return;
+        }
+
+        this.renderLessonPromptHeader();
+
+        const meetPane = document.getElementById('lesson-pane-meet');
+        const listenPane = document.getElementById('lesson-pane-listen');
+        const sendPane = document.getElementById('lesson-pane-send');
+        const sendDisplay = document.getElementById('course-send-display');
+        const submitBtn = document.getElementById('course-btn-submit');
+        const meetNextBtn = document.getElementById('course-btn-meet-next');
+        const spaceBtn = document.getElementById('course-btn-space');
+        const pad = document.getElementById('course-input-pad');
+
+        const showSpace = Boolean(current.isWord);
+        spaceBtn?.classList.toggle('hidden', !showSpace);
+        pad?.classList.toggle('with-space', showSpace);
+
+        if (current.kind === 'meet') {
+            meetPane?.classList.remove('hidden');
+            listenPane?.classList.add('hidden');
+            sendPane?.classList.remove('hidden');
+            sendDisplay?.classList.add('hidden');
+            submitBtn?.classList.toggle('hidden', current.isWord);
+            meetNextBtn?.classList.toggle('hidden', !current.isWord);
+
+            const charEl = document.getElementById('meet-char');
+            if (charEl) {
+                charEl.textContent = current.item;
+                charEl.classList.toggle('word-target', current.isWord);
+            }
+            this.renderRhythmVisualizer('meet-rhythm-bar', current.item);
+            const cadenceEl = document.getElementById('meet-cadence');
+            if (cadenceEl) {
+                const morse = textToMorseSequence(current.item, MORSE_CODE);
+                cadenceEl.textContent = current.isWord ? morse : `${morse}  (${formatCadence(morse)})`;
+            }
+            const promptEl = document.getElementById('meet-prompt-text');
+            if (promptEl) {
+                promptEl.textContent = i18n.get(current.isWord ? 'course_meet_prompt_word' : 'course_meet_prompt_char');
+            }
+            this.updateCourseInputDisplay();
+            this.scheduleAction(() => {
+                if (this.currentMode === 'course' && this.activeLesson) {
+                    this.playCurrentLessonPrompt();
+                }
+            }, 350);
+        } else if (current.kind === 'listen') {
+            meetPane?.classList.add('hidden');
+            listenPane?.classList.remove('hidden');
+            sendPane?.classList.add('hidden');
+
+            const answerEl = document.getElementById('course-listen-answer');
+            if (answerEl) {
+                answerEl.textContent = '?';
+                answerEl.className = current.isWord ? 'decode-answer word-answer' : 'decode-answer';
+            }
+            const rhythmEl = document.getElementById('course-listen-rhythm');
+            rhythmEl?.classList.add('hidden');
+
+            const promptEl = document.getElementById('course-listen-prompt');
+            if (promptEl) {
+                promptEl.textContent = i18n.get(current.isWord ? 'course_listen_word_prompt' : 'course_listen_prompt');
+            }
+
+            const wordBox = document.getElementById('course-listen-word-box');
+            const wordInput = document.getElementById('course-listen-word-input');
+            const kb = document.getElementById('course-listen-keyboard');
+            const kbHint = document.getElementById('course-listen-kb-hint-wrap');
+
+            wordBox?.classList.toggle('hidden', !current.isWord);
+            kb?.classList.toggle('hidden', current.isWord);
+            kbHint?.classList.toggle('hidden', current.isWord);
+            if (wordInput) wordInput.value = '';
+
+            if (!current.isWord) {
+                this.highlightCourseKeyboardScope();
+            }
+
+            this.scheduleAction(() => {
+                if (this.currentMode === 'course' && this.activeLesson) {
+                    this.playCurrentLessonPrompt();
+                }
+            }, 400);
+        } else {
+            // 'send'
+            meetPane?.classList.add('hidden');
+            listenPane?.classList.add('hidden');
+            sendPane?.classList.remove('hidden');
+            sendDisplay?.classList.remove('hidden');
+            submitBtn?.classList.remove('hidden');
+            meetNextBtn?.classList.add('hidden');
+
+            const charEl = document.getElementById('course-send-char');
+            if (charEl) {
+                charEl.textContent = current.item;
+                charEl.classList.toggle('word-target', current.isWord);
+            }
+            const rhythmEl = document.getElementById('course-send-rhythm');
+            rhythmEl?.classList.add('hidden');
+            const promptEl = document.getElementById('course-send-prompt');
+            if (promptEl) {
+                promptEl.textContent = i18n.get(current.isWord ? 'course_send_word_prompt' : 'course_send_prompt');
+            }
+            this.updateCourseInputDisplay();
+        }
+    }
+
+    async playCurrentLessonPrompt() {
+        const current = this.getCurrentLessonItem();
+        if (!current) return;
+        await morseAudio.init();
+        const vizId = current.kind === 'meet'
+            ? 'meet-rhythm-bar'
+            : (current.kind === 'listen' && !document.getElementById('course-listen-rhythm')?.classList.contains('hidden')
+                ? 'course-listen-rhythm'
+                : null);
+        await this.playItemWithVisualizer(current.item, vizId);
+    }
+
+    handleCourseListenKey(key) {
+        const current = this.getCurrentLessonItem();
+        if (!current || current.kind !== 'listen' || current.isWord || this.lessonLocked) return;
+
+        this.lessonLocked = true;
+        this.clearPendingTimers();
+        const correct = key === current.item;
+        const isCheck = this.activeLesson.steps[this.lessonStepIndex] === 'check';
+
+        morseStorage.recordAttempt(correct);
+        morseStorage.recordLetterPractice(current.item, correct);
+        this.updateStats();
+
+        const answerEl = document.getElementById('course-listen-answer');
+        if (answerEl) {
+            answerEl.textContent = current.item;
+            answerEl.className = `decode-answer ${correct ? 'correct' : 'wrong'}`;
+        }
+
+        if (correct) {
+            if (isCheck) this.lessonCheckScore++;
+            this.showFeedback('course-feedback', i18n.get('feedback_correct'), 'correct');
+            this.scheduleAction(() => this.advanceLessonItem(), 950);
+        } else {
+            if (isCheck) this.lessonMissed.add(current.item);
+            this.showFeedback('course-feedback', i18n.format('feedback_wrong_pressed', { answer: key, expected: current.item }), 'wrong');
+            const rhythmEl = document.getElementById('course-listen-rhythm');
+            if (rhythmEl) {
+                this.renderRhythmVisualizer('course-listen-rhythm', current.item);
+                rhythmEl.classList.remove('hidden');
+            }
+            this.playItemWithVisualizer(current.item, 'course-listen-rhythm');
+            this.scheduleAction(() => this.advanceLessonItem(), 1900);
+        }
+    }
+
+    submitCourseListenWord() {
+        const current = this.getCurrentLessonItem();
+        const input = document.getElementById('course-listen-word-input');
+        if (!current || !input || current.kind !== 'listen' || !current.isWord || this.lessonLocked) return;
+        const guess = input.value.trim().toUpperCase();
+        if (!guess) return;
+
+        this.lessonLocked = true;
+        this.clearPendingTimers();
+        const correct = guess === current.item;
+        const isCheck = this.activeLesson.steps[this.lessonStepIndex] === 'check';
+
+        morseStorage.recordAttempt(correct);
+        this.updateStats();
+
+        const answerEl = document.getElementById('course-listen-answer');
+        if (answerEl) {
+            answerEl.textContent = current.item;
+            answerEl.className = `decode-answer word-answer ${correct ? 'correct' : 'wrong'}`;
+        }
+
+        if (correct) {
+            if (isCheck) this.lessonCheckScore++;
+            this.showFeedback('course-feedback', i18n.get('feedback_correct_good_copy'), 'correct');
+            this.scheduleAction(() => this.advanceLessonItem(), 1100);
+        } else {
+            if (isCheck) this.lessonMissed.add(current.item);
+            this.showFeedback('course-feedback', i18n.format('feedback_wrong_heard', { answer: current.item }), 'wrong');
+            this.scheduleAction(() => this.advanceLessonItem(), 1800);
+        }
+    }
+
+    handleCourseMorseInput(symbol, options = {}) {
+        this.triggerKeyFeedback(symbol, options);
+        const current = this.getCurrentLessonItem();
+        if (!current || this.lessonLocked) return;
+        if (symbol === ' ' && (!this.lessonInput || this.lessonInput.endsWith(' '))) return;
+
+        const maxLen = current.isWord ? 60 : 6;
+        if (this.lessonInput.length < maxLen) {
+            this.lessonInput += symbol;
+            this.updateCourseInputDisplay();
+
+            const expected = normalizeMorseSequence(textToMorseSequence(current.item, MORSE_CODE));
+            if (normalizeMorseSequence(this.lessonInput) === expected) {
+                this.clearPendingTimers();
+                this.scheduleAction(() => this.submitCourseSend(), 260);
+            }
+        }
+    }
+
+    backspaceCourseInput() {
+        if (this.lessonLocked || !this.lessonInput) return;
+        this.clearPendingTimers();
+        this.lessonInput = this.lessonInput.slice(0, -1);
+        this.updateCourseInputDisplay();
+    }
+
+    clearCourseInput() {
+        if (this.lessonLocked) return;
+        this.clearPendingTimers();
+        this.lessonInput = '';
+        this.updateCourseInputDisplay();
+    }
+
+    updateCourseInputDisplay() {
+        const display = document.getElementById('course-input-preview');
+        if (!display) return;
+        if (this.lessonInput) {
+            display.textContent = this.lessonInput;
+            display.classList.add('has-input');
+        } else {
+            display.innerHTML = `<span class="placeholder">${i18n.get('encode_placeholder')}</span>`;
+            display.classList.remove('has-input');
+        }
+    }
+
+    submitCourseSend() {
+        const current = this.getCurrentLessonItem();
+        if (!current || this.lessonLocked) return;
+        const guess = normalizeMorseSequence(this.lessonInput);
+        if (!guess) return;
+
+        const expected = normalizeMorseSequence(textToMorseSequence(current.item, MORSE_CODE));
+        const correct = guess === expected;
+        const isMeet = current.kind === 'meet';
+        const isCheck = this.activeLesson.steps[this.lessonStepIndex] === 'check';
+
+        if (!isMeet) {
+            morseStorage.recordAttempt(correct);
+            if (!current.isWord) {
+                morseStorage.recordLetterPractice(current.item, correct);
+            }
+            this.updateStats();
+        }
+
+        if (correct) {
+            this.lessonLocked = true;
+            this.clearPendingTimers();
+            if (isCheck) this.lessonCheckScore++;
+            this.showFeedback('course-feedback', i18n.get(isMeet ? 'course_meet_keyed_ok' : 'feedback_correct_great'), 'correct');
+            this.scheduleAction(() => this.advanceLessonItem(), 900);
+        } else {
+            if (isCheck) {
+                this.lessonLocked = true;
+                this.lessonMissed.add(current.item);
+                this.showFeedback('course-feedback', i18n.format('feedback_wrong_morse', { answer: expected }), 'wrong');
+                const rhythmEl = document.getElementById('course-send-rhythm');
+                if (rhythmEl) {
+                    this.renderRhythmVisualizer('course-send-rhythm', current.item);
+                    rhythmEl.classList.remove('hidden');
+                }
+                this.playItemWithVisualizer(current.item, 'course-send-rhythm');
+                this.scheduleAction(() => this.advanceLessonItem(), 1800);
+            } else {
+                this.showFeedback('course-feedback', i18n.format('feedback_wrong_morse', { answer: expected }), 'wrong');
+                this.lessonInput = '';
+                this.updateCourseInputDisplay();
+            }
+        }
+    }
+
+    advanceLessonItem() {
+        this.lessonItemIndex++;
+        if (this.lessonItemIndex >= this.lessonQueue.length) {
+            this.loadLessonStep(this.lessonStepIndex + 1);
+        } else {
+            this.showCurrentLessonItem();
+        }
+    }
+
+    showLessonSummary() {
+        if (!this.activeLesson) return;
+        this.clearPendingTimers();
+        morseAudio.stop();
+
+        const total = Math.max(1, this.lessonCheckTotal);
+        const pct = Math.round((this.lessonCheckScore / total) * 100);
+        const passed = pct >= LESSON_PASS_THRESHOLD;
+
+        if (passed) {
+            const newlyLearned = this.activeLesson.type === 'chars' ? this.activeLesson.targets : [];
+            morseStorage.markLessonCompleted(this.activeLesson.id, newlyLearned);
+            this.updateStats();
+            this.renderReferenceViews();
+        }
+
+        document.getElementById('lesson-stage-card')?.classList.add('hidden');
+        document.getElementById('course-summary')?.classList.remove('hidden');
+
+        const emojiEl = document.getElementById('course-result-emoji');
+        if (emojiEl) emojiEl.innerHTML = this.getResultBadgeSvg(pct);
+
+        const titleEl = document.getElementById('course-result-title');
+        if (titleEl) titleEl.textContent = i18n.get(passed ? 'course_pass_title' : 'course_retry_title');
+
+        const scoreEl = document.getElementById('course-result-score');
+        if (scoreEl) scoreEl.textContent = `${this.lessonCheckScore}/${total}`;
+
+        const descEl = document.getElementById('course-result-desc');
+        if (descEl) {
+            descEl.textContent = i18n.format(passed ? 'course_pass_desc' : 'course_retry_desc', { percentage: pct });
+        }
+
+        const missedList = Array.from(this.lessonMissed);
+        const missedBox = document.getElementById('course-missed-box');
+        const missedChips = document.getElementById('course-missed-chips');
+        const cleanNote = document.getElementById('course-clean-note');
+
+        if (missedList.length > 0 && missedBox && missedChips) {
+            missedBox.classList.remove('hidden');
+            cleanNote?.classList.add('hidden');
+            missedChips.innerHTML = missedList.map(item => {
+                const morse = textToMorseSequence(item, MORSE_CODE);
+                return `<button type="button" class="missed-chip-btn" data-replay-item="${item}">${item} <span>${morse}</span></button>`;
+            }).join('');
+            missedChips.querySelectorAll('.missed-chip-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    await morseAudio.init();
+                    const item = btn.dataset.replayItem;
+                    if (item.length === 1) await morseAudio.playChar(item);
+                    else await morseAudio.playText(item);
+                });
+            });
+        } else {
+            missedBox?.classList.add('hidden');
+            cleanNote?.classList.remove('hidden');
+        }
+
+        const nextId = getNextLessonId(this.activeLesson.id);
+        const nextBtn = document.getElementById('btn-course-next-lesson');
+        nextBtn?.classList.toggle('hidden', !passed || !nextId);
+
+        const ecoBox = document.getElementById('course-ecosystem');
+        ecoBox?.classList.toggle('hidden', !(passed && this.activeLesson.milestone));
+    }
+
+    // ==========================================
+    // TAB 2: UNIFIED PRACTICE STUDIO
+    // ==========================================
+
+    jumpToWeakPractice() {
+        this.practiceDir = 'mixed';
+        this.practiceScope = 'weak';
+        this.practiceSession = 'sprint';
+
+        document.querySelectorAll('[data-practice-dir]').forEach(b => {
+            b.classList.toggle('active', b.dataset.practiceDir === this.practiceDir);
+        });
+        document.querySelectorAll('[data-practice-scope]').forEach(b => {
+            b.classList.toggle('active', b.dataset.practiceScope === this.practiceScope);
+        });
+        document.querySelectorAll('[data-practice-session]').forEach(b => {
+            b.classList.toggle('active', b.dataset.practiceSession === this.practiceSession);
+        });
+
+        this.switchMode('practice');
+    }
+
+    startPracticeSession() {
+        this.clearPendingTimers();
+        morseAudio.stop();
+        this.practiceLocked = false;
+        this.userInput = '';
+        this.practiceIndex = 0;
+        this.practiceScore = 0;
+        this.practiceMissed = new Set();
+
+        document.getElementById('practice-card')?.classList.remove('hidden');
+        document.getElementById('practice-results')?.classList.add('hidden');
+
+        const poolInfo = getPracticePool(this.practiceScope, {
+            learnedChars: morseStorage.getLearnedLetters(),
+            letterAccuracy: morseStorage.getAllLetterAccuracy(),
+            letters: LETTERS,
+            numbers: NUMBERS,
+            allChars: ALL_CHARS
+        });
+
+        this.practicePool = poolInfo.items;
+        this.practiceIsWord = poolInfo.isWord;
+
+        // Scope notice when fallback is used
+        const noticeEl = document.getElementById('practice-scope-notice');
+        if (noticeEl) {
+            if (poolInfo.fallbackReason === 'learned_fallback_starter') {
+                noticeEl.textContent = i18n.get('practice_fallback_starter');
+                noticeEl.classList.remove('hidden');
+            } else if (poolInfo.fallbackReason === 'weak_fallback_learned') {
+                noticeEl.textContent = i18n.get('practice_fallback_weak_learned');
+                noticeEl.classList.remove('hidden');
+            } else if (poolInfo.fallbackReason === 'weak_fallback_starter') {
+                noticeEl.textContent = i18n.get('practice_fallback_weak_starter');
+                noticeEl.classList.remove('hidden');
+            } else {
+                noticeEl.classList.add('hidden');
+            }
+        }
+
+        if (this.practiceSession === 'sprint') {
+            const items = [];
+            const shuffled = shuffleWithRng(this.practicePool);
+            for (let i = 0; i < 10; i++) {
+                items.push(shuffled[i % shuffled.length]);
+            }
+            this.practiceQueue = shuffleWithRng(items);
+        } else if (this.practiceSession === 'sweep') {
+            this.practiceQueue = shuffleWithRng(this.practicePool);
+        } else {
+            this.practiceQueue = [];
+        }
+
+        this.nextPracticePrompt();
+    }
+
+    updatePracticeMetaUI() {
+        const bar = document.getElementById('practice-progress-bar');
+        const fill = document.getElementById('practice-progress-fill');
+        const stepEl = document.getElementById('practice-step-label');
+        const badgeEl = document.getElementById('practice-badge');
+
+        if (badgeEl) {
+            badgeEl.textContent = i18n.get(this.practiceActiveKind === 'listen' ? 'decode_title' : 'encode_title');
+        }
+
+        const isFiniteSession = this.practiceSession !== 'endless' && this.practiceQueue.length > 0;
+        bar?.classList.toggle('hidden', !isFiniteSession);
+        stepEl?.classList.toggle('hidden', !isFiniteSession);
+
+        if (isFiniteSession) {
+            const key = this.practiceSession === 'sprint' ? 'quiz_step' : 'practiceall_step';
+            if (stepEl) {
+                stepEl.textContent = i18n.format(key, {
+                    current: Math.min(this.practiceIndex + 1, this.practiceQueue.length),
+                    total: this.practiceQueue.length
+                });
+            }
+            if (fill) {
+                fill.style.width = `${(this.practiceIndex / this.practiceQueue.length) * 100}%`;
+            }
+        }
+    }
+
+    nextPracticePrompt() {
+        this.clearPendingTimers();
+        morseAudio.stop();
+        this.practiceLocked = false;
+        this.userInput = '';
+        this.hideFeedback('practice-feedback');
+
+        if (this.practiceSession !== 'endless') {
+            if (this.practiceIndex >= this.practiceQueue.length) {
+                this.showPracticeResults();
+                return;
+            }
+            this.currentChar = this.practiceQueue[this.practiceIndex];
+        } else {
+            this.currentChar = this.practiceIsWord
+                ? this.practicePool[Math.floor(Math.random() * this.practicePool.length)]
+                : morseStorage.getWeightedRandomChar(this.practicePool);
+        }
+
+        if (this.practiceDir === 'mixed') {
+            this.practiceActiveKind = this.practiceIndex % 2 === 0 ? 'listen' : 'send';
+        } else {
+            this.practiceActiveKind = this.practiceDir;
+        }
+
+        this.updatePracticeMetaUI();
+
+        const listenPane = document.getElementById('practice-listen-pane');
+        const sendPane = document.getElementById('practice-send-pane');
+        const replayBtn = document.getElementById('btn-practice-replay');
+
+        if (this.practiceActiveKind === 'listen') {
+            listenPane?.classList.remove('hidden');
+            sendPane?.classList.add('hidden');
+            replayBtn?.classList.remove('hidden');
+
+            const answerEl = document.getElementById('decode-answer');
+            if (answerEl) {
+                answerEl.textContent = '?';
+                answerEl.className = this.practiceIsWord ? 'decode-answer word-answer' : 'decode-answer';
+            }
+            document.getElementById('practice-listen-rhythm')?.classList.add('hidden');
+
+            const wordBox = document.getElementById('practice-listen-word-box');
+            const wordInput = document.getElementById('practice-listen-word-input');
+            const kbWrap = document.querySelector('[data-keyboard="practice-listen"]');
+            const instrWrap = document.getElementById('practice-decode-instruction-wrap');
+            wordBox?.classList.toggle('hidden', !this.practiceIsWord);
+            kbWrap?.classList.toggle('hidden', this.practiceIsWord);
+            instrWrap?.classList.toggle('hidden', this.practiceIsWord);
+            if (wordInput) wordInput.value = '';
+
+            this.scheduleAction(() => {
+                if (this.currentMode === 'practice' && this.practiceActiveKind === 'listen') {
+                    this.playCurrentPracticeAudio();
+                }
+            }, 400);
+        } else {
+            listenPane?.classList.add('hidden');
+            sendPane?.classList.remove('hidden');
+            replayBtn?.classList.add('hidden');
+
+            const charEl = document.getElementById('encode-char');
+            const morseEl = document.getElementById('encode-morse');
+            const wordHint = document.getElementById('practice-word-send-hint');
+            const spaceBtn = document.getElementById('btn-space');
+            const pad = document.getElementById('practice-input-pad');
+
+            if (charEl) {
+                charEl.textContent = this.currentChar;
+                charEl.classList.toggle('word-target', this.practiceIsWord);
+            }
+            if (morseEl) {
+                morseEl.textContent = textToMorseSequence(this.currentChar, MORSE_CODE);
+                morseEl.classList.add('hidden');
+            }
+            wordHint?.classList.toggle('hidden', !this.practiceIsWord);
+            spaceBtn?.classList.toggle('hidden', !this.practiceIsWord);
+            pad?.classList.toggle('with-space', this.practiceIsWord);
+            this.updatePracticeInputDisplay();
+        }
+    }
+
+    skipPracticePrompt() {
+        if (this.practiceSession !== 'endless') {
+            this.practiceIndex++;
+        } else if (this.practiceDir === 'mixed') {
+            this.practiceIndex++;
+        }
+        this.nextPracticePrompt();
+    }
+
+    async playCurrentPracticeAudio() {
+        if (!this.currentChar) return;
+        await morseAudio.init();
+        const rhythmEl = document.getElementById('practice-listen-rhythm');
+        const vizId = rhythmEl && !rhythmEl.classList.contains('hidden') ? 'practice-listen-rhythm' : null;
+        await this.playItemWithVisualizer(this.currentChar, vizId);
+    }
+
+    handlePracticeListenKey(key) {
+        if (!this.currentChar || this.practiceActiveKind !== 'listen' || this.practiceIsWord || this.practiceLocked) return;
+
+        this.practiceLocked = true;
+        this.clearPendingTimers();
+        const correct = key === this.currentChar;
+
         morseStorage.recordAttempt(correct);
         morseStorage.recordLetterPractice(this.currentChar, correct);
-        
+        this.updateStats();
+        this.renderReferenceViews();
+
+        const answerEl = document.getElementById('decode-answer');
         if (answerEl) {
             answerEl.textContent = this.currentChar;
-            answerEl.className = 'decode-answer ' + (correct ? 'correct' : 'wrong');
+            answerEl.className = `decode-answer ${correct ? 'correct' : 'wrong'}`;
         }
-        
+
         if (correct) {
-            this.showFeedback('decode-feedback', i18n.get('feedback_correct'), 'correct');
-            this.scheduleAction(() => this.nextDecodeQuestion(), 1500);
+            this.practiceScore++;
+            this.showFeedback('practice-feedback', i18n.get('feedback_correct'), 'correct');
+            this.practiceIndex++;
+            this.scheduleAction(() => this.nextPracticePrompt(), 1000);
         } else {
-            this.showFeedback('decode-feedback', i18n.format('feedback_wrong_pressed', { answer }), 'wrong');
-            this.scheduleAction(() => this.nextDecodeQuestion(), 2000);
-        }
-        
-        this.updateStats();
-        this.renderChart();
-    }
-
-    handleDecodeKey(key) {
-        this.checkDecodeAnswer(key);
-    }
-
-    // ==========================================
-    // PRACTICE MODE - Flashcards
-    // ==========================================
-    
-    initFlashcards() {
-        this.flashcardFront = true;
-        this.flashcardHistory = [];
-        this.flashcardHistoryIndex = -1;
-        this.nextFlashcard();
-    }
-
-    nextFlashcard() {
-        morseAudio.stop();
-        if (this.flashcardHistoryIndex < this.flashcardHistory.length - 1) {
-            this.flashcardHistoryIndex++;
-            this.currentChar = this.flashcardHistory[this.flashcardHistoryIndex];
-        } else {
-            this.currentChar = morseStorage.getWeightedRandomChar(ALL_CHARS);
-            this.flashcardHistory.push(this.currentChar);
-            this.flashcardHistoryIndex = this.flashcardHistory.length - 1;
-        }
-        this.flashcardFront = true;
-        this.renderFlashcard();
-    }
-
-    prevFlashcard() {
-        if (this.flashcardHistoryIndex <= 0) return;
-        morseAudio.stop();
-        this.flashcardHistoryIndex--;
-        this.currentChar = this.flashcardHistory[this.flashcardHistoryIndex];
-        this.flashcardFront = true;
-        this.renderFlashcard();
-    }
-
-    renderFlashcard() {
-        const card = document.getElementById('flashcard');
-        if (!card) return;
-        
-        const frontChar = card.querySelector('.card-char');
-        const backMorse = card.querySelector('.card-morse');
-        
-        if (frontChar) frontChar.textContent = this.currentChar;
-        if (backMorse) backMorse.textContent = MORSE_CODE[this.currentChar];
-        
-        if (this.flashcardFront) {
-            card.classList.remove('flipped');
-        } else {
-            card.classList.add('flipped');
-        }
-    }
-
-    flipFlashcard() {
-        if (this.suppressFlashcardClick) return;
-        this.flashcardFront = !this.flashcardFront;
-        const card = document.getElementById('flashcard');
-        if (card) {
-            card.classList.toggle('flipped', !this.flashcardFront);
-        }
-    }
-
-    async playCurrentFlashcard() {
-        if (this.currentChar) {
-            await morseAudio.init();
-            await morseAudio.playChar(this.currentChar);
-        }
-    }
-
-    // ==========================================
-    // PRACTICE MODE - Quiz
-    // ==========================================
-    
-    initQuiz() {
-        document.getElementById('quiz-card')?.classList.remove('hidden');
-        document.getElementById('quiz-results')?.classList.add('hidden');
-
-        this.quizChars = morseStorage.getWeightedRandomChars(ALL_CHARS, 10);
-        this.quizIndex = 0;
-        this.score = 0;
-        this.quizLocked = false;
-        
-        this.showQuizQuestion();
-    }
-
-    showQuizQuestion() {
-        this.clearPendingTimers();
-        if (this.quizIndex >= this.quizChars.length) {
-            this.showQuizResults();
-            return;
-        }
-        
-        this.quizLocked = false;
-        this.currentChar = this.quizChars[this.quizIndex];
-        this.quizInput = '';
-        
-        const progressEl = document.getElementById('quiz-progress');
-        const charEl = document.getElementById('quiz-char');
-        const inputEl = document.getElementById('quiz-input');
-        const progressFill = document.getElementById('quiz-progress-fill');
-        
-        if (progressEl) {
-            progressEl.textContent = i18n.format('quiz_step', {
-                current: this.quizIndex + 1,
-                total: this.quizChars.length
-            });
-        }
-        if (charEl) charEl.textContent = this.currentChar;
-        if (inputEl) inputEl.value = '';
-        if (progressFill) {
-            progressFill.style.width = ((this.quizIndex / this.quizChars.length) * 100) + '%';
-        }
-        
-        this.updateQuizInputDisplay();
-        this.hideFeedback('quiz-feedback');
-    }
-
-    handleQuizInput(symbol, options = {}) {
-        this.triggerKeyFeedback(symbol, options);
-        if (this.quizLocked) return;
-        if (this.quizInput.length < 6) {
-            this.quizInput += symbol;
-            this.updateQuizInputDisplay();
-            
-            // Auto-submit if answer is correct
-            if (this.quizInput === MORSE_CODE[this.currentChar]) {
-                this.clearPendingTimers();
-                this.scheduleAction(() => this.submitQuizAnswer(), 300);
+            this.practiceMissed.add(this.currentChar);
+            this.showFeedback('practice-feedback', i18n.format('feedback_wrong_pressed', { answer: key, expected: this.currentChar }), 'wrong');
+            const rhythmEl = document.getElementById('practice-listen-rhythm');
+            if (rhythmEl) {
+                this.renderRhythmVisualizer('practice-listen-rhythm', this.currentChar);
+                rhythmEl.classList.remove('hidden');
             }
+            this.playItemWithVisualizer(this.currentChar, 'practice-listen-rhythm');
+            this.practiceIndex++;
+            this.scheduleAction(() => this.nextPracticePrompt(), 1800);
         }
     }
 
-    backspaceQuizInput() {
-        if (this.quizLocked || !this.quizInput) return;
-        this.clearPendingTimers();
-        this.quizInput = this.quizInput.slice(0, -1);
-        this.updateQuizInputDisplay();
-    }
+    submitPracticeListenWord() {
+        const input = document.getElementById('practice-listen-word-input');
+        if (!input || !this.currentChar || !this.practiceIsWord || this.practiceLocked) return;
+        const guess = input.value.trim().toUpperCase();
+        if (!guess) return;
 
-    clearQuizInput() {
-        if (this.quizLocked) return;
+        this.practiceLocked = true;
         this.clearPendingTimers();
-        this.quizInput = '';
-        this.updateQuizInputDisplay();
-    }
-
-    updateQuizInputDisplay() {
-        const preview = document.getElementById('quiz-input-preview');
-        const hiddenInput = document.getElementById('quiz-input');
-        
-        if (preview) {
-            if (this.quizInput) {
-                preview.textContent = this.quizInput;
-                preview.classList.add('has-input');
-            } else {
-                preview.innerHTML = `<span class="placeholder">${i18n.get('quiz_placeholder')}</span>`;
-                preview.classList.remove('has-input');
-            }
-        }
-        
-        if (hiddenInput) {
-            hiddenInput.value = this.quizInput;
-        }
-    }
-
-    submitQuizAnswer() {
-        if (this.quizLocked) return;
-        const answer = this.quizInput.trim();
-        
-        if (!answer) return;
-        
-        this.quizLocked = true;
-        this.clearPendingTimers();
-        const correct = answer === MORSE_CODE[this.currentChar];
+        const correct = guess === this.currentChar;
 
         morseStorage.recordAttempt(correct);
-        morseStorage.recordLetterPractice(this.currentChar, correct);
         this.updateStats();
-        this.renderChart();
-        
+
+        const answerEl = document.getElementById('decode-answer');
+        if (answerEl) {
+            answerEl.textContent = this.currentChar;
+            answerEl.className = `decode-answer word-answer ${correct ? 'correct' : 'wrong'}`;
+        }
+
         if (correct) {
-            this.score++;
-            this.showFeedback('quiz-feedback', i18n.get('feedback_correct'), 'correct');
+            this.practiceScore++;
+            this.showFeedback('practice-feedback', i18n.get('feedback_correct_good_copy'), 'correct');
+            this.practiceIndex++;
+            this.scheduleAction(() => this.nextPracticePrompt(), 1100);
         } else {
-            this.showFeedback('quiz-feedback', i18n.format('feedback_wrong_morse', { answer: MORSE_CODE[this.currentChar] }), 'wrong');
+            this.practiceMissed.add(this.currentChar);
+            this.showFeedback('practice-feedback', i18n.format('feedback_wrong_heard', { answer: this.currentChar }), 'wrong');
+            this.practiceIndex++;
+            this.scheduleAction(() => this.nextPracticePrompt(), 1800);
         }
-        
-        this.quizIndex++;
-        this.scheduleAction(() => this.showQuizQuestion(), 1000);
     }
 
-    getResultBadgeSvg(percentage) {
-        if (percentage >= 90) {
-            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3"/><path d="M17 6h3v2a3 3 0 0 1-3 3"/></svg>';
+    handlePracticeMorseInput(symbol, options = {}) {
+        // Always emit sidetone on Dot/Dash taps even if buffer is full or locked
+        this.triggerKeyFeedback(symbol, options);
+        if (this.practiceLocked || this.practiceActiveKind !== 'send') return;
+        if (symbol === ' ' && (!this.userInput || this.userInput.endsWith(' '))) return;
+
+        const maxLen = this.practiceIsWord ? 60 : 6;
+        if (this.userInput.length < maxLen) {
+            this.userInput += symbol;
+            this.updatePracticeInputDisplay();
+
+            const expected = normalizeMorseSequence(textToMorseSequence(this.currentChar, MORSE_CODE));
+            if (normalizeMorseSequence(this.userInput) === expected) {
+                this.clearPendingTimers();
+                this.scheduleAction(() => this.submitPracticeSend(), 280);
+            }
         }
-        if (percentage >= 70) {
-            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
-        }
-        if (percentage >= 50) {
-            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11 14 15 10"/></svg>';
-        }
-        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>';
     }
 
-    showQuizResults() {
-        const percentage = Math.round((this.score / this.quizChars.length) * 100);
+    backspacePracticeInput() {
+        if (this.practiceLocked || !this.userInput) return;
+        this.clearPendingTimers();
+        this.userInput = this.userInput.slice(0, -1);
+        this.updatePracticeInputDisplay();
+    }
+
+    clearPracticeInput() {
+        if (this.practiceLocked) return;
+        this.clearPendingTimers();
+        this.userInput = '';
+        this.updatePracticeInputDisplay();
+    }
+
+    updatePracticeInputDisplay() {
+        const display = document.getElementById('user-input');
+        if (!display) return;
+        if (this.userInput) {
+            display.textContent = this.userInput;
+            display.classList.add('has-input');
+        } else {
+            display.innerHTML = `<span class="placeholder">${i18n.get('encode_placeholder')}</span>`;
+            display.classList.remove('has-input');
+        }
+    }
+
+    submitPracticeSend() {
+        if (!this.currentChar || !this.userInput || this.practiceLocked) return;
+
+        const guess = normalizeMorseSequence(this.userInput);
+        const expected = normalizeMorseSequence(textToMorseSequence(this.currentChar, MORSE_CODE));
+        const correct = guess === expected;
+
+        morseStorage.recordAttempt(correct);
+        if (!this.practiceIsWord) {
+            morseStorage.recordLetterPractice(this.currentChar, correct);
+        }
+        this.updateStats();
+        this.renderReferenceViews();
+
+        const morseEl = document.getElementById('encode-morse');
+        if (morseEl) morseEl.classList.remove('hidden');
+
+        if (correct) {
+            this.practiceLocked = true;
+            this.clearPendingTimers();
+            this.practiceScore++;
+            this.showFeedback('practice-feedback', i18n.get('feedback_correct_great'), 'correct');
+            this.practiceIndex++;
+            this.scheduleAction(() => this.nextPracticePrompt(), 950);
+        } else if (this.practiceSession !== 'endless') {
+            this.practiceLocked = true;
+            this.clearPendingTimers();
+            this.practiceMissed.add(this.currentChar);
+            this.showFeedback('practice-feedback', i18n.format('feedback_wrong_morse', { answer: expected }), 'wrong');
+            this.practiceIndex++;
+            this.scheduleAction(() => this.nextPracticePrompt(), 1400);
+        } else {
+            this.practiceMissed.add(this.currentChar);
+            this.showFeedback('practice-feedback', i18n.format('feedback_wrong_morse', { answer: expected }), 'wrong');
+        }
+    }
+
+    showPracticeResults() {
+        const total = Math.max(1, this.practiceQueue.length);
+        const pct = Math.round((this.practiceScore / total) * 100);
         let messageKey = 'results_keep_practicing';
-        if (percentage >= 90) {
-            messageKey = 'results_outstanding';
-        } else if (percentage >= 70) {
-            messageKey = 'results_great';
-        } else if (percentage >= 50) {
-            messageKey = 'results_good';
-        }
+        if (pct >= 90) messageKey = 'results_outstanding';
+        else if (pct >= 70) messageKey = 'results_great';
+        else if (pct >= 50) messageKey = 'results_good';
 
-        const emojiEl = document.getElementById('quiz-result-emoji');
-        const messageEl = document.getElementById('quiz-result-message');
-        const scoreEl = document.getElementById('quiz-result-score');
-        const accuracyEl = document.getElementById('quiz-result-accuracy');
+        const emojiEl = document.getElementById('practice-result-emoji');
+        const msgEl = document.getElementById('practice-result-message');
+        const scoreEl = document.getElementById('practice-result-score');
+        const accEl = document.getElementById('practice-result-accuracy');
 
-        if (emojiEl) emojiEl.innerHTML = this.getResultBadgeSvg(percentage);
-        if (messageEl) messageEl.textContent = i18n.get(messageKey);
-        if (scoreEl) scoreEl.textContent = `${this.score}/${this.quizChars.length}`;
-        if (accuracyEl) accuracyEl.textContent = i18n.format('results_accuracy', { percentage });
+        if (emojiEl) emojiEl.innerHTML = this.getResultBadgeSvg(pct);
+        if (msgEl) msgEl.textContent = i18n.get(messageKey);
+        if (scoreEl) scoreEl.textContent = `${this.practiceScore}/${total}`;
+        if (accEl) accEl.textContent = i18n.format('results_accuracy', { percentage: pct });
 
-        document.getElementById('quiz-card')?.classList.add('hidden');
-        document.getElementById('quiz-results')?.classList.remove('hidden');
-    }
-
-    restartQuiz() {
-        this.initQuiz();
-    }
-
-    // Practice All Mode - Practice all characters in random order
-    initPracticeAll() {
-        document.getElementById('practiceall-card')?.classList.remove('hidden');
-        document.getElementById('practiceall-results')?.classList.add('hidden');
-
-        // Fisher-Yates shuffle of all 36 characters
-        const shuffled = [...ALL_CHARS];
-        for (let i = shuffled.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-        }
-        this.practiceAllChars = shuffled;
-        this.practiceAllIndex = 0;
-        this.practiceAllScore = 0;
-        this.practiceAllInput = '';
-        this.practiceAllLocked = false;
-        this.showPracticeAllQuestion();
-    }
-
-    showPracticeAllQuestion() {
-        this.clearPendingTimers();
-        if (this.practiceAllIndex >= this.practiceAllChars.length) {
-            this.showPracticeAllResults();
-            return;
-        }
-
-        this.practiceAllLocked = false;
-        this.currentChar = this.practiceAllChars[this.practiceAllIndex];
-        this.practiceAllInput = '';
-        
-        const charEl = document.getElementById('practiceall-char');
-        const progressEl = document.getElementById('practiceall-progress');
-        const progressFill = document.getElementById('practiceall-progress-fill');
-        
-        if (charEl) charEl.textContent = this.currentChar;
-        if (progressEl) {
-            progressEl.textContent = i18n.format('practiceall_step', {
-                current: this.practiceAllIndex + 1,
-                total: this.practiceAllChars.length
+        const missedList = Array.from(this.practiceMissed);
+        const missedBox = document.getElementById('practice-missed-box');
+        const missedChips = document.getElementById('practice-missed-chips');
+        if (missedList.length > 0 && missedBox && missedChips) {
+            missedBox.classList.remove('hidden');
+            missedChips.innerHTML = missedList.map(item => {
+                const morse = textToMorseSequence(item, MORSE_CODE);
+                return `<button type="button" class="missed-chip-btn" data-replay-item="${item}">${item} <span>${morse}</span></button>`;
+            }).join('');
+            missedChips.querySelectorAll('.missed-chip-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    await morseAudio.init();
+                    const item = btn.dataset.replayItem;
+                    if (item.length === 1) await morseAudio.playChar(item);
+                    else await morseAudio.playText(item);
+                });
             });
-        }
-        if (progressFill) {
-            const percentage = (this.practiceAllIndex / this.practiceAllChars.length) * 100;
-            progressFill.style.width = `${percentage}%`;
-        }
-        
-        this.updatePracticeAllInputDisplay();
-        this.hideFeedback('practiceall-feedback');
-    }
-
-    handlePracticeAllInput(symbol, options = {}) {
-        this.triggerKeyFeedback(symbol, options);
-        if (this.practiceAllLocked) return;
-        if (this.practiceAllInput.length < 6) {
-            this.practiceAllInput += symbol;
-            this.updatePracticeAllInputDisplay();
-            
-            // Auto-submit if answer is correct
-            if (this.practiceAllInput === MORSE_CODE[this.currentChar]) {
-                this.clearPendingTimers();
-                this.scheduleAction(() => this.submitPracticeAllAnswer(), 300);
-            }
-        }
-    }
-
-    backspacePracticeAllInput() {
-        if (this.practiceAllLocked || !this.practiceAllInput) return;
-        this.clearPendingTimers();
-        this.practiceAllInput = this.practiceAllInput.slice(0, -1);
-        this.updatePracticeAllInputDisplay();
-    }
-
-    clearPracticeAllInput() {
-        if (this.practiceAllLocked) return;
-        this.clearPendingTimers();
-        this.practiceAllInput = '';
-        this.updatePracticeAllInputDisplay();
-    }
-
-    updatePracticeAllInputDisplay() {
-        const preview = document.getElementById('practiceall-input-preview');
-        const hiddenInput = document.getElementById('practiceall-input');
-        
-        if (preview) {
-            if (this.practiceAllInput) {
-                preview.textContent = this.practiceAllInput;
-                preview.classList.add('has-input');
-            } else {
-                preview.innerHTML = `<span class="placeholder">${i18n.get('quiz_placeholder')}</span>`;
-                preview.classList.remove('has-input');
-            }
-        }
-        
-        if (hiddenInput) {
-            hiddenInput.value = this.practiceAllInput;
-        }
-    }
-
-    submitPracticeAllAnswer() {
-        if (this.practiceAllLocked) return;
-        const answer = this.practiceAllInput.trim();
-        
-        if (!answer) return;
-        
-        this.practiceAllLocked = true;
-        this.clearPendingTimers();
-        const correct = answer === MORSE_CODE[this.currentChar];
-
-        morseStorage.recordAttempt(correct);
-        morseStorage.recordLetterPractice(this.currentChar, correct);
-        this.updateStats();
-        this.renderChart();
-        
-        if (correct) {
-            this.practiceAllScore++;
-            this.showFeedback('practiceall-feedback', i18n.get('feedback_correct'), 'correct');
         } else {
-            this.showFeedback('practiceall-feedback', i18n.format('feedback_wrong_morse', { answer: MORSE_CODE[this.currentChar] }), 'wrong');
-        }
-        
-        this.practiceAllIndex++;
-        this.scheduleAction(() => this.showPracticeAllQuestion(), 1000);
-    }
-
-    showPracticeAllResults() {
-        const percentage = Math.round((this.practiceAllScore / this.practiceAllChars.length) * 100);
-        let messageKey = 'results_all_keep';
-        if (percentage >= 90) {
-            messageKey = 'results_all_outstanding';
-        } else if (percentage >= 70) {
-            messageKey = 'results_all_great';
-        } else if (percentage >= 50) {
-            messageKey = 'results_all_good';
+            missedBox?.classList.add('hidden');
         }
 
-        const emojiEl = document.getElementById('practiceall-result-emoji');
-        const messageEl = document.getElementById('practiceall-result-message');
-        const scoreEl = document.getElementById('practiceall-result-score');
-        const accuracyEl = document.getElementById('practiceall-result-accuracy');
-
-        if (emojiEl) emojiEl.innerHTML = this.getResultBadgeSvg(percentage);
-        if (messageEl) messageEl.textContent = i18n.get(messageKey);
-        if (scoreEl) scoreEl.textContent = `${this.practiceAllScore}/${this.practiceAllChars.length}`;
-        if (accuracyEl) accuracyEl.textContent = i18n.format('results_accuracy', { percentage });
-
-        document.getElementById('practiceall-card')?.classList.add('hidden');
-        document.getElementById('practiceall-results')?.classList.remove('hidden');
-    }
-
-    restartPracticeAll() {
-        this.initPracticeAll();
-    }
-
-    // Feedback helpers
-    showFeedback(elementId, message, type) {
-        const el = document.getElementById(elementId);
-        if (el) {
-            el.textContent = message;
-            el.className = 'feedback-message show ' + type;
-        }
-    }
-
-    hideFeedback(elementId) {
-        const el = document.getElementById(elementId);
-        if (el) {
-            el.className = 'feedback-message';
-            el.textContent = '';
-        }
-    }
-
-    updateStats() {
-        const stats = morseStorage.getStats();
-        const accuracyEl = document.getElementById('stat-accuracy');
-        const streakEl = document.getElementById('stat-streak');
-        const bestEl = document.getElementById('stat-best');
-        const learnedEl = document.getElementById('stat-learned');
-        
-        if (accuracyEl) accuracyEl.textContent = this.getAccuracy() + '%';
-        if (streakEl) streakEl.textContent = stats.streak;
-        if (bestEl) bestEl.textContent = stats.bestStreak;
-        if (learnedEl) learnedEl.textContent = morseStorage.getLearnedLetters().length;
-    }
-
-    getAccuracy() {
-        const stats = morseStorage.getStats();
-        if (stats.totalAttempts === 0) return 0;
-        return Math.round((stats.correctAttempts / stats.totalAttempts) * 100);
+        document.getElementById('practice-card')?.classList.add('hidden');
+        document.getElementById('practice-results')?.classList.remove('hidden');
     }
 
     // ==========================================
-    // HAM RADIO MODE - Q-Codes, Prosigns, Callsigns, Abbreviations
+    // TAB 3: STREAMLINED HAM CW
     // ==========================================
-    
+
     initHAMMode() {
-        this.setupHAMNav();
-        this.renderQCodes();
-        this.renderProsigns();
-        this.renderAbbreviations();
+        const learnedCount = morseStorage.getLearnedLetters().length;
+        const notice = document.getElementById('ham-beginner-notice');
+        notice?.classList.toggle('hidden', learnedCount >= 14);
 
         const activeBtn = document.querySelector('.ham-nav-btn.active');
-        const activeMode = activeBtn?.dataset.hamMode || 'qcodes';
-        this.switchHAMMode(activeMode);
-    }
-
-    setupHAMNav() {
-        if (this.hamNavInitialized) return;
-        this.hamNavInitialized = true;
-
-        // HAM sub-navigation
-        document.querySelectorAll('.ham-nav-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const mode = e.currentTarget.dataset.hamMode;
-                this.switchHAMMode(mode);
-            });
-        });
-
-        // CW Practice tabs
-        document.querySelectorAll('.cw-tab-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const mode = e.currentTarget.dataset.cwMode;
-                this.switchCWMode(mode);
-            });
-        });
+        const mode = activeBtn?.dataset.hamMode || 'codes';
+        this.switchHAMMode(mode);
     }
 
     switchHAMMode(mode) {
@@ -1576,300 +2121,206 @@ class MorseApp {
         document.querySelectorAll('.ham-nav-btn').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.hamMode === mode);
         });
-
         document.querySelectorAll('.ham-subsection').forEach(section => {
             section.classList.toggle('active', section.id === `ham-${mode}`);
         });
 
-        // Initialize specific modes
-        if (mode === 'callsigns') {
+        if (mode === 'codes') {
+            this.switchHamCodeCategory(this.hamCodeCategory);
+        } else if (mode === 'callsigns') {
             this.nextCallsign();
-        } else if (mode === 'qso') {
-            this.nextQSO();
-        } else if (mode === 'qcodes') {
-            this.renderQCodes();
-            this.nextQCode();
-        } else if (mode === 'prosigns') {
-            this.renderProsigns();
-            this.nextProsign();
-        } else if (mode === 'abbr') {
-            this.renderAbbreviations();
-            this.nextAbbreviation();
-        } else if (mode === 'cwpractice') {
-            this.switchCWMode('listen');
+        } else if (mode === 'qsolab') {
+            this.switchCWMode(this.currentCWMode || 'demo');
         }
     }
 
-    switchCWMode(mode) {
-        this.clearPendingTimers();
-        morseAudio.stop();
-        this.resetLongPlayback();
-        this.currentCWMode = mode;
-
-        document.querySelectorAll('.cw-tab-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.cwMode === mode);
-        });
-
-        document.querySelectorAll('.cw-subsection').forEach(section => {
-            section.classList.toggle('active', section.id === `cw-${mode}`);
-        });
-
-        // Initialize mode
-        if (mode === 'listen') this.nextCWListen();
-        if (mode === 'read') this.nextCWRead();
-        if (mode === 'twoway') this.startNewTwoWay();
+    updateHamCodesPlaceholder() {
+        const input = document.getElementById('ham-code-input');
+        if (!input) return;
+        const map = {
+            qcodes: 'placeholder_qcode',
+            prosigns: 'placeholder_prosign',
+            abbr: 'placeholder_abbr'
+        };
+        input.placeholder = i18n.get(map[this.hamCodeCategory] || 'placeholder_qcode');
     }
 
-    // Render HAM reference lists
-    renderQCodes() {
-        const renderToContainer = (containerId) => {
-            const container = document.getElementById(containerId);
-            if (!container) {
-                console.warn(`Container ${containerId} not found`);
-                return false;
-            }
-            
-            let html = '<div class="chart-grid">';
-            Object.entries(Q_CODES).forEach(([code, info]) => {
-                html += `
-                    <div class="chart-item" data-qcode="${code}">
-                        <span class="char">${code}</span>
-                        <span class="morse">${info.meaning}</span>
-                    </div>
-                `;
-            });
-            html += '</div>';
-            container.innerHTML = html;
+    switchHamCodeCategory(cat) {
+        this.hamCodeCategory = ['qcodes', 'prosigns', 'abbr'].includes(cat) ? cat : 'qcodes';
+        document.querySelectorAll('[data-code-cat]').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.codeCat === this.hamCodeCategory);
+        });
 
-            // Add click handlers after rendering
-            container.querySelectorAll('.chart-item').forEach(item => {
-                item.addEventListener('click', async () => {
-                    await morseAudio.init();
-                    const code = item.dataset.qcode;
+        // Show/hide number row on the ham-codes keyboard (needed for Abbreviations like 73/599)
+        const numRow = document.querySelector('[data-keyboard="ham-codes"] .numbers-row');
+        numRow?.classList.toggle('hidden', this.hamCodeCategory !== 'abbr');
+
+        this.updateHamCodesPlaceholder();
+        this.renderHamCodesReference();
+        this.nextHamCode();
+    }
+
+    getHamCodeDictionary() {
+        if (this.hamCodeCategory === 'prosigns') return PROSIGNS;
+        if (this.hamCodeCategory === 'abbr') return ABBREVIATIONS;
+        return Q_CODES;
+    }
+
+    renderHamCodesReference() {
+        const container = document.getElementById('ham-codes-reference');
+        if (!container) return;
+        const dict = this.getHamCodeDictionary();
+        let html = '<div class="chart-grid">';
+        Object.entries(dict).forEach(([code, info]) => {
+            const prosignCode = info.code ? ` data-code="${info.code}"` : '';
+            html += `
+                <div class="chart-item" data-hamcode="${code}"${prosignCode}>
+                    <span class="char">${code}</span>
+                    <span class="morse">${info.meaning}</span>
+                </div>
+            `;
+        });
+        html += '</div>';
+        container.innerHTML = html;
+
+        container.querySelectorAll('.chart-item').forEach(item => {
+            item.addEventListener('click', async () => {
+                await morseAudio.init();
+                const code = item.dataset.hamcode;
+                const pCode = item.dataset.code;
+                if (this.hamCodeCategory === 'prosigns') {
+                    await morseAudio.playProsign(pCode, code);
+                } else {
                     await morseAudio.playText(code);
-                });
+                }
             });
-            console.log(`Rendered Q-Codes to ${containerId}`);
-            return true;
-        };
-        
-        // Render to both containers if they exist
-        renderToContainer('qcodes-list');
-        renderToContainer('qcodes-list-practice');
+        });
     }
 
-    renderProsigns() {
-        const renderToContainer = (containerId) => {
-            const container = document.getElementById(containerId);
-            if (!container) return false;
-            
-            let html = '<div class="chart-grid">';
-            Object.entries(PROSIGNS).forEach(([sig, info]) => {
-                html += `
-                    <div class="chart-item" data-prosign="${sig}" data-code="${info.code}">
-                        <span class="char">${sig}</span>
-                        <span class="morse">${info.meaning}</span>
-                    </div>
-                `;
-            });
-            html += '</div>';
-            container.innerHTML = html;
-
-            // Add click handlers after rendering
-            container.querySelectorAll('.chart-item').forEach(item => {
-                item.addEventListener('click', async () => {
-                    await morseAudio.init();
-                    const code = item.dataset.code;
-                    const sig = item.dataset.prosign;
-                    await morseAudio.playProsign(code, sig);
-                });
-            });
-            return true;
-        };
-        
-        // Render to both containers if they exist
-        renderToContainer('prosigns-list');
-        renderToContainer('prosigns-list-practice');
-    }
-
-    renderAbbreviations() {
-        const renderToContainer = (containerId) => {
-            const container = document.getElementById(containerId);
-            if (!container) return false;
-            
-            let html = '<div class="chart-grid">';
-            Object.entries(ABBREVIATIONS).forEach(([abbr, info]) => {
-                html += `
-                    <div class="chart-item" data-abbr="${abbr}">
-                        <span class="char">${abbr}</span>
-                        <span class="morse">${info.meaning}</span>
-                    </div>
-                `;
-            });
-            html += '</div>';
-            container.innerHTML = html;
-
-            // Add click handlers after rendering
-            container.querySelectorAll('.chart-item').forEach(item => {
-                item.addEventListener('click', async () => {
-                    await morseAudio.init();
-                    const abbr = item.dataset.abbr;
-                    await morseAudio.playText(abbr);
-                });
-            });
-            return true;
-        };
-        
-        // Render to both containers if they exist
-        renderToContainer('abbreviations-list');
-        renderToContainer('abbreviations-list-practice');
-    }
-
-    // Abbreviation Practice
-    nextAbbreviation() {
+    nextHamCode() {
         this.clearPendingTimers();
         morseAudio.stop();
-        this.abbrLocked = false;
+        this.hamCodeLocked = false;
 
-        const abbrs = Object.keys(ABBREVIATIONS);
-        this.currentAbbreviation = abbrs[Math.floor(Math.random() * abbrs.length)];
-        
-        // Hide the abbreviation with blur effect
-        const display = document.getElementById('abbr-display');
-        const meaningDisplay = document.getElementById('abbr-meaning');
+        const dict = this.getHamCodeDictionary();
+        const keys = Object.keys(dict);
+        this.currentHamCode = keys[Math.floor(Math.random() * keys.length)];
+
+        const display = document.getElementById('ham-code-display');
+        const meaning = document.getElementById('ham-code-meaning');
         if (display) {
             display.textContent = '????';
             display.style.filter = 'blur(8px)';
             display.style.opacity = '0.3';
         }
-        if (meaningDisplay) {
-            meaningDisplay.style.display = 'none';
-            meaningDisplay.textContent = '';
+        if (meaning) {
+            meaning.style.display = 'none';
+            meaning.textContent = '';
         }
-        
-        const input = document.getElementById('abbr-input');
-        if (input) {
-            input.value = '';
-        }
-        
-        this.hideFeedback('abbr-feedback');
-        
-        // Auto-play the abbreviation after a short delay
+
+        const input = document.getElementById('ham-code-input');
+        if (input) input.value = '';
+        this.hideFeedback('ham-code-feedback');
+
         this.scheduleAction(async () => {
-            if (this.currentMode === 'ham' && this.currentHAMMode === 'abbr' && this.currentAbbreviation) {
-                await morseAudio.playText(this.currentAbbreviation);
+            if (this.currentMode === 'ham' && this.currentHAMMode === 'codes' && this.currentHamCode) {
+                await this.playCurrentHamCode();
             }
-        }, 500);
+        }, 450);
     }
 
-    revealAbbreviation() {
-        const display = document.getElementById('abbr-display');
-        const meaningDisplay = document.getElementById('abbr-meaning');
-        if (display && this.currentAbbreviation) {
-            display.textContent = this.currentAbbreviation;
+    async playCurrentHamCode() {
+        if (!this.currentHamCode) return;
+        await morseAudio.init();
+        if (this.hamCodeCategory === 'prosigns') {
+            await morseAudio.playProsign(PROSIGNS[this.currentHamCode]?.code, this.currentHamCode);
+        } else {
+            await morseAudio.playText(this.currentHamCode);
+        }
+    }
+
+    revealHamCode() {
+        if (!this.currentHamCode) return;
+        const display = document.getElementById('ham-code-display');
+        const meaning = document.getElementById('ham-code-meaning');
+        const info = this.getHamCodeDictionary()[this.currentHamCode];
+
+        if (display) {
+            display.textContent = this.currentHamCode;
             display.style.filter = 'none';
             display.style.opacity = '1';
         }
-        if (meaningDisplay && this.currentAbbreviation) {
-            const abbrInfo = ABBREVIATIONS[this.currentAbbreviation];
-            meaningDisplay.style.display = 'block';
-            meaningDisplay.innerHTML = `<strong>${this.currentAbbreviation}:</strong> ${abbrInfo.meaning}`;
+        if (meaning && info) {
+            meaning.style.display = 'block';
+            if (this.hamCodeCategory === 'qcodes') {
+                meaning.innerHTML = `<strong>${i18n.get('qcode_label_question')}</strong> ${info.meaning}<br><strong>${i18n.get('qcode_label_response')}</strong> ${info.response}`;
+            } else {
+                meaning.innerHTML = `<strong>${this.currentHamCode}:</strong> ${info.meaning}`;
+            }
         }
     }
 
-    async playCurrentAbbreviation() {
-        if (this.currentAbbreviation) {
-            await morseAudio.init();
-            await morseAudio.playText(this.currentAbbreviation);
-        }
-    }
+    checkHamCode() {
+        const input = document.getElementById('ham-code-input');
+        if (!input || !this.currentHamCode || this.hamCodeLocked) return;
+        const guess = input.value.trim().toUpperCase();
+        if (!guess) return;
 
-    checkAbbreviation() {
-        const input = document.getElementById('abbr-input');
-        if (!input || !this.currentAbbreviation || this.abbrLocked) return;
-        
-        const userAnswer = input.value.trim().toUpperCase();
-        if (!userAnswer) return;
-
-        const correct = userAnswer === this.currentAbbreviation;
-        
-        // Reveal the abbreviation
-        this.revealAbbreviation();
-        
+        const correct = guess === this.currentHamCode;
+        this.revealHamCode();
         morseStorage.recordAttempt(correct);
-        
-        if (correct) {
-            this.abbrLocked = true;
-            this.clearPendingTimers();
-            this.showFeedback('abbr-feedback', i18n.get('feedback_correct_great'), 'correct');
-            this.scheduleAction(() => this.nextAbbreviation(), 2000);
-        } else {
-            this.showFeedback('abbr-feedback', i18n.format('feedback_wrong_heard', { answer: this.currentAbbreviation }), 'wrong');
-        }
-        
         this.updateStats();
-    }
 
-    // Handle keyboard input for abbreviation practice
-    handleAbbrKey(key) {
-        if (this.abbrLocked) return;
-        const input = document.getElementById('abbr-input');
-        if (input) {
-            input.value += key;
+        if (correct) {
+            this.hamCodeLocked = true;
+            this.clearPendingTimers();
+            this.showFeedback('ham-code-feedback', i18n.get('feedback_correct_well_done'), 'correct');
+            this.scheduleAction(() => this.nextHamCode(), 1800);
+        } else {
+            this.showFeedback('ham-code-feedback', i18n.format('feedback_wrong_heard', { answer: this.currentHamCode }), 'wrong');
         }
     }
 
-    handleAbbrBackspace() {
-        if (this.abbrLocked) return;
-        const input = document.getElementById('abbr-input');
-        if (input && input.value.length > 0) {
-            input.value = input.value.slice(0, -1);
-        }
+    handleHamCodeKey(key) {
+        if (this.hamCodeLocked) return;
+        const input = document.getElementById('ham-code-input');
+        if (input) input.value += key;
     }
 
-    handleAbbrClear() {
-        if (this.abbrLocked) return;
-        const input = document.getElementById('abbr-input');
-        if (input) {
-            input.value = '';
-        }
+    handleHamCodeBackspace() {
+        if (this.hamCodeLocked) return;
+        const input = document.getElementById('ham-code-input');
+        if (input && input.value.length > 0) input.value = input.value.slice(0, -1);
     }
 
-    handleAbbrEnter() {
-        this.checkAbbreviation();
+    handleHamCodeClear() {
+        if (this.hamCodeLocked) return;
+        const input = document.getElementById('ham-code-input');
+        if (input) input.value = '';
     }
 
-    // Callsign Practice
+    // Callsigns
     nextCallsign() {
         this.clearPendingTimers();
         morseAudio.stop();
         this.callsignLocked = false;
+        this.currentCallsign = generateCallsign();
 
-        const callsign = generateCallsign();
-        this.currentCallsign = callsign;
-        
-        // Hide the callsign with blur effect
         const display = document.getElementById('callsign-display');
         if (display) {
             display.textContent = '?????';
             display.style.filter = 'blur(8px)';
             display.style.opacity = '0.3';
         }
-        
         const input = document.getElementById('callsign-input');
-        if (input) {
-            input.value = '';
-            // Don't auto-focus to prevent virtual keyboard from popping up on mobile
-        }
-        
+        if (input) input.value = '';
         this.hideFeedback('callsign-feedback');
-        
-        // Auto-play the callsign after a short delay
+
         this.scheduleAction(async () => {
             if (this.currentMode === 'ham' && this.currentHAMMode === 'callsigns' && this.currentCallsign) {
                 await morseAudio.playText(this.currentCallsign);
             }
-        }, 500);
+        }, 450);
     }
 
     revealCallsign() {
@@ -1891,17 +2342,14 @@ class MorseApp {
     checkCallsign() {
         const input = document.getElementById('callsign-input');
         if (!input || !this.currentCallsign || this.callsignLocked) return;
-        
-        const userAnswer = input.value.trim().toUpperCase();
-        if (!userAnswer) return;
+        const guess = input.value.trim().toUpperCase();
+        if (!guess) return;
 
-        const correct = userAnswer === this.currentCallsign;
-        
-        // Reveal the callsign
+        const correct = guess === this.currentCallsign;
         this.revealCallsign();
-        
         morseStorage.recordAttempt(correct);
-        
+        this.updateStats();
+
         if (correct) {
             this.callsignLocked = true;
             this.clearPendingTimers();
@@ -1910,271 +2358,46 @@ class MorseApp {
         } else {
             this.showFeedback('callsign-feedback', i18n.format('feedback_wrong_heard', { answer: this.currentCallsign }), 'wrong');
         }
-        
-        this.updateStats();
     }
 
-    // Handle keyboard input for callsign practice
     handleCallsignKey(key) {
         if (this.callsignLocked) return;
         const input = document.getElementById('callsign-input');
-        if (input) {
-            input.value += key;
-            // Trigger input event for auto-check
-            input.dispatchEvent(new Event('input'));
-        }
+        if (input) input.value += key;
     }
 
     handleCallsignBackspace() {
         if (this.callsignLocked) return;
         const input = document.getElementById('callsign-input');
-        if (input && input.value.length > 0) {
-            input.value = input.value.slice(0, -1);
-        }
+        if (input && input.value.length > 0) input.value = input.value.slice(0, -1);
     }
 
     handleCallsignClear() {
         if (this.callsignLocked) return;
         const input = document.getElementById('callsign-input');
-        if (input) {
-            input.value = '';
-            // Don't auto-focus to prevent virtual keyboard from popping up on mobile
-        }
+        if (input) input.value = '';
     }
 
-    handleCallsignEnter() {
-        this.checkCallsign();
-    }
-
-    // Q-Code Practice
-    nextQCode() {
+    // QSO Lab (Demo | Copy Line | Key Line | Two-Way Sim)
+    switchCWMode(mode) {
         this.clearPendingTimers();
         morseAudio.stop();
-        this.qcodeLocked = false;
+        this.resetLongPlayback();
+        this.currentCWMode = mode;
 
-        const qcodes = Object.keys(Q_CODES);
-        this.currentQCode = qcodes[Math.floor(Math.random() * qcodes.length)];
-        
-        // Hide the Q-Code with blur effect
-        const display = document.getElementById('qcode-display');
-        const meaningDisplay = document.getElementById('qcode-meaning');
-        if (display) {
-            display.textContent = '????';
-            display.style.filter = 'blur(8px)';
-            display.style.opacity = '0.3';
-        }
-        if (meaningDisplay) {
-            meaningDisplay.style.display = 'none';
-            meaningDisplay.textContent = '';
-        }
-        
-        const input = document.getElementById('qcode-input');
-        if (input) {
-            input.value = '';
-        }
-        
-        this.hideFeedback('qcode-feedback');
-        
-        // Auto-play the Q-Code after a short delay
-        this.scheduleAction(async () => {
-            if (this.currentMode === 'ham' && this.currentHAMMode === 'qcodes' && this.currentQCode) {
-                await morseAudio.playText(this.currentQCode);
-            }
-        }, 500);
+        document.querySelectorAll('.cw-tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.cwMode === mode);
+        });
+        document.querySelectorAll('.cw-subsection').forEach(section => {
+            section.classList.toggle('active', section.id === `cw-${mode}`);
+        });
+
+        if (mode === 'demo') this.nextQSO();
+        else if (mode === 'listen') this.nextCWListen();
+        else if (mode === 'read') this.nextCWRead();
+        else if (mode === 'twoway') this.startNewTwoWay();
     }
 
-    revealQCode() {
-        const display = document.getElementById('qcode-display');
-        const meaningDisplay = document.getElementById('qcode-meaning');
-        if (display && this.currentQCode) {
-            display.textContent = this.currentQCode;
-            display.style.filter = 'none';
-            display.style.opacity = '1';
-        }
-        if (meaningDisplay && this.currentQCode) {
-            const qcodeInfo = Q_CODES[this.currentQCode];
-            meaningDisplay.style.display = 'block';
-            meaningDisplay.innerHTML = `<strong>${i18n.get('qcode_label_question')}</strong> ${qcodeInfo.meaning}<br><strong>${i18n.get('qcode_label_response')}</strong> ${qcodeInfo.response}`;
-        }
-    }
-
-    async playCurrentQCode() {
-        if (this.currentQCode) {
-            await morseAudio.init();
-            await morseAudio.playText(this.currentQCode);
-        }
-    }
-
-    checkQCode() {
-        const input = document.getElementById('qcode-input');
-        if (!input || !this.currentQCode || this.qcodeLocked) return;
-        
-        const userAnswer = input.value.trim().toUpperCase();
-        if (!userAnswer) return;
-
-        const correct = userAnswer === this.currentQCode;
-        
-        // Reveal the Q-Code
-        this.revealQCode();
-        
-        morseStorage.recordAttempt(correct);
-        
-        if (correct) {
-            this.qcodeLocked = true;
-            this.clearPendingTimers();
-            this.showFeedback('qcode-feedback', i18n.get('feedback_correct_well_done'), 'correct');
-            this.scheduleAction(() => this.nextQCode(), 2000);
-        } else {
-            this.showFeedback('qcode-feedback', i18n.format('feedback_wrong_heard', { answer: this.currentQCode }), 'wrong');
-        }
-        
-        this.updateStats();
-    }
-
-    // Handle keyboard input for Q-Code practice
-    handleQCodeKey(key) {
-        if (this.qcodeLocked) return;
-        const input = document.getElementById('qcode-input');
-        if (input) {
-            input.value += key;
-        }
-    }
-
-    handleQCodeBackspace() {
-        if (this.qcodeLocked) return;
-        const input = document.getElementById('qcode-input');
-        if (input && input.value.length > 0) {
-            input.value = input.value.slice(0, -1);
-        }
-    }
-
-    handleQCodeClear() {
-        if (this.qcodeLocked) return;
-        const input = document.getElementById('qcode-input');
-        if (input) {
-            input.value = '';
-        }
-    }
-
-    handleQCodeEnter() {
-        this.checkQCode();
-    }
-
-    // Prosign Practice
-    nextProsign() {
-        this.clearPendingTimers();
-        morseAudio.stop();
-        this.prosignLocked = false;
-
-        const prosigns = Object.keys(PROSIGNS);
-        this.currentProsign = prosigns[Math.floor(Math.random() * prosigns.length)];
-        
-        // Hide the Prosign with blur effect
-        const display = document.getElementById('prosign-display');
-        const meaningDisplay = document.getElementById('prosign-meaning');
-        if (display) {
-            display.textContent = '????';
-            display.style.filter = 'blur(8px)';
-            display.style.opacity = '0.3';
-        }
-        if (meaningDisplay) {
-            meaningDisplay.style.display = 'none';
-            meaningDisplay.textContent = '';
-        }
-        
-        const input = document.getElementById('prosign-input');
-        if (input) {
-            input.value = '';
-        }
-        
-        this.hideFeedback('prosign-feedback');
-        
-        // Auto-play the Prosign after a short delay
-        this.scheduleAction(async () => {
-            if (this.currentMode === 'ham' && this.currentHAMMode === 'prosigns' && this.currentProsign) {
-                await morseAudio.playProsign(PROSIGNS[this.currentProsign].code, this.currentProsign);
-            }
-        }, 500);
-    }
-
-    revealProsign() {
-        const display = document.getElementById('prosign-display');
-        const meaningDisplay = document.getElementById('prosign-meaning');
-        if (display && this.currentProsign) {
-            display.textContent = this.currentProsign;
-            display.style.filter = 'none';
-            display.style.opacity = '1';
-        }
-        if (meaningDisplay && this.currentProsign) {
-            const prosignInfo = PROSIGNS[this.currentProsign];
-            meaningDisplay.style.display = 'block';
-            meaningDisplay.innerHTML = `<strong>${this.currentProsign}:</strong> ${prosignInfo.meaning}`;
-        }
-    }
-
-    async playCurrentProsign() {
-        if (this.currentProsign) {
-            await morseAudio.init();
-            await morseAudio.playProsign(PROSIGNS[this.currentProsign].code, this.currentProsign);
-        }
-    }
-
-    checkProsign() {
-        const input = document.getElementById('prosign-input');
-        if (!input || !this.currentProsign || this.prosignLocked) return;
-        
-        const userAnswer = input.value.trim().toUpperCase();
-        if (!userAnswer) return;
-
-        const correct = userAnswer === this.currentProsign;
-        
-        // Reveal the Prosign
-        this.revealProsign();
-        
-        morseStorage.recordAttempt(correct);
-        
-        if (correct) {
-            this.prosignLocked = true;
-            this.clearPendingTimers();
-            this.showFeedback('prosign-feedback', i18n.get('feedback_correct_great'), 'correct');
-            this.scheduleAction(() => this.nextProsign(), 2000);
-        } else {
-            this.showFeedback('prosign-feedback', i18n.format('feedback_wrong_heard', { answer: this.currentProsign }), 'wrong');
-        }
-        
-        this.updateStats();
-    }
-
-    // Handle keyboard input for Prosign practice
-    handleProsignKey(key) {
-        if (this.prosignLocked) return;
-        const input = document.getElementById('prosign-input');
-        if (input) {
-            input.value += key;
-        }
-    }
-
-    handleProsignBackspace() {
-        if (this.prosignLocked) return;
-        const input = document.getElementById('prosign-input');
-        if (input && input.value.length > 0) {
-            input.value = input.value.slice(0, -1);
-        }
-    }
-
-    handleProsignClear() {
-        if (this.prosignLocked) return;
-        const input = document.getElementById('prosign-input');
-        if (input) {
-            input.value = '';
-        }
-    }
-
-    handleProsignEnter() {
-        this.checkProsign();
-    }
-
-    // QSO Practice
     nextQSO() {
         this.clearPendingTimers();
         morseAudio.stop();
@@ -2182,21 +2405,19 @@ class MorseApp {
 
         const qso = generateRandomQSO();
         this.currentQSO = qso;
-        
+
         const transcript = document.getElementById('qso-transcript');
         const translation = document.getElementById('qso-translation');
         const btnLabel = document.getElementById('qso-translation-btn-label');
-        
+
         if (transcript) {
-            let html = '';
-            qso.turns.forEach((turn, index) => {
+            transcript.innerHTML = qso.turns.map((turn, index) => {
                 const color = index % 2 === 0 ? 'var(--accent-cyan)' : 'var(--accent-purple)';
                 const label = index % 2 === 0 ? 'DX' : 'ME';
-                html += `<p class="qso-turn-line" data-turn-index="${index}"><span style="color: ${color}; font-weight: 600;">${label}:</span> <span style="color: var(--text-secondary);">${turn.message}</span></p>`;
-            });
-            transcript.innerHTML = html;
+                return `<p class="qso-turn-line" data-turn-index="${index}"><span style="color: ${color}; font-weight: 600;">${label}:</span> <span style="color: var(--text-secondary);">${turn.message}</span></p>`;
+            }).join('');
         }
-        
+
         if (translation) {
             translation.style.display = 'none';
             let html = `<p style="font-weight: 600; margin-bottom: 0.75rem; color: var(--accent-green);">${qso.name}</p>`;
@@ -2206,9 +2427,7 @@ class MorseApp {
             });
             translation.innerHTML = html;
         }
-        if (btnLabel) {
-            btnLabel.textContent = i18n.get('btn_show_translation');
-        }
+        if (btnLabel) btnLabel.textContent = i18n.get('btn_show_translation');
     }
 
     toggleQSOPlayback() {
@@ -2231,10 +2450,8 @@ class MorseApp {
         try {
             await morseAudio.init();
             if (this.activeLongPlaybackToken !== token) return;
-
-            const messages = this.currentQSO.turns.map(turn => turn.message);
+            const messages = this.currentQSO.turns.map(t => t.message);
             const transcript = document.getElementById('qso-transcript');
-
             await morseAudio.playTurns(messages, (activeIndex) => {
                 if (!transcript) return;
                 transcript.querySelectorAll('.qso-turn-line').forEach((line, idx) => {
@@ -2242,45 +2459,34 @@ class MorseApp {
                 });
             });
         } finally {
-            if (this.activeLongPlaybackToken === token) {
-                this.resetLongPlayback();
-            }
+            if (this.activeLongPlaybackToken === token) this.resetLongPlayback();
         }
     }
 
     toggleQSOAnswer() {
         const translation = document.getElementById('qso-translation');
         const btnLabel = document.getElementById('qso-translation-btn-label');
-        if (translation) {
-            const willShow = translation.style.display === 'none';
-            translation.style.display = willShow ? 'block' : 'none';
-            if (btnLabel) {
-                btnLabel.textContent = i18n.get(willShow ? 'btn_hide_translation' : 'btn_show_translation');
-            }
+        if (!translation) return;
+        const willShow = translation.style.display === 'none';
+        translation.style.display = willShow ? 'block' : 'none';
+        if (btnLabel) {
+            btnLabel.textContent = i18n.get(willShow ? 'btn_hide_translation' : 'btn_show_translation');
         }
     }
 
-    // ==========================================
-    // CW COMMUNICATION PRACTICE - Listen, Read & Send, Two-way QSO
-    // ==========================================
-    
-    // CW Practice - Listen & Type
     nextCWListen() {
         this.clearPendingTimers();
         morseAudio.stop();
         this.resetLongPlayback();
 
         const qso = generateRandomQSO();
-        // Pick a random turn from the QSO
-        const turnIndex = Math.floor(Math.random() * qso.turns.length);
-        this.cwListenSentence = qso.turns[turnIndex];
+        this.cwListenSentence = qso.turns[Math.floor(Math.random() * qso.turns.length)];
         this.cwListenSolved = false;
-        
+
         const input = document.getElementById('cw-listen-input');
         if (input) input.value = '';
-        
         this.hideFeedback('cw-listen-feedback');
-        
+
         const translation = document.getElementById('cw-listen-translation');
         if (translation) translation.style.display = 'none';
     }
@@ -2296,28 +2502,22 @@ class MorseApp {
 
     async playCWListen() {
         if (!this.cwListenSentence) return;
-
         const token = Symbol('cwlisten');
         this.activeLongPlayback = 'cwlisten';
         this.activeLongPlaybackToken = token;
         this.updateLongPlaybackButtons();
-
         try {
             await morseAudio.init();
             if (this.activeLongPlaybackToken !== token) return;
-
             await morseAudio.playText(this.cwListenSentence.message);
         } finally {
-            if (this.activeLongPlaybackToken === token) {
-                this.resetLongPlayback();
-            }
+            if (this.activeLongPlaybackToken === token) this.resetLongPlayback();
         }
     }
 
     showCWListenHint() {
         const translation = document.getElementById('cw-listen-translation');
         const meaning = document.getElementById('cw-listen-meaning');
-        
         if (translation && meaning && this.cwListenSentence) {
             meaning.textContent = this.cwListenSentence.translation;
             translation.style.display = 'block';
@@ -2327,51 +2527,44 @@ class MorseApp {
     checkCWListen() {
         const input = document.getElementById('cw-listen-input');
         if (!input || !this.cwListenSentence || this.cwListenSolved) return;
-        
         const userAnswer = input.value.trim().replace(/\s+/g, ' ').toUpperCase();
-        const expectedAnswer = this.cwListenSentence.message.trim().replace(/\s+/g, ' ').toUpperCase();
+        const expected = this.cwListenSentence.message.trim().replace(/\s+/g, ' ').toUpperCase();
         if (!userAnswer) return;
 
-        const correct = userAnswer === expectedAnswer;
-        
+        const correct = userAnswer === expected;
         morseStorage.recordAttempt(correct);
-        
+        this.updateStats();
+
         if (correct) {
             this.cwListenSolved = true;
             this.clearPendingTimers();
             this.showFeedback('cw-listen-feedback', i18n.get('feedback_correct_well_done'), 'correct');
             this.showCWListenHint();
-            this.scheduleAction(() => this.nextCWListen(), 2500);
+            this.scheduleAction(() => this.nextCWListen(), 2200);
         } else {
             this.showFeedback('cw-listen-feedback', i18n.get('feedback_wrong_not_quite'), 'wrong');
         }
-        
-        this.updateStats();
     }
 
-    // CW Practice - Read & Send
     nextCWRead() {
         this.clearPendingTimers();
         morseAudio.stop();
-
         const sentences = [
-            { text: "CQ CQ CQ DE K1ABC K", meaning: "Calling any station from K1ABC" },
-            { text: "R R FB OM UR 599", meaning: "Roger roger, fine business old man, your signal 599" },
-            { text: "NAME JOHN QTH BOSTON", meaning: "Name is John, location Boston" },
-            { text: "WX HR IS SUNNY 25C", meaning: "Weather here is sunny, 25 degrees C" },
-            { text: "TNX FER QSO 73 ES GB", meaning: "Thanks for QSO, 73 and good bye" },
-            { text: "RIG HR IS IC7300 PWR 100W", meaning: "Rig here is IC7300, power 100 watts" },
-            { text: "ANT IS DIPOLE AT 10M", meaning: "Antenna is dipole at 10 meters" },
-            { text: "GM OM UR RST 599 599", meaning: "Good morning old man, your RST 599" }
+            { text: 'CQ CQ CQ DE K1ABC K', meaning: 'Calling any station from K1ABC' },
+            { text: 'R R FB OM UR 599', meaning: 'Roger roger, fine business old man, your signal 599' },
+            { text: 'NAME JOHN QTH BOSTON', meaning: 'Name is John, location Boston' },
+            { text: 'WX HR IS SUNNY 25C', meaning: 'Weather here is sunny, 25 degrees C' },
+            { text: 'TNX FER QSO 73 ES GB', meaning: 'Thanks for QSO, 73 and good bye' },
+            { text: 'RIG HR IS IC7300 PWR 100W', meaning: 'Rig here is IC7300, power 100 watts' },
+            { text: 'ANT IS DIPOLE AT 10M', meaning: 'Antenna is dipole at 10 meters' },
+            { text: 'GM OM UR RST 599 599', meaning: 'Good morning old man, your RST 599' }
         ];
-        
         this.cwReadSentence = sentences[Math.floor(Math.random() * sentences.length)];
         this.cwReadInput = '';
         this.cwReadSolved = false;
-        
+
         const textEl = document.getElementById('cw-read-text');
         const meaningEl = document.getElementById('cw-read-meaning');
-        
         if (textEl) textEl.textContent = this.cwReadSentence.text;
         if (meaningEl) meaningEl.textContent = this.cwReadSentence.meaning;
         this.updateCWReadDisplay();
@@ -2381,14 +2574,10 @@ class MorseApp {
     handleCWReadInput(symbol, options = {}) {
         this.triggerKeyFeedback(symbol, options);
         if (this.cwReadSolved) return;
-        if (symbol === ' ' && (!this.cwReadInput || this.cwReadInput.endsWith(' '))) {
-            return;
-        }
+        if (symbol === ' ' && (!this.cwReadInput || this.cwReadInput.endsWith(' '))) return;
         if (this.cwReadInput.length < 500) {
             this.cwReadInput += symbol;
             this.updateCWReadDisplay();
-            
-            // Auto-submit if answer is correct
             if (
                 this.cwReadSentence &&
                 this.normalizeMorse(this.cwReadInput) === this.normalizeMorse(this.textToMorse(this.cwReadSentence.text))
@@ -2415,248 +2604,331 @@ class MorseApp {
 
     updateCWReadDisplay() {
         const preview = document.getElementById('cw-read-input-preview');
-        if (preview) {
-            if (this.cwReadInput) {
-                preview.textContent = this.cwReadInput;
-                preview.classList.add('has-input');
-                preview.scrollTop = preview.scrollHeight;
-            } else {
-                preview.innerHTML = `<span class="placeholder">${i18n.get('cw_read_placeholder')}</span>`;
-                preview.classList.remove('has-input');
-            }
+        if (!preview) return;
+        if (this.cwReadInput) {
+            preview.textContent = this.cwReadInput;
+            preview.classList.add('has-input');
+        } else {
+            preview.innerHTML = `<span class="placeholder">${i18n.get('cw_read_placeholder')}</span>`;
+            preview.classList.remove('has-input');
         }
     }
 
     checkCWRead() {
-        if (!this.cwReadSentence || !this.cwReadInput.trim() || this.cwReadSolved) return;
-        
-        const expectedMorse = this.textToMorse(this.cwReadSentence.text);
-        const correct = this.normalizeMorse(this.cwReadInput) === this.normalizeMorse(expectedMorse);
-        
+        if (!this.cwReadSentence || !this.cwReadInput || this.cwReadSolved) return;
+        const expected = this.normalizeMorse(this.textToMorse(this.cwReadSentence.text));
+        const userNorm = this.normalizeMorse(this.cwReadInput);
+        const correct = userNorm === expected;
+
         morseStorage.recordAttempt(correct);
-        
+        this.updateStats();
+
         if (correct) {
             this.cwReadSolved = true;
             this.clearPendingTimers();
             this.showFeedback('cw-read-feedback', i18n.get('feedback_correct_morse'), 'correct');
             this.scheduleAction(() => this.nextCWRead(), 2000);
         } else {
-            this.showFeedback('cw-read-feedback', i18n.format('feedback_wrong_answer', { answer: expectedMorse }), 'wrong');
+            this.showFeedback('cw-read-feedback', i18n.format('feedback_expected', { answer: expected }), 'wrong');
         }
-        
-        this.updateStats();
     }
 
-    textToMorse(text) {
-        return text
-            .toUpperCase()
-            .trim()
-            .split(/\s+/)
-            .map(word => word.split('').map(char => MORSE_CODE[char] || '').filter(Boolean).join(' '))
-            .filter(Boolean)
-            .join('  ');
-    }
-
-    normalizeMorse(morse) {
-        return morse.trim().replace(/[\/\s]+/g, ' ');
-    }
-
-    // CW Practice - Two-way Simulation
     startNewTwoWay() {
         this.clearPendingTimers();
         morseAudio.stop();
-
         this.currentTwoWayQSO = generateRandomQSO();
         this.twoWayTurnIndex = 0;
         this.twoWayInput = '';
-        this.twoWaySubmitting = false;
-        
+
         const transcript = document.getElementById('twoway-transcript');
-        const inputArea = document.getElementById('twoway-input-area');
-        const complete = document.getElementById('twoway-complete');
-        
-        if (transcript) {
-            // Show first turn (DX calls)
-            const firstTurn = this.currentTwoWayQSO.turns[0];
-            transcript.innerHTML = `
-                <div class="twoway-turn dx-turn">
-                    <span style="color: var(--accent-cyan); font-weight: 600;">DX:</span>
-                    <span style="color: var(--text-secondary);">${firstTurn.message}</span>
-                </div>
-            `;
-        }
-        
-        if (inputArea) inputArea.style.display = 'flex';
-        if (complete) complete.style.display = 'none';
-        
-        this.updateTwoWayTarget();
-        this.updateTwoWayDisplay();
+        if (transcript) transcript.innerHTML = '';
+        document.getElementById('twoway-input-area').style.display = 'flex';
+        document.getElementById('twoway-complete').style.display = 'none';
         this.hideFeedback('twoway-feedback');
-        
-        // Play first message
-        this.scheduleAction(async () => {
-            if (this.currentTwoWayQSO && this.currentMode === 'ham' && this.currentHAMMode === 'cwpractice' && this.currentCWMode === 'twoway') {
-                await morseAudio.playText(this.currentTwoWayQSO.turns[0].message);
-            }
-        }, 500);
+        this.advanceTwoWay();
     }
 
-    updateTwoWayTarget() {
-        const targetText = document.getElementById('twoway-target-text');
-        const targetMeaning = document.getElementById('twoway-target-meaning');
-        const expectedTurn = this.currentTwoWayQSO?.turns[this.twoWayTurnIndex + 1];
-
-        if (targetText) {
-            targetText.textContent = expectedTurn ? expectedTurn.message : '';
+    advanceTwoWay() {
+        if (!this.currentTwoWayQSO) return;
+        if (this.twoWayTurnIndex >= this.currentTwoWayQSO.turns.length) {
+            document.getElementById('twoway-input-area').style.display = 'none';
+            document.getElementById('twoway-complete').style.display = 'block';
+            return;
         }
-        if (targetMeaning) {
-            targetMeaning.textContent = expectedTurn ? expectedTurn.translation : '';
+
+        const turn = this.currentTwoWayQSO.turns[this.twoWayTurnIndex];
+        const transcript = document.getElementById('twoway-transcript');
+
+        if (turn.sender === 'DX') {
+            if (transcript) {
+                transcript.innerHTML += `<div class="twoway-turn dx-turn"><span>DX:</span> <span>${turn.message}</span></div>`;
+                transcript.scrollTop = transcript.scrollHeight;
+            }
+            morseAudio.playText(turn.message);
+            this.twoWayTurnIndex++;
+            this.scheduleAction(() => this.advanceTwoWay(), 1000);
+        } else {
+            const targetText = document.getElementById('twoway-target-text');
+            const targetMeaning = document.getElementById('twoway-target-meaning');
+            if (targetText) targetText.textContent = turn.message;
+            if (targetMeaning) targetMeaning.textContent = turn.translation;
+            this.twoWayInput = '';
+            this.updateTwoWayDisplay();
         }
     }
 
     handleTwoWayInput(symbol, options = {}) {
         this.triggerKeyFeedback(symbol, options);
-        if (this.twoWaySubmitting) return;
-        if (symbol === ' ' && (!this.twoWayInput || this.twoWayInput.endsWith(' '))) {
-            return;
-        }
+        if (symbol === ' ' && (!this.twoWayInput || this.twoWayInput.endsWith(' '))) return;
         if (this.twoWayInput.length < 500) {
             this.twoWayInput += symbol;
             this.updateTwoWayDisplay();
-            
-            // Auto-submit if answer is correct
-            if (this.currentTwoWayQSO && this.twoWayTurnIndex + 1 < this.currentTwoWayQSO.turns.length) {
-                const expectedTurn = this.currentTwoWayQSO.turns[this.twoWayTurnIndex + 1];
-                const expectedMorse = this.textToMorse(expectedTurn.message);
-                if (this.normalizeMorse(this.twoWayInput) === this.normalizeMorse(expectedMorse)) {
-                    this.clearPendingTimers();
-                    this.scheduleAction(() => this.submitTwoWayResponse(), 300);
-                }
-            }
         }
     }
 
     backspaceTwoWayInput() {
-        if (this.twoWaySubmitting || !this.twoWayInput) return;
-        this.clearPendingTimers();
+        if (!this.twoWayInput) return;
         this.twoWayInput = this.twoWayInput.slice(0, -1);
         this.updateTwoWayDisplay();
     }
 
     clearTwoWayInput() {
-        if (this.twoWaySubmitting) return;
-        this.clearPendingTimers();
         this.twoWayInput = '';
         this.updateTwoWayDisplay();
     }
 
     updateTwoWayDisplay() {
         const preview = document.getElementById('twoway-input-preview');
-        if (preview) {
-            if (this.twoWayInput) {
-                preview.textContent = this.twoWayInput;
-                preview.classList.add('has-input');
-                preview.scrollTop = preview.scrollHeight;
-            } else {
-                preview.innerHTML = `<span class="placeholder">${i18n.get('cw_tap_reply')}</span>`;
-                preview.classList.remove('has-input');
-            }
+        if (!preview) return;
+        if (this.twoWayInput) {
+            preview.textContent = this.twoWayInput;
+            preview.classList.add('has-input');
+        } else {
+            preview.innerHTML = `<span class="placeholder">${i18n.get('cw_tap_reply')}</span>`;
+            preview.classList.remove('has-input');
         }
     }
 
-    async submitTwoWayResponse() {
-        if (!this.currentTwoWayQSO || !this.twoWayInput.trim() || this.twoWaySubmitting) return;
-        
-        const expectedTurn = this.currentTwoWayQSO.turns[this.twoWayTurnIndex + 1];
-        if (!expectedTurn) return;
-        
-        const expectedMorse = this.textToMorse(expectedTurn.message);
-        const correct = this.normalizeMorse(this.twoWayInput) === this.normalizeMorse(expectedMorse);
-        
-        this.twoWaySubmitting = true;
-        this.clearPendingTimers();
+    submitTwoWayResponse() {
+        if (!this.currentTwoWayQSO || this.twoWayTurnIndex >= this.currentTwoWayQSO.turns.length) return;
+        const turn = this.currentTwoWayQSO.turns[this.twoWayTurnIndex];
+        const expected = this.normalizeMorse(this.textToMorse(turn.message));
+        const userNorm = this.normalizeMorse(this.twoWayInput);
+        if (!userNorm) return;
+
+        const correct = userNorm === expected;
         morseStorage.recordAttempt(correct);
-        
-        // Add user's response to transcript
+        this.updateStats();
+
         const transcript = document.getElementById('twoway-transcript');
         if (transcript) {
-            transcript.innerHTML += `
-                <div class="twoway-turn me-turn">
-                    <span style="color: var(--accent-purple); font-weight: 600;">ME:</span>
-                    <span style="color: var(--text-secondary);">${expectedTurn.message}</span>
-                </div>
-            `;
+            transcript.innerHTML += `<div class="twoway-turn me-turn"><span>ME:</span> <span>${turn.message}</span></div>`;
             transcript.scrollTop = transcript.scrollHeight;
         }
-        
-        this.twoWayTurnIndex += 2; // Advance to next DX turn
+
+        const isLast = this.twoWayTurnIndex === this.currentTwoWayQSO.turns.length - 1;
+        if (correct) {
+            this.showFeedback('twoway-feedback', i18n.get(isLast ? 'feedback_qso_complete' : 'feedback_good_response'), 'correct');
+        } else {
+            this.showFeedback(
+                'twoway-feedback',
+                i18n.format(isLast ? 'feedback_qso_complete_expected' : 'feedback_expected', { answer: expected }),
+                'wrong'
+            );
+        }
+
+        this.twoWayTurnIndex++;
         this.twoWayInput = '';
         this.updateTwoWayDisplay();
-        
-        const inputArea = document.getElementById('twoway-input-area');
-        const complete = document.getElementById('twoway-complete');
+        this.scheduleAction(() => this.advanceTwoWay(), 1200);
+    }
 
-        if (this.twoWayTurnIndex >= this.currentTwoWayQSO.turns.length) {
-            // QSO Complete (ended on user's turn)
-            if (inputArea) inputArea.style.display = 'none';
-            if (complete) complete.style.display = 'block';
-            
-            if (correct) {
-                this.showFeedback('twoway-feedback', i18n.get('feedback_qso_complete'), 'correct');
-            } else {
-                this.showFeedback('twoway-feedback', i18n.format('feedback_qso_complete_expected', { answer: expectedMorse }), 'wrong');
-            }
-            this.twoWaySubmitting = false;
-        } else {
-            // Continue with next DX message
-            const nextTurn = this.currentTwoWayQSO.turns[this.twoWayTurnIndex];
-            const hasMoreUserTurns = this.twoWayTurnIndex + 1 < this.currentTwoWayQSO.turns.length;
+    textToMorse(text) {
+        return text
+            .toUpperCase()
+            .split('')
+            .map(ch => (ch === ' ' ? ' ' : (MORSE_CODE[ch] || '')))
+            .join(' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
 
-            if (!hasMoreUserTurns && inputArea) {
-                inputArea.style.display = 'none';
-            }
-            
-            this.scheduleAction(async () => {
-                if (transcript) {
-                    transcript.innerHTML += `
-                        <div class="twoway-turn dx-turn">
-                            <span style="color: var(--accent-cyan); font-weight: 600;">DX:</span>
-                            <span style="color: var(--text-secondary);">${nextTurn.message}</span>
-                        </div>
-                    `;
-                    transcript.scrollTop = transcript.scrollHeight;
+    normalizeMorse(morse) {
+        return String(morse || '').trim().replace(/\s+/g, ' ');
+    }
+
+    // ==========================================
+    // TAB 4: REFERENCE & VISUAL MEMORY MAP
+    // ==========================================
+
+    renderReferenceViews() {
+        this.renderChart();
+        this.renderLengthView();
+        this.renderMorseTree();
+        this.updateReferenceViewVisibility();
+
+        const weakChars = getWeakCharacters(morseStorage.getAllLetterAccuracy(), 6);
+        document.getElementById('btn-ref-practice-weak')?.classList.toggle('hidden', weakChars.length === 0);
+    }
+
+    updateReferenceViewVisibility() {
+        document.getElementById('morse-chart')?.classList.toggle('hidden', this.currentRefView !== 'chart');
+        document.getElementById('morse-length-view')?.classList.toggle('hidden', this.currentRefView !== 'length');
+        document.getElementById('morse-tree-view')?.classList.toggle('hidden', this.currentRefView !== 'tree');
+    }
+
+    createChartItem(char) {
+        const accuracy = morseStorage.getLetterAccuracy(char);
+        const learned = morseStorage.isLetterLearned(char);
+        let statusClass = '';
+        if (learned) statusClass = 'learned';
+        else if (accuracy > 0) statusClass = 'in-progress';
+        const accHtml = accuracy > 0 ? `<span class="char-acc">${accuracy}%</span>` : '';
+
+        return `
+            <div class="chart-item ${statusClass}" data-char="${char}">
+                <span class="char">${char}${accHtml}</span>
+                <span class="morse">${MORSE_CODE[char]}</span>
+            </div>
+        `;
+    }
+
+    bindChartItemClicks(container) {
+        container.querySelectorAll('[data-char]').forEach(item => {
+            item.addEventListener('click', async () => {
+                await morseAudio.init();
+                if (this.refHideCodes) {
+                    item.classList.add('revealed');
                 }
+                await morseAudio.playChar(item.dataset.char);
+            });
+        });
+    }
 
-                if (!hasMoreUserTurns) {
-                    if (complete) complete.style.display = 'block';
-                    this.twoWaySubmitting = false;
+    renderChart() {
+        const chartContainer = document.getElementById('morse-chart');
+        if (!chartContainer) return;
+
+        let html = '<div class="chart-grid">';
+        html += '<div class="chart-column"><h3>A - M</h3>';
+        LETTERS.slice(0, 13).forEach(char => { html += this.createChartItem(char); });
+        html += '</div>';
+
+        html += '<div class="chart-column"><h3>N - Z</h3>';
+        LETTERS.slice(13).forEach(char => { html += this.createChartItem(char); });
+        html += '</div>';
+
+        html += '<div class="chart-column"><h3>0 - 9</h3>';
+        NUMBERS.forEach(char => { html += this.createChartItem(char); });
+        html += '</div>';
+
+        html += '</div>';
+        chartContainer.innerHTML = html;
+        this.bindChartItemClicks(chartContainer);
+    }
+
+    renderLengthView() {
+        const container = document.getElementById('morse-length-view');
+        if (!container) return;
+
+        let html = '<div class="length-groups-grid">';
+        CODE_LENGTH_GROUPS.forEach(group => {
+            html += `<div class="chart-column"><h3>${i18n.get(group.titleKey)}</h3>`;
+            group.chars.forEach(char => {
+                html += this.createChartItem(char);
+            });
+            html += '</div>';
+        });
+        html += '</div>';
+        container.innerHTML = html;
+        this.bindChartItemClicks(container);
+    }
+
+    renderMorseTree() {
+        const container = document.getElementById('morse-tree-grid');
+        if (!container) return;
+
+        let html = `
+            <div class="tree-root-row">
+                <span>← · Dot</span>
+                <span class="tree-root-pill">START</span>
+                <span>Dash − →</span>
+            </div>
+        `;
+
+        MORSE_TREE_LEVELS.forEach((level, idx) => {
+            html += `<div class="tree-row level-${idx + 1}">`;
+            level.forEach(ch => {
+                if (!ch) {
+                    html += `<div class="tree-node empty" aria-hidden="true">·</div>`;
                 } else {
-                    this.updateTwoWayTarget();
-                    this.twoWaySubmitting = false;
+                    const learned = morseStorage.isLetterLearned(ch) ? 'learned' : '';
+                    html += `
+                        <button type="button" class="tree-node ${learned}" data-char="${ch}" aria-label="${ch} ${MORSE_CODE[ch]}">
+                            <span class="tree-node-char">${ch}</span>
+                            <span class="tree-node-morse">${MORSE_CODE[ch]}</span>
+                        </button>
+                    `;
                 }
-                
-                // Play next DX message
-                if (this.currentMode === 'ham' && this.currentHAMMode === 'cwpractice' && this.currentCWMode === 'twoway') {
-                    await morseAudio.playText(nextTurn.message);
-                }
-            }, 1000);
-            
-            if (correct) {
-                this.showFeedback('twoway-feedback', i18n.get(hasMoreUserTurns ? 'feedback_good_response' : 'feedback_qso_complete'), 'correct');
-                if (hasMoreUserTurns) {
-                    this.scheduleAction(() => this.hideFeedback('twoway-feedback'), 1500);
-                }
-            } else {
-                this.showFeedback('twoway-feedback', i18n.format('feedback_expected', { answer: expectedMorse }), 'wrong');
-            }
+            });
+            html += `</div>`;
+        });
+
+        container.innerHTML = html;
+        this.bindChartItemClicks(container);
+    }
+
+    // ==========================================
+    // SHARED STATS, FEEDBACK & BADGES
+    // ==========================================
+
+    showFeedback(elementId, message, type) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        el.textContent = message;
+        el.className = `feedback-message show ${type}`;
+    }
+
+    hideFeedback(elementId) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        el.className = 'feedback-message';
+        el.textContent = '';
+    }
+
+    updateStats() {
+        const stats = morseStorage.getStats();
+        const accuracyEl = document.getElementById('stat-accuracy');
+        const streakEl = document.getElementById('stat-streak');
+        const bestEl = document.getElementById('stat-best');
+        const learnedEl = document.getElementById('stat-learned');
+
+        if (accuracyEl) accuracyEl.textContent = `${this.getAccuracy()}%`;
+        if (streakEl) streakEl.textContent = String(stats.streak);
+        if (bestEl) bestEl.textContent = String(stats.bestStreak);
+        if (learnedEl) learnedEl.textContent = String(morseStorage.getLearnedLetters().length);
+    }
+
+    getAccuracy() {
+        const stats = morseStorage.getStats();
+        if (stats.totalAttempts === 0) return 0;
+        return Math.round((stats.correctAttempts / stats.totalAttempts) * 100);
+    }
+
+    getResultBadgeSvg(percentage) {
+        if (percentage >= 90) {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3"/><path d="M17 6h3v2a3 3 0 0 1-3 3"/></svg>';
         }
-        
-        this.updateStats();
+        if (percentage >= 70) {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+        }
+        if (percentage >= 50) {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="9 12 11 14 15 10"/></svg>';
+        }
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-7 4 14 3-7h6"/></svg>';
     }
 }
 
-// Initialize app when DOM is ready
-let app;
 document.addEventListener('DOMContentLoaded', () => {
-    app = new MorseApp();
+    window.app = new MorseApp();
 });

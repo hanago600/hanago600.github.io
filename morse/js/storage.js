@@ -13,10 +13,13 @@ class MorseStorage {
             progress: {
                 lettersLearned: [],
                 letterAccuracy: {},
+                completedLessons: [],
+                introCollapsed: false,
                 averageWPM: 15
             },
             settings: {
                 wpm: 15,
+                farnsworthWpm: 0,
                 frequency: 800,
                 volume: 0.5,
                 theme: 'system',
@@ -50,12 +53,15 @@ class MorseStorage {
                 progress: {
                     lettersLearned: Array.isArray(rawProgress.lettersLearned) ? rawProgress.lettersLearned : [],
                     letterAccuracy: rawProgress.letterAccuracy && typeof rawProgress.letterAccuracy === 'object' ? rawProgress.letterAccuracy : {},
+                    completedLessons: Array.isArray(rawProgress.completedLessons) ? rawProgress.completedLessons : [],
+                    introCollapsed: typeof rawProgress.introCollapsed === 'boolean' ? rawProgress.introCollapsed : false,
                     averageWPM: Number.isFinite(rawProgress.averageWPM) ? rawProgress.averageWPM : defaults.progress.averageWPM
                 },
                 settings: {
                     ...defaults.settings,
                     ...rawSettings,
                     wpm: Number.isFinite(rawSettings.wpm) ? rawSettings.wpm : defaults.settings.wpm,
+                    farnsworthWpm: Number.isFinite(rawSettings.farnsworthWpm) ? rawSettings.farnsworthWpm : defaults.settings.farnsworthWpm,
                     frequency: Number.isFinite(rawSettings.frequency) ? rawSettings.frequency : defaults.settings.frequency,
                     volume: Number.isFinite(rawSettings.volume) ? rawSettings.volume : defaults.settings.volume,
                     theme: this.validThemes.includes(rawSettings.theme) ? rawSettings.theme : defaults.settings.theme,
@@ -154,6 +160,46 @@ class MorseStorage {
     // Get all learned letters
     getLearnedLetters() {
         return this.getData().progress.lettersLearned;
+    }
+
+    // Get full per-letter accuracy map
+    getAllLetterAccuracy() {
+        return this.getData().progress.letterAccuracy || {};
+    }
+
+    // Mark a lesson complete (and optionally mark its newly introduced chars as learned)
+    markLessonCompleted(lessonId, newlyLearnedChars = []) {
+        const data = this.getData();
+        if (!data.progress.completedLessons.includes(lessonId)) {
+            data.progress.completedLessons.push(lessonId);
+        }
+        for (const ch of newlyLearnedChars) {
+            if (typeof ch === 'string' && ch.length === 1 && !data.progress.lettersLearned.includes(ch)) {
+                data.progress.lettersLearned.push(ch);
+            }
+        }
+        data.stats.sessionsCompleted++;
+        this.saveData(data);
+        return data.progress.completedLessons;
+    }
+
+    // Get completed lessons (with backward-compatible derivation from lettersLearned)
+    getCompletedLessons() {
+        const data = this.getData();
+        if (typeof computeDerivedCompletedLessons === 'function') {
+            return computeDerivedCompletedLessons(data.progress.completedLessons, data.progress.lettersLearned);
+        }
+        return data.progress.completedLessons;
+    }
+
+    getIntroCollapsed() {
+        return Boolean(this.getData().progress.introCollapsed);
+    }
+
+    setIntroCollapsed(collapsed) {
+        const data = this.getData();
+        data.progress.introCollapsed = Boolean(collapsed);
+        this.saveData(data);
     }
 
     // Check if a letter is learned

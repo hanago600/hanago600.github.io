@@ -11,8 +11,9 @@ class MorseAudio {
         this.isPlaying = false;
         this.frequency = 800; // Hz - realistic CW Morse tone (typical radio pitch)
         this.volume = 0.3;
-        this.wpm = 15; // Words per minute
-        this.timing = this.calculateTiming(this.wpm);
+        this.wpm = 15; // Character speed (Words per minute)
+        this.farnsworthWpm = 0; // 0 = standard timing; 5..wpm = Farnsworth effective speed
+        this.timing = this.calculateTiming(this.wpm, this.farnsworthWpm);
     }
 
     // Ensure AudioContext exists and kick off resume synchronously inside user gesture
@@ -60,25 +61,44 @@ class MorseAudio {
         window.dispatchEvent(new CustomEvent('morseAudioBlocked', { detail: { blocked } }));
     }
 
-    // Calculate timing based on WPM
-    calculateTiming(wpm) {
-        // Standard word is "PARIS" = 50 units
-        // At 1 WPM, 50 units = 60 seconds, so 1 unit = 1.2 seconds
-        // At N WPM, unit = 1.2 / N seconds
+    // Calculate timing based on character WPM and optional Farnsworth effective speed
+    calculateTiming(wpm, farnsworthWpm = this.farnsworthWpm) {
+        if (typeof calculateFarnsworthTiming === 'function') {
+            return calculateFarnsworthTiming(wpm, farnsworthWpm);
+        }
         const unitMs = (1.2 / wpm) * 1000;
+        const activeF = farnsworthWpm >= 5 && farnsworthWpm < wpm;
+        const fUnitMs = activeF ? (60000 / farnsworthWpm - 37200 / wpm) / 19 : unitMs;
         return {
+            wpm,
+            effectiveWpm: activeF ? farnsworthWpm : wpm,
+            farnsworthActive: activeF,
             dot: unitMs,
             dash: unitMs * 3,
             symbolGap: unitMs,
-            letterGap: unitMs * 3,
-            wordGap: unitMs * 7
+            letterGap: Math.max(unitMs * 3, fUnitMs * 3),
+            wordGap: Math.max(unitMs * 7, fUnitMs * 7)
         };
     }
 
-    // Set playback speed (WPM)
+    // Set character speed (WPM) and clamp Farnsworth spacing if needed
     setWPM(wpm) {
         this.wpm = Math.max(5, Math.min(40, wpm));
-        this.timing = this.calculateTiming(this.wpm);
+        if (this.farnsworthWpm > 0 && this.farnsworthWpm >= this.wpm) {
+            this.farnsworthWpm = 0;
+        }
+        this.timing = this.calculateTiming(this.wpm, this.farnsworthWpm);
+    }
+
+    // Set Farnsworth effective speed (0 = off / standard, or 5..wpm-1)
+    setFarnsworthWPM(fwpm) {
+        const val = Number(fwpm) || 0;
+        if (val < 5 || val >= this.wpm) {
+            this.farnsworthWpm = 0;
+        } else {
+            this.farnsworthWpm = Math.max(5, Math.min(this.wpm - 1, val));
+        }
+        this.timing = this.calculateTiming(this.wpm, this.farnsworthWpm);
     }
 
     // Set frequency
@@ -257,7 +277,9 @@ class MorseAudio {
     }
 
     // Internal helper: play a text string under an existing playbackId
-    async _playTextInternal(text, myId) {
+    async _playTextInternal(text, myId, options = {}) {
+        const onElement = typeof options.onElement === 'function' ? options.onElement : null;
+        let elemIndex = 0;
         for (let i = 0; i < text.length && myId === this.playbackId; i++) {
             const char = text[i].toUpperCase();
             if (char === ' ') {
@@ -265,7 +287,11 @@ class MorseAudio {
             } else if (MORSE_CODE[char]) {
                 const morse = MORSE_CODE[char];
                 for (let j = 0; j < morse.length && myId === this.playbackId; j++) {
-                    await this.playTone(morse[j] === '.' ? this.timing.dot : this.timing.dash, myId);
+                    const sym = morse[j];
+                    const currentIdx = elemIndex++;
+                    if (onElement) onElement(currentIdx, sym, 'start', i, char);
+                    await this.playTone(sym === '.' ? this.timing.dot : this.timing.dash, myId);
+                    if (onElement && myId === this.playbackId) onElement(currentIdx, sym, 'end', i, char);
                     if (j < morse.length - 1 && myId === this.playbackId) {
                         await this.silence(this.timing.symbolGap, myId);
                     }
@@ -275,39 +301,45 @@ class MorseAudio {
                 }
             }
         }
+        if (onElement && myId === this.playbackId) onElement(-1, null, 'done', -1, null);
     }
 
     // Play a character (e.g., 'A' -> '.-')
-    async playChar(char) {
+    async playChar(char, options = {}) {
         const morse = MORSE_CODE[char.toUpperCase()];
         if (!morse) return;
 
+        const onElement = typeof options.onElement === 'function' ? options.onElement : null;
         this.stop();
         const myId = this.playbackId;
         this.isPlaying = true;
         this.dispatchPlayState(true);
 
         for (let i = 0; i < morse.length && myId === this.playbackId; i++) {
-            await this.playTone(morse[i] === '.' ? this.timing.dot : this.timing.dash, myId);
+            const sym = morse[i];
+            if (onElement) onElement(i, sym, 'start', 0, char);
+            await this.playTone(sym === '.' ? this.timing.dot : this.timing.dash, myId);
+            if (onElement && myId === this.playbackId) onElement(i, sym, 'end', 0, char);
             if (i < morse.length - 1 && myId === this.playbackId) {
                 await this.silence(this.timing.symbolGap, myId);
             }
         }
 
         if (myId === this.playbackId) {
+            if (onElement) onElement(-1, null, 'done', -1, null);
             this.isPlaying = false;
             this.dispatchPlayState(false);
         }
     }
 
     // Play a string of text
-    async playText(text) {
+    async playText(text, options = {}) {
         this.stop();
         const myId = this.playbackId;
         this.isPlaying = true;
         this.dispatchPlayState(true);
 
-        await this._playTextInternal(text, myId);
+        await this._playTextInternal(text, myId, options);
 
         if (myId === this.playbackId) {
             this.isPlaying = false;
@@ -341,17 +373,23 @@ class MorseAudio {
     }
 
     // Play a Morse code string directly (e.g., '.-')
-    async playMorse(morse) {
+    async playMorse(morse, options = {}) {
+        const onElement = typeof options.onElement === 'function' ? options.onElement : null;
         this.stop();
         const myId = this.playbackId;
         this.isPlaying = true;
         this.dispatchPlayState(true);
 
+        let elemIndex = 0;
         for (let i = 0; i < morse.length && myId === this.playbackId; i++) {
             if (morse[i] === ' ') {
                 await this.silence(this.timing.letterGap, myId);
             } else if (morse[i] === '.' || morse[i] === '-') {
-                await this.playTone(morse[i] === '.' ? this.timing.dot : this.timing.dash, myId);
+                const sym = morse[i];
+                const currentIdx = elemIndex++;
+                if (onElement) onElement(currentIdx, sym, 'start', 0, null);
+                await this.playTone(sym === '.' ? this.timing.dot : this.timing.dash, myId);
+                if (onElement && myId === this.playbackId) onElement(currentIdx, sym, 'end', 0, null);
                 if (i < morse.length - 1 && (morse[i + 1] === '.' || morse[i + 1] === '-') && myId === this.playbackId) {
                     await this.silence(this.timing.symbolGap, myId);
                 }
@@ -359,6 +397,7 @@ class MorseAudio {
         }
 
         if (myId === this.playbackId) {
+            if (onElement) onElement(-1, null, 'done', -1, null);
             this.isPlaying = false;
             this.dispatchPlayState(false);
         }
@@ -409,6 +448,7 @@ class MorseAudio {
     getSettings() {
         return {
             wpm: this.wpm,
+            farnsworthWpm: this.farnsworthWpm,
             frequency: this.frequency,
             volume: this.volume
         };
