@@ -2812,6 +2812,10 @@ input[type="range"]::-moz-range-thumb {
     margin-bottom: 0.75rem;
 }
 
+.decode-keyboard.kb-hide-actions .kb-action {
+    display: none;
+}
+
 .word-send-hint {
     font-size: 0.82rem;
     color: var(--text-tertiary);

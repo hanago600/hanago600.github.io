@@ -40,6 +40,7 @@ Top-level navigation consists of **4 primary modes** forming a clear learning pr
   3. **Send (`send`)**: Keying practice over the lesson's cumulative scope supporting both Dot/Dash buttons and Straight Key hold mode.
   4. **Check (`check`)**: Mixed listen + send mastery check (8–10 prompts weighted toward the lesson's newly introduced characters). Scoring **`>= 80%`** marks the lesson complete, displays missed items for review, and provides a one-tap CTA to the next lesson.
 - Word & graduation lessons (`L5`, `L11`, `L12`) MUST run a tailored micro-loop appropriate to words/graduation (preview/listen/send/check for word lessons; mixed check for graduation) with the same **`>= 80%`** completion threshold.
+- Multi-character word listening prompts (Course word lessons `L5`/`L11` and Practice `words` scope) MUST keep the alphanumeric on-screen keyboard visible (with Backspace, Clear, and Submit keys, respecting Course cumulative scope dimming) alongside the text input so learners using non-English IMEs or touchscreens can answer without switching input methods.
 - Milestone and graduation completion screens MUST offer non-intrusive links to complementary Learn Hub modules (`Free Keyer`, `CW Defense`, `Signal Lab`).
 
 ### 2b. Per-Character Cursor Keying (No Space Button, No Countdown Pressure)

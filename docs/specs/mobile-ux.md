@@ -34,7 +34,7 @@ Defines the mobile-first layout invariants, touch interaction contracts, audio r
 
 ### 5. On-Screen Keyboards & Practice Controls
 - All on-screen keyboards (`course-listen`, `practice-listen`, `ham-codes`, `callsign`) MUST fit within their container at `>= 360px` viewport width without clipping or overflow.
-- Text-entry keyboards (`ham-codes`, `callsign`) MUST provide a single-character **Backspace** action in addition to Clear and Submit.
+- Text-entry keyboards (`ham-codes`, `callsign`, and word-listening modes of `course-listen` and `practice-listen`) MUST provide a single-character **Backspace** action in addition to Clear and Submit.
 - Morse symbol pads (`course`, `practice`, `cw-read`, `cw-twoway`) MUST provide a single-symbol **Backspace** action in addition to Clear, and MUST NOT require an artificial Space button (multi-character targets advance per character automatically upon exact match).
 - Side-by-side action buttons in HAM practice modes (Submit + Play) MUST not crush button labels into awkward wraps at `360px`.
 - HAM split practice layouts (`Codes` for Q-Codes, Prosigns, and Abbreviations) MUST stack cleanly on mobile without hardcoded `min-width: 300px` inline styles.

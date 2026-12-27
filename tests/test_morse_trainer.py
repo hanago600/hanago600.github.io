@@ -221,6 +221,69 @@ class MorseTrainerE2ETestCase(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_word_listen_on_screen_keyboard_in_course_and_practice(self) -> None:
+        ctx, page = self.new_page(1280, 800)
+        try:
+            page.goto(f"{self.base_url}/morse/", wait_until="domcontentloaded")
+            page.wait_for_timeout(80)
+
+            # 1. Practice Listen + Words scope keeps on-screen keyboard visible with Backspace/Clear/Submit
+            page.click('.nav-item[data-mode="practice"]')
+            page.click('[data-practice-dir="listen"]')
+            page.click('[data-practice-scope="words"]')
+            page.wait_for_timeout(80)
+
+            self.assertTrue(page.locator("#practice-listen-word-box").is_visible())
+            self.assertTrue(page.locator('[data-keyboard="practice-listen"]').is_visible())
+            self.assertTrue(page.locator('[data-keyboard="practice-listen"] .key-btn.backspace').is_visible())
+            self.assertTrue(page.locator('[data-keyboard="practice-listen"] .key-btn.clear').is_visible())
+            self.assertTrue(page.locator('[data-keyboard="practice-listen"] .key-btn.enter').is_visible())
+
+            # Use on-screen keyboard to type, backspace, clear, and submit the active word
+            target_word = page.evaluate("() => app.currentChar")
+            page.click('[data-keyboard="practice-listen"] .key-btn[data-key="A"]')
+            page.click('[data-keyboard="practice-listen"] .key-btn[data-key="B"]')
+            self.assertEqual(page.locator("#practice-listen-word-input").input_value(), "AB")
+            page.click('[data-keyboard="practice-listen"] .key-btn.backspace')
+            self.assertEqual(page.locator("#practice-listen-word-input").input_value(), "A")
+            page.click('[data-keyboard="practice-listen"] .key-btn.clear')
+            self.assertEqual(page.locator("#practice-listen-word-input").input_value(), "")
+
+            for ch in target_word:
+                page.click(f'[data-keyboard="practice-listen"] .key-btn[data-key="{ch}"]')
+            self.assertEqual(page.locator("#practice-listen-word-input").input_value(), target_word)
+            page.click('[data-keyboard="practice-listen"] .key-btn.enter')
+            page.wait_for_timeout(120)
+            self.assertIn("correct", page.locator("#decode-answer").get_attribute("class") or "")
+
+            # Switching back to single-char scope hides the word action keys
+            page.click('[data-practice-scope="letters"]')
+            page.wait_for_timeout(80)
+            self.assertFalse(page.locator('[data-keyboard="practice-listen"] .key-btn.backspace').is_visible())
+
+            # 2. Course L5 word listen keeps #course-listen-keyboard visible, dimmed out-of-scope, with actions enabled
+            page.click('.nav-item[data-mode="course"]')
+            page.wait_for_timeout(80)
+            page.evaluate("() => { app.startLesson('L5'); app.loadLessonStep(app.activeLesson.steps.indexOf('listen')); }")
+            page.wait_for_timeout(80)
+
+            self.assertTrue(page.locator("#course-listen-word-box").is_visible())
+            self.assertTrue(page.locator("#course-listen-keyboard").is_visible())
+            self.assertTrue(page.locator("#course-listen-keyboard .key-btn.backspace").is_visible())
+            self.assertFalse(page.locator("#course-listen-keyboard .key-btn.backspace").is_disabled())
+            # 'Q' is outside L1-L4 scope so it must stay disabled in L5
+            self.assertTrue(page.locator('#course-listen-keyboard .key-btn[data-key="Q"]').is_disabled())
+
+            course_word = page.evaluate("() => app.getCurrentLessonItem().item")
+            for ch in course_word:
+                page.click(f'#course-listen-keyboard .key-btn[data-key="{ch}"]')
+            self.assertEqual(page.locator("#course-listen-word-input").input_value(), course_word)
+            page.click("#course-listen-keyboard .key-btn.enter")
+            page.wait_for_timeout(120)
+            self.assertIn("correct", page.locator("#course-listen-answer").get_attribute("class") or "")
+        finally:
+            ctx.close()
+
     def test_streamlined_ham_cw_and_reference_visual_views(self) -> None:
         ctx, page = self.new_page(1280, 800)
         try:

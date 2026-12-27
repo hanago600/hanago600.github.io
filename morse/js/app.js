@@ -292,13 +292,21 @@ class MorseApp {
         const configs = {
             'course-listen': {
                 includeNumbers: true,
-                includeActions: false,
-                onKey: (k) => this.handleCourseListenKey(k)
+                includeActions: true,
+                hideActionsByDefault: true,
+                onKey: (k) => this.handleCourseListenKey(k),
+                onBackspace: () => this.handleCourseListenWordBackspace(),
+                onClear: () => this.handleCourseListenWordClear(),
+                onEnter: () => this.submitCourseListenWord()
             },
             'practice-listen': {
                 includeNumbers: true,
-                includeActions: false,
-                onKey: (k) => this.handlePracticeListenKey(k)
+                includeActions: true,
+                hideActionsByDefault: true,
+                onKey: (k) => this.handlePracticeListenKey(k),
+                onBackspace: () => this.handlePracticeListenWordBackspace(),
+                onClear: () => this.handlePracticeListenWordClear(),
+                onEnter: () => this.submitPracticeListenWord()
             },
             'ham-codes': {
                 includeNumbers: true,
@@ -356,7 +364,7 @@ class MorseApp {
                 if (cfg.includeActions && rowIndex === letterRows.length - 1) {
                     const backspaceBtn = document.createElement('button');
                     backspaceBtn.type = 'button';
-                    backspaceBtn.className = 'key-btn backspace';
+                    backspaceBtn.className = 'key-btn kb-action backspace';
                     backspaceBtn.innerHTML = backspaceSvg;
                     backspaceBtn.setAttribute('aria-label', 'Backspace');
                     backspaceBtn.addEventListener('click', () => cfg.onBackspace());
@@ -364,7 +372,7 @@ class MorseApp {
 
                     const clearBtn = document.createElement('button');
                     clearBtn.type = 'button';
-                    clearBtn.className = 'key-btn clear';
+                    clearBtn.className = 'key-btn kb-action clear';
                     clearBtn.innerHTML = clearSvg;
                     clearBtn.setAttribute('aria-label', 'Clear');
                     clearBtn.addEventListener('click', () => cfg.onClear());
@@ -372,7 +380,7 @@ class MorseApp {
 
                     const enterBtn = document.createElement('button');
                     enterBtn.type = 'button';
-                    enterBtn.className = 'key-btn enter';
+                    enterBtn.className = 'key-btn kb-action enter';
                     enterBtn.innerHTML = enterSvg;
                     enterBtn.setAttribute('aria-label', 'Submit');
                     enterBtn.addEventListener('click', () => cfg.onEnter());
@@ -381,6 +389,19 @@ class MorseApp {
 
                 container.appendChild(rowEl);
             });
+
+            if (cfg.hideActionsByDefault) {
+                this.setKeyboardActionsVisible(container, false);
+            }
+        });
+    }
+
+    setKeyboardActionsVisible(container, visible) {
+        if (!container) return;
+        container.classList.toggle('kb-hide-actions', !visible);
+        container.querySelectorAll('.kb-action').forEach(btn => {
+            btn.disabled = !visible;
+            btn.setAttribute('aria-disabled', visible ? 'false' : 'true');
         });
     }
 
@@ -907,9 +928,17 @@ class MorseApp {
             if (this.currentMode === 'course' && this.activeLesson) {
                 const current = this.getCurrentLessonItem();
                 if (!current) return;
-                if (current.kind === 'listen' && !current.isWord) {
+                if (current.kind === 'listen') {
                     if (e.key.length === 1 && /[a-zA-Z0-9]/.test(e.key)) {
                         this.handleCourseListenKey(e.key.toUpperCase());
+                    } else if (current.isWord && e.key === 'Backspace') {
+                        e.preventDefault();
+                        this.handleCourseListenWordBackspace();
+                    } else if (current.isWord && e.key === 'Escape') {
+                        this.handleCourseListenWordClear();
+                    } else if (current.isWord && e.key === 'Enter') {
+                        e.preventDefault();
+                        this.submitCourseListenWord();
                     }
                 } else if (current.kind === 'send' || current.kind === 'meet') {
                     if (e.key === '.' || e.key === 'e' || e.key === 'E') {
@@ -927,9 +956,17 @@ class MorseApp {
                     }
                 }
             } else if (this.currentMode === 'practice') {
-                if (this.practiceActiveKind === 'listen' && !this.practiceIsWord) {
+                if (this.practiceActiveKind === 'listen') {
                     if (e.key.length === 1 && /[a-zA-Z0-9]/.test(e.key)) {
                         this.handlePracticeListenKey(e.key.toUpperCase());
+                    } else if (this.practiceIsWord && e.key === 'Backspace') {
+                        e.preventDefault();
+                        this.handlePracticeListenWordBackspace();
+                    } else if (this.practiceIsWord && e.key === 'Escape') {
+                        this.handlePracticeListenWordClear();
+                    } else if (this.practiceIsWord && e.key === 'Enter') {
+                        e.preventDefault();
+                        this.submitPracticeListenWord();
                     }
                 } else if (this.practiceActiveKind === 'send') {
                     if (e.key === '.' || e.key === 'e' || e.key === 'E') {
@@ -1338,7 +1375,7 @@ class MorseApp {
         const allowed = new Set(getCumulativeChars(this.activeLesson.id));
         const kb = document.getElementById('course-listen-keyboard');
         if (!kb) return;
-        kb.querySelectorAll('.key-btn').forEach(btn => {
+        kb.querySelectorAll('.key-btn[data-key]').forEach(btn => {
             const key = btn.dataset.key;
             const inScope = allowed.has(key);
             btn.classList.toggle('in-scope', inScope);
@@ -1426,13 +1463,12 @@ class MorseApp {
             const kbHint = document.getElementById('course-listen-kb-hint-wrap');
 
             wordBox?.classList.toggle('hidden', !current.isWord);
-            kb?.classList.toggle('hidden', current.isWord);
+            kb?.classList.remove('hidden');
+            this.setKeyboardActionsVisible(kb, current.isWord);
             kbHint?.classList.toggle('hidden', current.isWord);
             if (wordInput) wordInput.value = '';
 
-            if (!current.isWord) {
-                this.highlightCourseKeyboardScope();
-            }
+            this.highlightCourseKeyboardScope();
 
             this.scheduleAction(() => {
                 if (this.currentMode === 'course' && this.activeLesson) {
@@ -1478,9 +1514,17 @@ class MorseApp {
 
     handleCourseListenKey(key) {
         const current = this.getCurrentLessonItem();
-        if (!current || current.kind !== 'listen' || current.isWord || this.lessonLocked) return;
+        if (!current || current.kind !== 'listen' || this.lessonLocked) return;
         const allowed = new Set(getCumulativeChars(this.activeLesson.id));
         if (!allowed.has(key)) return;
+
+        if (current.isWord) {
+            const input = document.getElementById('course-listen-word-input');
+            if (input && input.value.length < 24) {
+                input.value = (input.value + key).toUpperCase();
+            }
+            return;
+        }
 
         this.lessonLocked = true;
         this.clearPendingTimers();
@@ -1512,6 +1556,20 @@ class MorseApp {
             this.playItemWithVisualizer(current.item, 'course-listen-rhythm');
             this.scheduleAction(() => this.advanceLessonItem(), 1900);
         }
+    }
+
+    handleCourseListenWordBackspace() {
+        const current = this.getCurrentLessonItem();
+        const input = document.getElementById('course-listen-word-input');
+        if (!current || !input || current.kind !== 'listen' || !current.isWord || this.lessonLocked) return;
+        input.value = input.value.slice(0, -1);
+    }
+
+    handleCourseListenWordClear() {
+        const current = this.getCurrentLessonItem();
+        const input = document.getElementById('course-listen-word-input');
+        if (!current || !input || current.kind !== 'listen' || !current.isWord || this.lessonLocked) return;
+        input.value = '';
     }
 
     submitCourseListenWord() {
@@ -1904,7 +1962,8 @@ class MorseApp {
             const kbWrap = document.querySelector('[data-keyboard="practice-listen"]');
             const instrWrap = document.getElementById('practice-decode-instruction-wrap');
             wordBox?.classList.toggle('hidden', !this.practiceIsWord);
-            kbWrap?.classList.toggle('hidden', this.practiceIsWord);
+            kbWrap?.classList.remove('hidden');
+            this.setKeyboardActionsVisible(kbWrap, this.practiceIsWord);
             instrWrap?.classList.toggle('hidden', this.practiceIsWord);
             if (wordInput) wordInput.value = '';
 
@@ -1956,7 +2015,15 @@ class MorseApp {
     }
 
     handlePracticeListenKey(key) {
-        if (!this.currentChar || this.practiceActiveKind !== 'listen' || this.practiceIsWord || this.practiceLocked) return;
+        if (!this.currentChar || this.practiceActiveKind !== 'listen' || this.practiceLocked) return;
+
+        if (this.practiceIsWord) {
+            const input = document.getElementById('practice-listen-word-input');
+            if (input && input.value.length < 24) {
+                input.value = (input.value + key).toUpperCase();
+            }
+            return;
+        }
 
         this.practiceLocked = true;
         this.clearPendingTimers();
@@ -1990,6 +2057,18 @@ class MorseApp {
             this.practiceIndex++;
             this.scheduleAction(() => this.nextPracticePrompt(), 1800);
         }
+    }
+
+    handlePracticeListenWordBackspace() {
+        const input = document.getElementById('practice-listen-word-input');
+        if (!input || !this.currentChar || this.practiceActiveKind !== 'listen' || !this.practiceIsWord || this.practiceLocked) return;
+        input.value = input.value.slice(0, -1);
+    }
+
+    handlePracticeListenWordClear() {
+        const input = document.getElementById('practice-listen-word-input');
+        if (!input || !this.currentChar || this.practiceActiveKind !== 'listen' || !this.practiceIsWord || this.practiceLocked) return;
+        input.value = '';
     }
 
     submitPracticeListenWord() {
