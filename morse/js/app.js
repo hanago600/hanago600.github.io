@@ -1332,6 +1332,8 @@ class MorseApp {
             const inScope = allowed.has(key);
             btn.classList.toggle('in-scope', inScope);
             btn.classList.toggle('dimmed', !inScope);
+            btn.disabled = !inScope;
+            btn.setAttribute('aria-disabled', inScope ? 'false' : 'true');
         });
     }
 
@@ -1468,6 +1470,8 @@ class MorseApp {
     handleCourseListenKey(key) {
         const current = this.getCurrentLessonItem();
         if (!current || current.kind !== 'listen' || current.isWord || this.lessonLocked) return;
+        const allowed = new Set(getCumulativeChars(this.activeLesson.id));
+        if (!allowed.has(key)) return;
 
         this.lessonLocked = true;
         this.clearPendingTimers();

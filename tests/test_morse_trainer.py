@@ -99,12 +99,31 @@ class MorseTrainerE2ETestCase(unittest.TestCase):
                     page.click("#course-btn-dot" if sym == "." else "#course-btn-dash")
                 page.wait_for_timeout(1250)
 
-            # Step 2: Listen - verify keyboard only highlights E and T in scope
+            # Step 2: Listen - verify keyboard only enables E and T, and dimmed keys are disabled & non-interactive
             self.assertTrue(page.locator("#lesson-pane-listen").is_visible())
-            in_scope = page.evaluate(
-                "() => Array.from(document.querySelectorAll('#course-listen-keyboard .key-btn.in-scope')).map(b => b.dataset.key).sort()"
+            kb_state = page.evaluate(
+                """() => {
+                    const buttons = Array.from(document.querySelectorAll('#course-listen-keyboard .key-btn'));
+                    return {
+                        inScope: buttons.filter(b => b.classList.contains('in-scope')).map(b => b.dataset.key).sort(),
+                        enabled: buttons.filter(b => !b.disabled).map(b => b.dataset.key).sort(),
+                        qDisabled: document.querySelector('#course-listen-keyboard .key-btn[data-key="Q"]').disabled,
+                        qPointerEvents: getComputedStyle(document.querySelector('#course-listen-keyboard .key-btn[data-key="Q"]')).pointerEvents
+                    };
+                }"""
             )
-            self.assertEqual(in_scope, ["E", "T"])
+            self.assertEqual(kb_state["inScope"], ["E", "T"])
+            self.assertEqual(kb_state["enabled"], ["E", "T"])
+            self.assertTrue(kb_state["qDisabled"])
+            self.assertEqual(kb_state["qPointerEvents"], "none")
+
+            # Pressing an out-of-scope physical key ('Q') or forcing click on dimmed key must be ignored
+            attempts_before = page.evaluate("() => morseStorage.getStats().totalAttempts")
+            page.keyboard.press("q")
+            page.evaluate("() => document.querySelector('#course-listen-keyboard .key-btn[data-key=\"Q\"]').click()")
+            page.wait_for_timeout(120)
+            self.assertEqual(page.locator("#course-listen-answer").inner_text().strip(), "?")
+            self.assertEqual(page.evaluate("() => morseStorage.getStats().totalAttempts"), attempts_before)
 
             # Complete all remaining steps (Listen -> Send -> Check) with 100% accuracy
             for _ in range(40):

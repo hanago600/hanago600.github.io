@@ -2537,9 +2537,17 @@ input[type="range"]::-moz-range-thumb {
     gap: 0.5rem;
 }
 
-/* Dimmed keys in Course Listen keyboard for unintroduced chars */
-.key-btn.dimmed {
-    opacity: 0.28;
+/* Dimmed & disabled keys in Course Listen keyboard for unintroduced chars */
+.key-btn.dimmed,
+.key-btn:disabled {
+    opacity: 0.25;
+    background: transparent;
+    cursor: default;
+    pointer-events: none;
+}
+
+.key-btn:disabled:active {
+    transform: none;
     background: transparent;
 }
 
