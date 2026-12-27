@@ -2,7 +2,7 @@
    Shared color, typography, radius, and header/footer tokens live in /css/themes.css */
 
 :root {
-    --header-height: 70px;
+    --header-min-height: 70px;
 }
 
 /* ========================================
@@ -54,7 +54,7 @@ body {
     max-width: 1200px;
     margin: 0 auto;
     padding: 0.7rem var(--space-xl);
-    min-height: var(--header-height);
+    min-height: var(--header-min-height);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -124,7 +124,7 @@ body {
    ======================================== */
 .nav-bar {
     position: sticky;
-    top: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+    top: var(--nav-sticky-top, calc(var(--header-min-height) + env(safe-area-inset-top, 0px)));
     z-index: 90;
     background: var(--color-bg-elevated);
     border-bottom: 1px solid var(--border-color);
@@ -2018,7 +2018,7 @@ input[type="range"]::-moz-range-thumb {
    ======================================== */
 @media (max-width: 768px) {
     :root {
-        --header-height: 64px;
+        --header-min-height: 64px;
     }
 
     .header-content {

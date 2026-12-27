@@ -87,9 +87,12 @@ class MorseApp {
     syncHeaderHeight() {
         const header = document.querySelector('.glass-header');
         if (!header) return;
-        const height = Math.ceil(header.getBoundingClientRect().height);
+        const height = Math.round(header.getBoundingClientRect().height * 100) / 100;
         if (height > 0) {
-            document.documentElement.style.setProperty('--header-height', `${height}px`);
+            const nextValue = `${height}px`;
+            if (document.documentElement.style.getPropertyValue('--nav-sticky-top') !== nextValue) {
+                document.documentElement.style.setProperty('--nav-sticky-top', nextValue);
+            }
         }
     }
 
@@ -368,6 +371,11 @@ class MorseApp {
         // Keep sticky nav offset synced with actual header height
         window.addEventListener('resize', () => this.syncHeaderHeight(), { passive: true });
         window.addEventListener('learnhub:themechange', () => this.syncHeaderHeight());
+        const headerEl = document.querySelector('.glass-header');
+        if (headerEl && typeof ResizeObserver !== 'undefined') {
+            this.headerResizeObserver = new ResizeObserver(() => this.syncHeaderHeight());
+            this.headerResizeObserver.observe(headerEl);
+        }
 
         // Collapsible settings toggle (mobile)
         const settingsToggle = document.getElementById('settings-toggle');

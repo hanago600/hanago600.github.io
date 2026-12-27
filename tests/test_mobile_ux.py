@@ -725,6 +725,100 @@ class MobileUXTestCase(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_morse_header_height_stable_on_repeated_resize_and_safe_area(self) -> None:
+        """Regression test: repeated iOS Safari resize events & safe-area insets must not ratchet .glass-header taller."""
+        ctx, page = self.new_page(390, 844)
+        try:
+            page.goto(f"{self.base_url}/morse/", wait_until="domcontentloaded")
+            page.wait_for_timeout(100)
+
+            initial_h = page.evaluate("() => document.querySelector('.glass-header').getBoundingClientRect().height")
+
+            # Simulate repeated iOS Safari toolbar collapse/expand resize events during scroll
+            for i in range(10):
+                next_vh = 760 if i % 2 == 0 else 844
+                page.set_viewport_size({"width": 390, "height": next_vh})
+                page.evaluate("() => window.dispatchEvent(new Event('resize'))")
+                page.wait_for_timeout(15)
+
+            # Theme and language toggles also invoke syncHeaderHeight
+            page.locator("#theme-toggle").click()
+            page.locator("#theme-toggle").click()
+            page.select_option("#lang-select", "zh")
+            page.select_option("#lang-select", "en")
+            page.wait_for_timeout(50)
+
+            after_resize_h = page.evaluate("() => document.querySelector('.glass-header').getBoundingClientRect().height")
+            self.assertLessEqual(
+                abs(after_resize_h - initial_h),
+                1.0,
+                f".glass-header grew after repeated resize/theme/lang events: {initial_h}px -> {after_resize_h}px",
+            )
+
+            # Simulate iOS notch/Dynamic Island safe-area-inset-top (47px) + scrolling down & repeated resizes
+            page.evaluate(
+                """() => {
+                    const header = document.querySelector('.glass-header');
+                    header.style.paddingTop = '47px';
+                    window.scrollTo(0, 600);
+                }"""
+            )
+            for _ in range(5):
+                page.evaluate("() => window.dispatchEvent(new Event('resize'))")
+                page.wait_for_timeout(20)
+
+            scrolled_metrics = page.evaluate(
+                """() => {
+                    const h = document.querySelector('.glass-header').getBoundingClientRect();
+                    const n = document.querySelector('.nav-bar').getBoundingClientRect();
+                    return { headerHeight: h.height, headerBottom: h.bottom, navTop: n.top };
+                }"""
+            )
+            expected_with_inset = initial_h + 47
+            self.assertLessEqual(
+                abs(scrolled_metrics["headerHeight"] - expected_with_inset),
+                1.5,
+                f".glass-header ratcheted under safe-area inset: expected ~{expected_with_inset}px, got {scrolled_metrics['headerHeight']}px",
+            )
+            self.assertGreaterEqual(
+                scrolled_metrics["navTop"],
+                scrolled_metrics["headerBottom"] - 1.5,
+                f".nav-bar overlaps .glass-header while scrolled: navTop={scrolled_metrics['navTop']} < headerBottom={scrolled_metrics['headerBottom']}",
+            )
+            self.assertLessEqual(
+                scrolled_metrics["navTop"],
+                scrolled_metrics["headerBottom"] + 2.0,
+                f".nav-bar has excess gap beneath .glass-header while scrolled: navTop={scrolled_metrics['navTop']} vs headerBottom={scrolled_metrics['headerBottom']}",
+            )
+
+            # Simulate safe-area inset shrinking back to 0 when scrolling up; header must recover its original height
+            page.evaluate(
+                """() => {
+                    const header = document.querySelector('.glass-header');
+                    header.style.paddingTop = '0px';
+                    window.scrollTo(0, 0);
+                    window.dispatchEvent(new Event('resize'));
+                }"""
+            )
+            page.wait_for_timeout(50)
+
+            recovered = page.evaluate(
+                """() => {
+                    const h = document.querySelector('.glass-header').getBoundingClientRect();
+                    const n = document.querySelector('.nav-bar').getBoundingClientRect();
+                    return { headerHeight: h.height, headerBottom: h.bottom, navTop: n.top };
+                }"""
+            )
+            self.assertLessEqual(
+                abs(recovered["headerHeight"] - initial_h),
+                1.5,
+                f".glass-header failed to shrink back after safe-area reset: expected ~{initial_h}px, got {recovered['headerHeight']}px",
+            )
+            self.assertGreaterEqual(recovered["navTop"], recovered["headerBottom"] - 1.5)
+            self.assertLessEqual(recovered["navTop"], recovered["headerBottom"] + 2.0)
+        finally:
+            ctx.close()
+
 
 if __name__ == "__main__":
     unittest.main()
