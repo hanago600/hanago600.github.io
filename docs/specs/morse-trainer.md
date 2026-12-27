@@ -42,12 +42,12 @@ Top-level navigation consists of **4 primary modes** forming a clear learning pr
 - Word & graduation lessons (`L5`, `L11`, `L12`) MUST run a tailored micro-loop appropriate to words/graduation (preview/listen/send/check for word lessons; mixed check for graduation) with the same **`>= 80%`** completion threshold.
 - Milestone and graduation completion screens MUST offer non-intrusive links to complementary Learn Hub modules (`Free Keyer`, `CW Defense`, `Signal Lab`).
 
-### 2b. Authentic Pause-Driven Multi-Character Keying (No Space Button)
-- Multi-character keying targets (Course word lessons `L5`/`L11`, Practice `words` scope, and HAM QSO Lab `Key Line` & `Two-Way Sim`) MUST NOT present an artificial `Space` button on the Morse input pad.
+### 2b. Per-Character Cursor Keying (No Space Button, No Countdown Pressure)
+- Multi-character keying targets (Course word lessons `L5`/`L11`, Practice `words` scope, and HAM QSO Lab `Key Line` & `Two-Way Sim`) MUST NOT present an artificial `Space` button or a countdown progress bar.
 - Targets MUST render with a **per-character cursor** highlighting completed characters, the active target character, and upcoming characters; literal word spaces in sentences MUST advance automatically without manual input.
-- Character boundaries MUST be driven by a **natural inter-letter pause** scaled to the active WPM/Farnsworth speed (with a live visual pause-progress meter and immediate manual commit via Submit / Enter).
-- Holding the Straight Key MUST suspend the pause-commit timer until key release so long dashes never commit prematurely.
-- Committing the correct Morse pattern advances the cursor to the next character and completes the word/sentence when the final character matches. Committing an incorrect pattern clears only the active character's buffer (preserving already-completed characters) and shows the expected Morse for immediate retry.
+- **Match-Driven Auto-Advance**: When the learner keys the exact Morse sequence for the active character, the trainer MUST automatically commit and advance the cursor after a brief settle delay (`~260 ms`), completing the word/sentence once the final character matches.
+- **No Thinking Timeout**: Pausing mid-character to recall a code MUST NEVER time out or register a mistake.
+- **Local Mismatch Recovery**: Submitting an incorrect pattern (via Submit / Enter) MUST clear only the active character's buffer (preserving all already-completed characters) and display the expected Morse for immediate retry.
 
 ### 3. Unified Practice Studio (`practice`)
 - Practice mode MUST consolidate direction, scope, and session controls into a single view without switching top-level tabs:

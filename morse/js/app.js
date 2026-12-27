@@ -8,7 +8,6 @@ class MorseApp {
         this.keyInputMode = 'pad'; // 'pad' | 'straight'
         this.activeLongPlayback = null; // 'qso' | 'cwlisten' | null
         this.activeLongPlaybackToken = null;
-        this.pauseCommitTimer = null;
         this.isTouchDevice = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
 
         // Course lesson player state
@@ -797,7 +796,6 @@ class MorseApp {
             btn.addEventListener('pointerdown', (e) => {
                 if (e.isPrimary === false || pressStart !== null) return;
                 e.preventDefault();
-                this.cancelPauseCommit();
                 pressStart = performance.now();
                 activePointerId = e.pointerId;
                 btn.classList.add('key-down');
@@ -998,39 +996,6 @@ class MorseApp {
     clearPendingTimers() {
         this.pendingTimers.forEach(id => clearTimeout(id));
         this.pendingTimers.clear();
-        this.cancelPauseCommit();
-    }
-
-    cancelPauseCommit() {
-        if (this.pauseCommitTimer) {
-            clearTimeout(this.pauseCommitTimer);
-            this.pauseCommitTimer = null;
-        }
-        document.querySelectorAll('.pause-meter-fill').forEach(fill => {
-            fill.style.transition = 'none';
-            fill.style.width = '0%';
-        });
-    }
-
-    schedulePauseCommit(fillId, onCommit) {
-        this.cancelPauseCommit();
-        const delayMs = calculatePauseCommitMs(morseAudio.wpm, morseAudio.farnsworthWpm);
-        const fill = document.getElementById(fillId);
-        if (fill) {
-            fill.style.transition = 'none';
-            fill.style.width = '0%';
-            void fill.offsetWidth;
-            fill.style.transition = `width ${delayMs}ms linear`;
-            fill.style.width = '100%';
-        }
-        this.pauseCommitTimer = setTimeout(() => {
-            this.pauseCommitTimer = null;
-            if (fill) {
-                fill.style.transition = 'none';
-                fill.style.width = '0%';
-            }
-            onCommit();
-        }, delayMs);
     }
 
     renderCursorTarget(el, cursorState, errorFlash = false) {
@@ -1404,10 +1369,8 @@ class MorseApp {
         const sendDisplay = document.getElementById('course-send-display');
         const submitBtn = document.getElementById('course-btn-submit');
         const meetNextBtn = document.getElementById('course-btn-meet-next');
-        const pauseMeter = document.getElementById('course-pause-meter');
 
         this.courseCursor = current.isWord ? createCursorTarget(current.item, MORSE_CODE) : null;
-        pauseMeter?.classList.toggle('hidden', !current.isWord);
 
         if (current.kind === 'meet') {
             meetPane?.classList.remove('hidden');
@@ -1592,14 +1555,12 @@ class MorseApp {
             this.lessonInput += symbol;
             this.updateCourseInputDisplay();
 
-            if (current.isWord) {
-                this.schedulePauseCommit('course-pause-fill', () => this.submitCourseSend());
-            } else {
-                const expected = normalizeMorseSequence(textToMorseSequence(current.item, MORSE_CODE));
-                if (normalizeMorseSequence(this.lessonInput) === expected) {
-                    this.clearPendingTimers();
-                    this.scheduleAction(() => this.submitCourseSend(), 260);
-                }
+            const expected = current.isWord
+                ? getActiveCursorToken(this.courseCursor)?.expected
+                : normalizeMorseSequence(textToMorseSequence(current.item, MORSE_CODE));
+            if (expected && normalizeMorseSequence(this.lessonInput) === expected) {
+                this.clearPendingTimers();
+                this.scheduleAction(() => this.submitCourseSend(), 260);
             }
         }
     }
@@ -1609,10 +1570,6 @@ class MorseApp {
         this.clearPendingTimers();
         this.lessonInput = this.lessonInput.slice(0, -1);
         this.updateCourseInputDisplay();
-        const current = this.getCurrentLessonItem();
-        if (current?.isWord && this.lessonInput) {
-            this.schedulePauseCommit('course-pause-fill', () => this.submitCourseSend());
-        }
     }
 
     clearCourseInput() {
@@ -1640,7 +1597,6 @@ class MorseApp {
         const guess = normalizeMorseSequence(this.lessonInput);
         if (!guess) return;
 
-        this.cancelPauseCommit();
         const isMeet = current.kind === 'meet';
         const isCheck = this.activeLesson.steps[this.lessonStepIndex] === 'check';
 
@@ -1965,10 +1921,8 @@ class MorseApp {
             const charEl = document.getElementById('encode-char');
             const morseEl = document.getElementById('encode-morse');
             const wordHint = document.getElementById('practice-word-send-hint');
-            const pauseMeter = document.getElementById('practice-pause-meter');
 
             this.practiceCursor = this.practiceIsWord ? createCursorTarget(this.currentChar, MORSE_CODE) : null;
-            pauseMeter?.classList.toggle('hidden', !this.practiceIsWord);
 
             if (charEl) {
                 charEl.classList.toggle('word-target', this.practiceIsWord);
@@ -2079,14 +2033,12 @@ class MorseApp {
             this.userInput += symbol;
             this.updatePracticeInputDisplay();
 
-            if (this.practiceIsWord) {
-                this.schedulePauseCommit('practice-pause-fill', () => this.submitPracticeSend());
-            } else {
-                const expected = normalizeMorseSequence(textToMorseSequence(this.currentChar, MORSE_CODE));
-                if (normalizeMorseSequence(this.userInput) === expected) {
-                    this.clearPendingTimers();
-                    this.scheduleAction(() => this.submitPracticeSend(), 280);
-                }
+            const expected = this.practiceIsWord
+                ? getActiveCursorToken(this.practiceCursor)?.expected
+                : normalizeMorseSequence(textToMorseSequence(this.currentChar, MORSE_CODE));
+            if (expected && normalizeMorseSequence(this.userInput) === expected) {
+                this.clearPendingTimers();
+                this.scheduleAction(() => this.submitPracticeSend(), 260);
             }
         }
     }
@@ -2096,9 +2048,6 @@ class MorseApp {
         this.clearPendingTimers();
         this.userInput = this.userInput.slice(0, -1);
         this.updatePracticeInputDisplay();
-        if (this.practiceIsWord && this.userInput) {
-            this.schedulePauseCommit('practice-pause-fill', () => this.submitPracticeSend());
-        }
     }
 
     clearPracticeInput() {
@@ -2123,7 +2072,6 @@ class MorseApp {
     submitPracticeSend() {
         if (!this.currentChar || !this.userInput || this.practiceLocked) return;
 
-        this.cancelPauseCommit();
         const guess = normalizeMorseSequence(this.userInput);
 
         if (this.practiceIsWord && this.practiceCursor) {
@@ -2716,7 +2664,11 @@ class MorseApp {
         if (this.cwReadInput.length < 6) {
             this.cwReadInput += symbol;
             this.updateCWReadDisplay();
-            this.schedulePauseCommit('cwread-pause-fill', () => this.checkCWRead());
+            const expected = getActiveCursorToken(this.cwReadCursor)?.expected;
+            if (expected && this.cwReadInput === expected) {
+                this.clearPendingTimers();
+                this.scheduleAction(() => this.checkCWRead(), 260);
+            }
         }
     }
 
@@ -2725,9 +2677,6 @@ class MorseApp {
         this.clearPendingTimers();
         this.cwReadInput = this.cwReadInput.slice(0, -1);
         this.updateCWReadDisplay();
-        if (this.cwReadInput) {
-            this.schedulePauseCommit('cwread-pause-fill', () => this.checkCWRead());
-        }
     }
 
     clearCWReadInput() {
@@ -2751,7 +2700,6 @@ class MorseApp {
 
     checkCWRead() {
         if (!this.cwReadSentence || !this.cwReadCursor || !this.cwReadInput || this.cwReadSolved) return;
-        this.cancelPauseCommit();
         const textEl = document.getElementById('cw-read-text');
         const res = commitCursorSymbol(this.cwReadCursor, this.cwReadInput);
 
@@ -2834,22 +2782,23 @@ class MorseApp {
         if (this.twoWayInput.length < 6) {
             this.twoWayInput += symbol;
             this.updateTwoWayDisplay();
-            this.schedulePauseCommit('twoway-pause-fill', () => this.submitTwoWayResponse());
+            const expected = getActiveCursorToken(this.twoWayCursor)?.expected;
+            if (expected && this.twoWayInput === expected) {
+                this.clearPendingTimers();
+                this.scheduleAction(() => this.submitTwoWayResponse(), 260);
+            }
         }
     }
 
     backspaceTwoWayInput() {
         if (!this.twoWayInput) return;
-        this.cancelPauseCommit();
+        this.clearPendingTimers();
         this.twoWayInput = this.twoWayInput.slice(0, -1);
         this.updateTwoWayDisplay();
-        if (this.twoWayInput) {
-            this.schedulePauseCommit('twoway-pause-fill', () => this.submitTwoWayResponse());
-        }
     }
 
     clearTwoWayInput() {
-        this.cancelPauseCommit();
+        this.clearPendingTimers();
         this.twoWayInput = '';
         this.updateTwoWayDisplay();
     }
@@ -2870,7 +2819,6 @@ class MorseApp {
         if (!this.currentTwoWayQSO || !this.twoWayCursor || this.twoWayTurnIndex >= this.currentTwoWayQSO.turns.length) return;
         if (!this.twoWayInput) return;
 
-        this.cancelPauseCommit();
         const turn = this.currentTwoWayQSO.turns[this.twoWayTurnIndex];
         const targetText = document.getElementById('twoway-target-text');
         const res = commitCursorSymbol(this.twoWayCursor, this.twoWayInput);

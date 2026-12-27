@@ -62,7 +62,7 @@ const TRANSLATIONS = {
         course_listen_prompt: 'Listen and pick the character you hear',
         course_listen_word_prompt: 'Listen and type the word you hear',
         course_send_prompt: 'Key the Morse code for this character',
-        course_send_word_prompt: 'Key each highlighted letter — pause briefly between letters',
+        course_send_word_prompt: 'Key the highlighted letter — advances automatically when correct',
         course_replay_sound: 'Replay Sound',
         course_reveal_hint: 'Show Rhythm',
         course_pass_title: 'Lesson Complete!',
@@ -134,7 +134,7 @@ const TRANSLATIONS = {
         practice_fallback_weak_learned: 'No weak characters yet — practicing your learned characters instead.',
         practice_fallback_weak_starter: 'No weak characters recorded yet — practicing starter characters (E, T, I, A, N, M).',
         practice_word_input_placeholder: 'Type the word you heard...',
-        practice_word_send_hint: 'Pause briefly after each letter to advance automatically',
+        practice_word_send_hint: 'Key the highlighted letter — advances automatically when correct',
 
         // Reference Mode
         learn_title: 'Morse Code Reference & Memory Map',
@@ -257,11 +257,11 @@ const TRANSLATIONS = {
         cw_read_title: 'Key Line',
         cw_read_badge: 'Key Line',
         cw_read_prompt: 'Send this message in Morse code:',
-        cw_read_placeholder: 'Key the highlighted character — pause to advance...',
+        cw_read_placeholder: 'Key the highlighted character...',
         cw_twoway_title: 'Two-Way Sim',
         cw_twoway_badge: 'Two-Way QSO',
         cw_your_turn: 'Your turn to respond:',
-        cw_tap_reply: 'Key the highlighted character — pause to advance...',
+        cw_tap_reply: 'Key the highlighted character...',
         cw_qso_complete_title: 'QSO Complete!',
         cw_qso_complete_desc: 'Great job completing the conversation',
 
@@ -629,7 +629,7 @@ const TRANSLATIONS = {
         course_listen_prompt: '仔细听电码，选出你听到的字符',
         course_listen_word_prompt: '仔细听电码，输入你听到的单词',
         course_send_prompt: '用点划拍发出这个字符',
-        course_send_word_prompt: '按高亮依次拍发每个字母，字母间自然停顿自动切换',
+        course_send_word_prompt: '拍发当前高亮字母，敲对后自动跳到下一个',
         course_replay_sound: '重播声音',
         course_reveal_hint: '看节奏提示',
         course_pass_title: '本课通关！',
@@ -701,7 +701,7 @@ const TRANSLATIONS = {
         practice_fallback_weak_learned: '目前没有明显易错字符，已自动切换到已学字符巩固。',
         practice_fallback_weak_starter: '暂无错题记录，已为你加载入门组（E、T、I、A、N、M）开始热身。',
         practice_word_input_placeholder: '输入你听到的单词...',
-        practice_word_send_hint: '拍完每个字母后自然停顿，自动切到下一个',
+        practice_word_send_hint: '拍发当前高亮字母，敲对后自动跳到下一个',
 
         // Reference Mode
         learn_title: '摩斯电码速查表与记忆图谱',
@@ -824,11 +824,11 @@ const TRANSLATIONS = {
         cw_read_title: '拍发单句',
         cw_read_badge: '拍发单句',
         cw_read_prompt: '用摩斯电码发送以下消息：',
-        cw_read_placeholder: '拍发当前高亮字符，自然停顿自动切下一个...',
+        cw_read_placeholder: '拍发当前高亮字符，敲对自动切下一个...',
         cw_twoway_title: '双向模拟',
         cw_twoway_badge: '双向 QSO',
         cw_your_turn: '轮到您回复：',
-        cw_tap_reply: '拍发当前高亮字符，自然停顿自动切下一个...',
+        cw_tap_reply: '拍发当前高亮字符，敲对自动切下一个...',
         cw_qso_complete_title: '通联完成！',
         cw_qso_complete_desc: '干得漂亮，已完成本次通联对话',
 

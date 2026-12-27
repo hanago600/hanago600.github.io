@@ -180,14 +180,14 @@ class MorseTrainerE2ETestCase(unittest.TestCase):
             self.assertTrue(page.locator("#practice-progress-bar").is_visible())
             self.assertIn("1", page.locator("#practice-step-label").inner_text())
 
-            # Switch to Words scope in Send mode -> no Space button, renders per-character cursor + pause meter
+            # Switch to Words scope in Send mode -> no Space button, no pause meter, renders per-character cursor
             page.click('[data-practice-scope="words"]')
             page.wait_for_timeout(80)
             self.assertEqual(page.locator(".pad-btn.space").count(), 0)
-            self.assertTrue(page.locator("#practice-pause-meter").is_visible())
+            self.assertEqual(page.locator(".pause-meter").count(), 0)
             self.assertGreaterEqual(page.locator("#encode-char .char-tok.current").count(), 1)
 
-            # Test pause-driven cursor advance + mismatch retry preserving prior characters
+            # Test match-driven cursor advance (no thinking timeout) + manual submit retry preserving prior chars
             page.evaluate(
                 """() => {
                     app.currentChar = 'OK';
@@ -197,18 +197,27 @@ class MorseTrainerE2ETestCase(unittest.TestCase):
                     app.updatePracticeInputDisplay();
                 }"""
             )
-            # Key 'O' ('---') and wait for pause auto-commit -> cursor advances to 'K'
+            # Key partial/wrong input ('.') for 'O' and wait -> never times out or registers a mistake
+            page.click("#btn-dot")
+            page.wait_for_timeout(700)
+            self.assertEqual(page.locator("#encode-char .char-tok.current").inner_text().strip(), "O")
+            self.assertEqual(page.evaluate("() => app.userInput"), ".")
+
+            # Clear, key exact Morse for 'O' ('---') -> auto-advances cursor to 'K'
+            page.click("#btn-clear")
             for _ in range(3):
                 page.click("#btn-dash")
-            page.wait_for_timeout(850)
+            page.wait_for_timeout(400)
             self.assertEqual(page.locator("#encode-char .char-tok.done").inner_text().strip(), "O")
             self.assertEqual(page.locator("#encode-char .char-tok.current").inner_text().strip(), "K")
 
-            # Key wrong Morse ('.') for 'K' -> clears only current buffer, keeps 'O' done
+            # Key wrong Morse ('.') for 'K' and press Submit -> clears only current buffer, keeps 'O' done
             page.click("#btn-dot")
-            page.wait_for_timeout(850)
+            page.click("#btn-submit")
+            page.wait_for_timeout(120)
             self.assertEqual(page.locator("#encode-char .char-tok.done").inner_text().strip(), "O")
             self.assertEqual(page.locator("#encode-char .char-tok.current").inner_text().strip(), "K")
+            self.assertEqual(page.evaluate("() => app.userInput"), "")
         finally:
             ctx.close()
 

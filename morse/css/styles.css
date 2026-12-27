@@ -2617,23 +2617,6 @@ input[type="range"]::-moz-range-thumb {
     background: transparent;
 }
 
-/* Pause-Commit Countdown Meter */
-.pause-meter {
-    height: 4px;
-    width: 100%;
-    border-radius: var(--radius-full);
-    background: var(--border-color);
-    overflow: hidden;
-    margin-top: -0.5rem;
-}
-
-.pause-meter-fill {
-    height: 100%;
-    width: 0%;
-    border-radius: var(--radius-full);
-    background: linear-gradient(90deg, var(--primary-500), var(--accent-green));
-}
-
 /* Summary, Missed Review & Ecosystem Handoff */
 .missed-review-box {
     margin: 1.25rem 0;
