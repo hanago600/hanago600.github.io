@@ -38,7 +38,7 @@ export function AlphanumericKeyboard({
   return (
     <div className={cn('w-full space-y-1.5 select-none', className)}>
       {rows.map((row, rowIdx) => (
-        <div key={rowIdx} className="flex justify-center gap-1 sm:gap-1.5">
+        <div key={rowIdx} className="flex w-full justify-center gap-1 sm:gap-1.5">
           {row.map((ch) => {
             const isOutOfScope = allowedChars ? !allowedChars.has(ch) : false;
             const isDisabled = disabled || isOutOfScope;
@@ -50,7 +50,7 @@ export function AlphanumericKeyboard({
                 disabled={isDisabled}
                 onClick={() => !isDisabled && onKey(ch)}
                 className={cn(
-                  'cw-touch-pad flex h-11 min-w-0 flex-1 max-w-[44px] items-center justify-center rounded-md border font-mono text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'cw-touch-pad flex h-11 min-w-0 flex-1 max-w-[52px] items-center justify-center rounded-md border font-mono text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   isOutOfScope
                     ? 'border-border/40 bg-muted/30 text-muted-foreground/30 cursor-not-allowed'
                     : 'border-border bg-card text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground active:bg-primary active:text-primary-foreground cursor-pointer'

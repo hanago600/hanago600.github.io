@@ -382,7 +382,7 @@ export function PracticeTab({
             )}
           </CardHeader>
 
-          <CardContent className="space-y-5 max-w-xl mx-auto">
+          <CardContent className="w-full space-y-5 max-w-xl mx-auto px-3 sm:px-6">
             {activeDir === 'listen' ? (
               <>
                 <div className="flex flex-col items-center py-3 gap-2">

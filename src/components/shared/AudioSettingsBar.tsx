@@ -155,7 +155,7 @@ export function AudioSettingsBar({
 
   return (
     <div className={cn('space-y-2', className)}>
-      <Card className="p-0 overflow-hidden shadow-xs">
+      <Card className="gap-0 p-0 overflow-hidden shadow-xs">
         <Collapsible open={isMobile ? open : true} onOpenChange={setOpen}>
           {isMobile && (
             <CollapsibleTrigger asChild>

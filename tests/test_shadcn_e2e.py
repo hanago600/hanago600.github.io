@@ -127,9 +127,27 @@ class ShadcnE2ETestCase(unittest.TestCase):
             page.wait_for_timeout(700)
             self.assertIn("2/2", page.locator("main").inner_text())
 
-            # Switch to Practice, HAM CW, and Reference tabs cleanly
+            # Switch to Practice, verify on-screen keyboard fills card cleanly (not shrink-wrapped)
             page.click('[data-mode="practice"]')
             page.locator("#practice-scope-select").wait_for(state="visible")
+            page.locator('[data-key="Q"]').wait_for(state="visible")
+            kb_metrics = page.evaluate(
+                """() => {
+                    const q = document.querySelector('[data-key="Q"]').getBoundingClientRect();
+                    const p = document.querySelector('[data-key="P"]').getBoundingClientRect();
+                    const card = document.querySelector('[data-key="Q"]').closest('[data-slot="card"]').getBoundingClientRect();
+                    return {
+                        rowWidth: p.right - q.left,
+                        cardWidth: card.width,
+                        keyWidth: q.width,
+                        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                    };
+                }"""
+            )
+            self.assertGreaterEqual(kb_metrics["rowWidth"] / kb_metrics["cardWidth"], 0.8)
+            self.assertGreaterEqual(kb_metrics["keyWidth"], 24)
+            self.assertLessEqual(kb_metrics["overflow"], 0)
+
             page.click('[data-mode="ham"]')
             page.get_by_role("tab", name="QSO Lab").wait_for(state="visible")
             page.click('[data-mode="reference"]')
@@ -166,6 +184,37 @@ class ShadcnE2ETestCase(unittest.TestCase):
             saved = page.evaluate("() => JSON.parse(localStorage.getItem('morseCodeApp')).keyer")
             self.assertEqual(saved["mode"], "iambic")
             self.assertEqual(saved["scopeView"], "timeline")
+        finally:
+            ctx.close()
+
+    def test_free_keyer_mobile_compact_workbench(self) -> None:
+        ctx, page = self.new_page(375, 812, has_touch=True)
+        try:
+            page.goto(f"{self.base_url}/keyer/", wait_until="networkidle")
+            page.locator("#oscilloscope-canvas").wait_for(state="visible")
+            page.locator("#straight-key-pad").wait_for(state="visible")
+            layout = page.evaluate(
+                """() => {
+                    const tape = document.getElementById('decoded-text-tape').getBoundingClientRect();
+                    const scope = document.getElementById('oscilloscope-canvas').getBoundingClientRect();
+                    const key = document.getElementById('straight-key-pad').getBoundingClientRect();
+                    return {
+                        tapeTop: tape.top,
+                        scopeTop: scope.top,
+                        scopeBottom: scope.bottom,
+                        keyTop: key.top,
+                        keyBottom: key.bottom,
+                        viewportH: window.innerHeight,
+                        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                    };
+                }"""
+            )
+            # Decoded transcript, spectrum canvas, and keyer pad all fit together inside a 375x812 mobile viewport
+            self.assertLessEqual(layout["overflow"], 0)
+            self.assertLessEqual(layout["keyBottom"], layout["viewportH"] + 20)
+            # Tight vertical spacing: transcript -> waterfall -> keyer pad without bloated gaps
+            self.assertLess(layout["scopeTop"] - layout["tapeTop"], 100)
+            self.assertLess(layout["keyTop"] - layout["scopeBottom"], 72)
         finally:
             ctx.close()
 

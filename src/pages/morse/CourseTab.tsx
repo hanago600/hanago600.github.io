@@ -791,7 +791,7 @@ export function CourseTab({
             </CardDescription>
           </CardHeader>
 
-          <CardContent className="space-y-5 max-w-md mx-auto">
+          <CardContent className="w-full space-y-5 max-w-md mx-auto px-4 sm:px-6">
             <div className="flex items-center justify-center gap-2 py-2">
               {(currentMeetItem.length === 1
                 ? (MORSE_CODE[currentMeetItem] || '').split('')
@@ -916,7 +916,7 @@ export function CourseTab({
             <Progress value={Math.round(((qIndex + 1) / Math.max(1, queue.length)) * 100)} className="h-1.5 mt-2" />
           </CardHeader>
 
-          <CardContent className="space-y-5 max-w-xl mx-auto">
+          <CardContent className="w-full space-y-5 max-w-xl mx-auto px-3 sm:px-6">
             {currentPrompt.direction === 'listen' ? (
               <>
                 <div className="flex flex-col items-center justify-center py-4 space-y-3">
@@ -1068,7 +1068,7 @@ export function CourseTab({
             </CardDescription>
           </CardHeader>
 
-          <CardContent className="space-y-4 max-w-md mx-auto">
+          <CardContent className="w-full space-y-4 max-w-md mx-auto">
             {missedItems.length > 0 && (
               <div className="rounded-lg border border-border bg-muted/40 p-3 text-left">
                 <div className="text-xs font-semibold text-muted-foreground mb-2">
