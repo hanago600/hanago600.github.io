@@ -83,13 +83,22 @@ class ShadcnE2ETestCase(unittest.TestCase):
             for i in range(4):
                 self.assertTrue(tabs.nth(i).inner_text().strip())
 
-            # Start Lesson 1 (E, T) -> Meet step -> key '.' for E -> unlock Next
+            # Start Lesson 1 (E, T) -> Meet step
             page.click("#course-start-cta")
             page.locator("#course-meet-dot-btn").wait_for(state="visible")
+            # Buffer must be empty (no misleading '· · ·' dots)
+            self.assertEqual(page.locator("#course-meet-buffer").inner_text().strip(), "")
+            # Straight Key button has no small '< 220ms' helper text underneath
+            page.get_by_role("radio", name="Straight Key hold mode").click()
+            sk_text = page.locator("#course-meet-straight-key").inner_text().strip()
+            self.assertEqual(sk_text, "HOLD TO KEY")
+            page.get_by_role("radio", name="Dot and Dash buttons").click()
+
+            # Key '.' for E -> Exact match! -> automatically advances to T (2/2) without manual Next click
             self.assertTrue(page.locator("#course-meet-next").is_disabled())
             page.locator("#course-meet-dot-btn").dispatch_event("pointerdown")
-            page.wait_for_timeout(80)
-            self.assertFalse(page.locator("#course-meet-next").is_disabled())
+            page.wait_for_timeout(700)
+            self.assertIn("2/2", page.locator("main").inner_text())
 
             # Switch to Practice, HAM CW, and Reference tabs cleanly
             page.click('[data-mode="practice"]')

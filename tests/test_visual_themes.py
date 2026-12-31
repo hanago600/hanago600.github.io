@@ -129,12 +129,12 @@ class VisualThemesTestCase(unittest.TestCase):
                     systemIconVisible: !document.querySelector('#theme-toggle .system-icon').classList.contains('hidden')
                 })"""
             )
-            self.assertEqual(state_light["htmlStyle"], "zinc")
-            self.assertEqual(state_light["bodyStyle"], "zinc")
+            self.assertEqual(state_light["htmlStyle"], "slate")
+            self.assertEqual(state_light["bodyStyle"], "slate")
             self.assertEqual(state_light["themeMode"], "system")
             self.assertTrue(state_light["htmlLight"])
             self.assertFalse(state_light["htmlDark"])
-            self.assertEqual(state_light["themeColor"], "#ffffff")
+            self.assertEqual(state_light["themeColor"], "#f8fafc")
             self.assertTrue(state_light["systemIconVisible"])
 
             # Live OS transition Light -> Dark
@@ -156,19 +156,19 @@ class VisualThemesTestCase(unittest.TestCase):
             )
             self.assertEqual(after_dark["themeMode"], "system")
             self.assertTrue(after_dark["isDark"])
-            self.assertEqual(after_dark["themeColor"], "#09090b")
+            self.assertEqual(after_dark["themeColor"], "#020617")
             self.assertEqual(
                 after_dark["events"][-1],
-                {"style": "zinc", "theme": "dark", "themeMode": "system"},
+                {"style": "slate", "theme": "dark", "themeMode": "system"},
             )
 
             # Switching style while in 'system' preserves 'system'
-            page_light.evaluate("() => window.LearnHubTheme.setStyle('slate')")
+            page_light.evaluate("() => window.LearnHubTheme.setStyle('zinc')")
             saved_sys = page_light.evaluate("() => JSON.parse(localStorage.getItem('morseCodeApp')).settings")
-            self.assertEqual(saved_sys["style"], "slate")
+            self.assertEqual(saved_sys["style"], "zinc")
             self.assertEqual(saved_sys["theme"], "system")
 
-            # Legacy & corrupted storage fall back cleanly to zinc + system
+            # Legacy & corrupted storage fall back cleanly to slate + system
             errors: list[str] = []
             page_light.on("pageerror", lambda exc: errors.append(str(exc)))
             page_light.evaluate(
@@ -177,13 +177,13 @@ class VisualThemesTestCase(unittest.TestCase):
                 }))"""
             )
             page_light.reload(wait_until="networkidle")
-            self.assertEqual(page_light.evaluate("() => document.documentElement.dataset.style"), "zinc")
+            self.assertEqual(page_light.evaluate("() => document.documentElement.dataset.style"), "slate")
             self.assertEqual(page_light.evaluate("() => document.documentElement.dataset.themeMode"), "system")
 
             page_light.evaluate("() => localStorage.setItem('morseCodeApp', '{broken json')")
             page_light.reload(wait_until="networkidle")
             self.assertEqual(errors, [])
-            self.assertEqual(page_light.evaluate("() => document.documentElement.dataset.style"), "zinc")
+            self.assertEqual(page_light.evaluate("() => document.documentElement.dataset.style"), "slate")
         finally:
             ctx_light.close()
 

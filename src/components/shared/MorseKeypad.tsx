@@ -213,9 +213,6 @@ export function MorseKeypad({
           <span className="pointer-events-none text-sm font-semibold">
             {holdingKey ? 'KEY DOWN — TRANSMITTING' : 'HOLD TO KEY'}
           </span>
-          <span className="pointer-events-none mt-1 font-mono text-[11px] opacity-75">
-            Tap &lt; 220ms = · (Dit) · Hold ≥ 220ms = — (Dah)
-          </span>
         </button>
       )}
 

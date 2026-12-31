@@ -38,72 +38,12 @@
 }
 
 /* ==========================================================================
-   1. DEFAULT PRESET: NEUTRAL ZINC (zinc)
+   1. DEFAULT PRESET: OCEAN SLATE (slate)
    ========================================================================== */
 :root,
-[data-style="zinc"] {
-  color-scheme: light;
-  --radius: 0.5rem;
-  --background: #ffffff;
-  --foreground: #09090b;
-  --card: #ffffff;
-  --card-foreground: #09090b;
-  --popover: #ffffff;
-  --popover-foreground: #09090b;
-  --primary: #18181b;
-  --primary-foreground: #fafafa;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #52525b;
-  --accent: #f4f4f5;
-  --accent-foreground: #18181b;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --success: #047857;
-  --success-foreground: #ffffff;
-  --warning: #b45309;
-  --warning-foreground: #ffffff;
-  --border: #e4e4e7;
-  --input: #e4e4e7;
-  --ring: #18181b;
-}
-
-:root.dark,
-.dark,
-html.dark[data-style="zinc"],
-[data-style="zinc"].dark {
-  color-scheme: dark;
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #111114;
-  --card-foreground: #fafafa;
-  --popover: #111114;
-  --popover-foreground: #fafafa;
-  --primary: #fafafa;
-  --primary-foreground: #18181b;
-  --secondary: #27272a;
-  --secondary-foreground: #fafafa;
-  --muted: #1b1b1f;
-  --muted-foreground: #a1a1aa;
-  --accent: #27272a;
-  --accent-foreground: #fafafa;
-  --destructive: #ef4444;
-  --destructive-foreground: #09090b;
-  --success: #10b981;
-  --success-foreground: #051610;
-  --warning: #f59e0b;
-  --warning-foreground: #09090b;
-  --border: #27272a;
-  --input: #27272a;
-  --ring: #d4d4d8;
-}
-
-/* ==========================================================================
-   2. PRESET: OCEAN SLATE (slate)
-   ========================================================================== */
 [data-style="slate"] {
   color-scheme: light;
+  --radius: 0.5rem;
   --background: #f8fafc;
   --foreground: #0f172a;
   --card: #ffffff;
@@ -129,6 +69,8 @@ html.dark[data-style="zinc"],
   --ring: #2563eb;
 }
 
+:root.dark,
+.dark,
 html.dark[data-style="slate"],
 [data-style="slate"].dark {
   color-scheme: dark;
@@ -155,6 +97,64 @@ html.dark[data-style="slate"],
   --border: #1e293b;
   --input: #334155;
   --ring: #60a5fa;
+}
+
+/* ==========================================================================
+   2. PRESET: NEUTRAL ZINC (zinc)
+   ========================================================================== */
+[data-style="zinc"] {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --success: #047857;
+  --success-foreground: #ffffff;
+  --warning: #b45309;
+  --warning-foreground: #ffffff;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
+  --ring: #18181b;
+}
+
+html.dark[data-style="zinc"],
+[data-style="zinc"].dark {
+  color-scheme: dark;
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #111114;
+  --card-foreground: #fafafa;
+  --popover: #111114;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #18181b;
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --muted: #1b1b1f;
+  --muted-foreground: #a1a1aa;
+  --accent: #27272a;
+  --accent-foreground: #fafafa;
+  --destructive: #ef4444;
+  --destructive-foreground: #09090b;
+  --success: #10b981;
+  --success-foreground: #051610;
+  --warning: #f59e0b;
+  --warning-foreground: #09090b;
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #d4d4d8;
 }
 
 /* ==========================================================================

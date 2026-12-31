@@ -20,22 +20,22 @@ Defines the two-axis shadcn/ui visual theme architecture (`Style × Polarity`), 
 
 ## Supported Visual Presets (`VALID_SITE_STYLES`)
 
-1. `zinc` (**Default** — *Neutral Zinc*):
-   - Clean, restrained official shadcn/ui neutral zinc palette (`#ffffff` / `#09090b` background, high-contrast `#18181b` / `#fafafa` primary controls, crisp `#e4e4e7` / `#27272a` hairline borders, `0.5rem` radius, `Inter` + `JetBrains Mono`).
-2. `slate` (*Ocean Slate*):
-   - Cool slate neutrals (`#f8fafc` / `#020617`) paired with clear cobalt blue primary accents (`#2563eb` / `#3b82f6`) suited for telemetry and technical reading.
+1. `slate` (**Default** — *Ocean Slate*):
+   - Cool slate neutrals (`#f8fafc` / `#020617`) paired with clear cobalt blue primary accents (`#2563eb` / `#60a5fa`) suited for telemetry and technical reading (`0.5rem` radius, `Inter` + `JetBrains Mono`).
+2. `zinc` (*Neutral Zinc*):
+   - Clean, restrained official shadcn/ui neutral zinc palette (`#ffffff` / `#09090b` background, high-contrast `#18181b` / `#fafafa` primary controls, crisp `#e4e4e7` / `#27272a` hairline borders).
 3. `stone` (*Warm Amber*):
-   - Warm stone archival paper / carbon surfaces (`#fafaf9` / `#0c0a09`) with warm amber primary accents (`#d97706` / `#f59e0b`) echoing tactile telegraph hardware.
+   - Warm stone archival paper / carbon surfaces (`#fafaf9` / `#0c0a09`) with warm amber primary accents (`#b45309` / `#f59e0b`) echoing tactile telegraph hardware.
 4. `sage` (*Signal Emerald*):
-   - Crisp neutral surfaces (`#f8faf9` / `#090d0b`) with balanced emerald-teal primary accents (`#059669` / `#10b981`) inspired by precision instrumentation.
+   - Crisp neutral surfaces (`#f8faf9` / `#090d0b`) with balanced emerald-teal primary accents (`#047857` / `#10b981`) inspired by precision instrumentation.
 
-Legacy style IDs stored in existing users' `localStorage` (`instrument`, `avionics`, `editorial`, `phosphor`) or any unknown/corrupted values MUST fall back cleanly to `'zinc'` (default).
+Legacy style IDs stored in existing users' `localStorage` (`instrument`, `avionics`, `editorial`, `phosphor`) or any unknown/corrupted values MUST fall back cleanly to `'slate'` (default).
 
 ## Core Invariants
 
 ### 1. Default State, System Sync, Validation & Orthogonal Switching
-- First-time visitors with no stored preferences MUST default to `style: 'zinc'` and `theme: 'system'` (automatically following the device's `prefers-color-scheme: light | dark` setting).
-- Unknown, missing, legacy, or corrupted `style` values in `localStorage` MUST fall back cleanly to `'zinc'`; unknown, missing, or invalid `theme` values MUST fall back cleanly to `'system'` (resolving to `'dark'` if `prefers-color-scheme` is unavailable).
+- First-time visitors with no stored preferences MUST default to `style: 'slate'` and `theme: 'system'` (automatically following the device's `prefers-color-scheme: light | dark` setting).
+- Unknown, missing, legacy, or corrupted `style` values in `localStorage` MUST fall back cleanly to `'slate'`; unknown, missing, or invalid `theme` values MUST fall back cleanly to `'system'` (resolving to `'dark'` if `prefers-color-scheme` is unavailable).
 - While `theme` is `'system'`, the active polarity (`.dark` / `.light-theme`), `<meta name="theme-color">`, style switcher swatches, and Canvas sub-apps MUST update live whenever the operating system or browser toggles `prefers-color-scheme`.
 - Clicking `#theme-toggle` MUST cycle through all three theme modes (`'system'`, `'light'`, `'dark'`), starting from `'system'` by immediately flipping to the polarity opposite the current OS scheme (`'system' -> opposite(OS) -> same(OS) -> 'system'`) so the first click always produces immediate visual feedback while keeping `'system'` reachable, and displaying distinct vector icons and localized labels for `system`, `light`, and `dark`.
 - Switching `data-style` MUST preserve the user's current theme preference (`'system' | 'dark' | 'light'`, never flattening `'system'` into a hardcoded polarity), and toggling `#theme-toggle` MUST preserve the user's active `data-style`.
@@ -73,7 +73,7 @@ Extends `localStorage['morseCodeApp'].settings`:
   "frequency": 800,
   "volume": 0.5,
   "theme": "system",
-  "style": "zinc"
+  "style": "slate"
 }
 ```
 

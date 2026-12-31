@@ -23,10 +23,10 @@ class MorseStorage {
                 frequency: 800,
                 volume: 0.5,
                 theme: 'system',
-                style: 'zinc'
+                style: 'slate'
             }
         };
-        this.validStyles = ['zinc', 'slate', 'stone', 'sage'];
+        this.validStyles = ['slate', 'zinc', 'stone', 'sage'];
         this.validThemes = ['system', 'dark', 'light'];
     }
 

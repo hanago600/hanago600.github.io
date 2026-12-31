@@ -264,9 +264,31 @@ export function CourseTab({
   }, [activeLesson]);
   const currentMeetItem = meetItems[meetIndex] || '';
 
+  const advanceMeetItem = useCallback(() => {
+    if (!activeLesson) return;
+    if (autoAdvanceTimerRef.current !== null) {
+      window.clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+    if (meetIndex + 1 < meetItems.length) {
+      const next = meetIndex + 1;
+      setMeetIndex(next);
+      setMeetBuffer('');
+      setMeetPassed(false);
+      setFeedback(null);
+      playTargetAudio(meetItems[next]);
+    } else {
+      startStep(activeLesson.id, 'listen');
+    }
+  }, [activeLesson, meetIndex, meetItems, playTargetAudio, startStep]);
+
   const handleMeetSymbol = useCallback(
     (sym: '.' | '-') => {
       if (!currentMeetItem || meetPassed) return;
+      if (autoAdvanceTimerRef.current !== null) {
+        window.clearTimeout(autoAdvanceTimerRef.current);
+        autoAdvanceTimerRef.current = null;
+      }
       const expected =
         currentMeetItem.length === 1
           ? MORSE_CODE[currentMeetItem] || ''
@@ -274,12 +296,25 @@ export function CourseTab({
       const cleanExpected = expected.replace(/\s+/g, '');
       const nextBuf = (meetBuffer + sym).slice(0, Math.max(8, cleanExpected.length + 2));
       setMeetBuffer(nextBuf);
+      setFeedback(null);
       if (nextBuf === cleanExpected) {
         setMeetPassed(true);
         setFeedback({ type: 'correct', message: lang === 'zh' ? '精准匹配！' : 'Exact match!' });
+        autoAdvanceTimerRef.current = window.setTimeout(() => {
+          advanceMeetItem();
+        }, 520);
+      } else if (nextBuf.length >= cleanExpected.length) {
+        setFeedback({
+          type: 'wrong',
+          message: `${currentMeetItem} = ${cleanExpected.replace(/\./g, '·').replace(/-/g, '—')}`,
+        });
+        autoAdvanceTimerRef.current = window.setTimeout(() => {
+          setMeetBuffer('');
+          setFeedback(null);
+        }, 520);
       }
     },
-    [currentMeetItem, lang, meetBuffer, meetPassed]
+    [advanceMeetItem, currentMeetItem, lang, meetBuffer, meetPassed]
   );
 
   const handleListenCharKey = useCallback(
@@ -789,8 +824,11 @@ export function CourseTab({
               <div className="text-xs text-muted-foreground mb-1">
                 {lang === 'zh' ? '试着自己打出一次：' : 'Key it once to continue:'}
               </div>
-              <div className="min-h-[2rem] font-mono text-2xl font-bold tracking-widest text-foreground">
-                {meetBuffer ? meetBuffer.replace(/\./g, '·').replace(/-/g, '—') : '· · ·'}
+              <div
+                id="course-meet-buffer"
+                className="min-h-[2rem] font-mono text-2xl font-bold tracking-widest text-foreground"
+              >
+                {meetBuffer ? meetBuffer.replace(/\./g, '·').replace(/-/g, '—') : '\u00A0'}
               </div>
             </div>
 
@@ -824,6 +862,10 @@ export function CourseTab({
               variant="ghost"
               disabled={meetIndex === 0}
               onClick={() => {
+                if (autoAdvanceTimerRef.current !== null) {
+                  window.clearTimeout(autoAdvanceTimerRef.current);
+                  autoAdvanceTimerRef.current = null;
+                }
                 const prev = meetIndex - 1;
                 setMeetIndex(prev);
                 setMeetBuffer('');
@@ -838,18 +880,7 @@ export function CourseTab({
               id="course-meet-next"
               type="button"
               disabled={!meetPassed}
-              onClick={() => {
-                if (meetIndex + 1 < meetItems.length) {
-                  const next = meetIndex + 1;
-                  setMeetIndex(next);
-                  setMeetBuffer('');
-                  setMeetPassed(false);
-                  setFeedback(null);
-                  playTargetAudio(meetItems[next]);
-                } else {
-                  startStep(activeLesson.id, 'listen');
-                }
-              }}
+              onClick={advanceMeetItem}
               className="min-h-[44px]"
             >
               {meetIndex + 1 < meetItems.length

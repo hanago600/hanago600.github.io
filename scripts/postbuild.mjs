@@ -165,7 +165,7 @@ const coreRoutes = [
 ];
 
 const swContent = `// Auto-generated offline Service Worker for Learn Hub (shadcn/ui build)
-const CACHE_NAME = 'learn-hub-shadcn-v1';
+const CACHE_NAME = 'learn-hub-shadcn-v2';
 const CORE_ASSETS = ${JSON.stringify(coreRoutes, null, 2)};
 
 self.addEventListener('install', (event) => {

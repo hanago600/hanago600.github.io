@@ -851,7 +851,7 @@ export function CWDefensePage() {
                   )}
                 >
                   <span className="pointer-events-none font-mono text-sm font-bold">
-                    {holdingStraight ? 'KEY DOWN' : 'HOLD TO KEY (<220ms · / ≥220ms —)'}
+                    {holdingStraight ? 'KEY DOWN' : 'HOLD TO KEY'}
                   </span>
                 </button>
               ) : (

@@ -5,9 +5,9 @@ export type ThemeMode = 'system' | 'dark' | 'light';
 export type ResolvedTheme = 'dark' | 'light';
 
 export const STORAGE_KEY = 'morseCodeApp';
-export const VALID_STYLES: readonly SiteStyle[] = ['zinc', 'slate', 'stone', 'sage'] as const;
+export const VALID_STYLES: readonly SiteStyle[] = ['slate', 'zinc', 'stone', 'sage'] as const;
 export const VALID_THEMES: readonly ThemeMode[] = ['system', 'dark', 'light'] as const;
-export const DEFAULT_STYLE: SiteStyle = 'zinc';
+export const DEFAULT_STYLE: SiteStyle = 'slate';
 export const DEFAULT_THEME: ThemeMode = 'system';
 
 export interface StyleMeta {
@@ -28,18 +28,6 @@ export interface StyleMeta {
 
 export const STYLE_CATALOG: readonly StyleMeta[] = [
   {
-    id: 'zinc',
-    nameKey: 'style_zinc_name',
-    nameFallback: 'Neutral Zinc',
-    descKey: 'style_zinc_desc',
-    descFallback: 'Clean monochrome shadcn default',
-    swatches: {
-      light: ['#ffffff', '#f4f4f5', '#18181b', '#047857'],
-      dark: ['#09090b', '#1b1b1f', '#fafafa', '#10b981'],
-    },
-    metaBg: { light: '#ffffff', dark: '#09090b' },
-  },
-  {
     id: 'slate',
     nameKey: 'style_slate_name',
     nameFallback: 'Ocean Slate',
@@ -50,6 +38,18 @@ export const STYLE_CATALOG: readonly StyleMeta[] = [
       dark: ['#020617', '#1e293b', '#60a5fa', '#34d399'],
     },
     metaBg: { light: '#f8fafc', dark: '#020617' },
+  },
+  {
+    id: 'zinc',
+    nameKey: 'style_zinc_name',
+    nameFallback: 'Neutral Zinc',
+    descKey: 'style_zinc_desc',
+    descFallback: 'Clean monochrome palette',
+    swatches: {
+      light: ['#ffffff', '#f4f4f5', '#18181b', '#047857'],
+      dark: ['#09090b', '#1b1b1f', '#fafafa', '#10b981'],
+    },
+    metaBg: { light: '#ffffff', dark: '#09090b' },
   },
   {
     id: 'stone',
