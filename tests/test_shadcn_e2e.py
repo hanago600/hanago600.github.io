@@ -254,17 +254,112 @@ class ShadcnE2ETestCase(unittest.TestCase):
 
     def test_cw_defense_launch_pause_and_ham_guide_filter(self) -> None:
         ctx, page = self.new_page(1280, 844)
+        errors: list[str] = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
         try:
             page.goto(f"{self.base_url}/cw-defense/", wait_until="networkidle")
+            page.locator("#defense-canvas").wait_for(state="visible", timeout=5000)
+
+            # Full-width edge-to-edge arcade cockpit on title screen
+            idle_metrics = page.evaluate(
+                """() => {
+                    const cockpit = document.getElementById('defense-cockpit').getBoundingClientRect();
+                    const canvas = document.getElementById('defense-canvas').getBoundingClientRect();
+                    return {
+                        cockpitW: cockpit.width,
+                        cockpitH: cockpit.height,
+                        canvasW: canvas.width,
+                        canvasH: canvas.height,
+                        vw: window.innerWidth,
+                        vh: window.innerHeight,
+                        immersive: document.getElementById('defense-cockpit').dataset.immersive,
+                        h1Count: document.querySelectorAll('h1').length,
+                    };
+                }"""
+            )
+            self.assertGreaterEqual(idle_metrics["cockpitW"], idle_metrics["vw"] - 2)
+            self.assertGreaterEqual(idle_metrics["canvasH"], 500)
+            self.assertEqual(idle_metrics["immersive"], "false")
+            self.assertEqual(idle_metrics["h1Count"], 1)
+
+            # Launching enters full-viewport immersive combat mode
             page.click("#btn-start-game")
             page.locator("#btn-pause").wait_for(state="visible")
+            page.locator("#defense-morse-buffer").wait_for(state="visible")
+            combat_metrics = page.evaluate(
+                """() => {
+                    const cockpit = document.getElementById('defense-cockpit').getBoundingClientRect();
+                    const buf = document.getElementById('defense-morse-buffer').getBoundingClientRect();
+                    return {
+                        cockpitW: cockpit.width,
+                        cockpitH: cockpit.height,
+                        vw: window.innerWidth,
+                        vh: window.innerHeight,
+                        immersive: document.getElementById('defense-cockpit').dataset.immersive,
+                        bufH: Math.round(buf.height),
+                        h1Count: document.querySelectorAll('h1').length,
+                    };
+                }"""
+            )
+            self.assertEqual(combat_metrics["immersive"], "true")
+            self.assertGreaterEqual(combat_metrics["cockpitW"], combat_metrics["vw"] - 2)
+            self.assertGreaterEqual(combat_metrics["cockpitH"], combat_metrics["vh"] - 2)
+            self.assertEqual(combat_metrics["h1Count"], 1)
+
+            # Buffer height stays strictly invariant when keying dots/dashes
+            page.locator("#defense-dot-btn").dispatch_event("pointerdown")
+            buf_h_after = page.evaluate(
+                "() => Math.round(document.getElementById('defense-morse-buffer').getBoundingClientRect().height)"
+            )
+            self.assertEqual(buf_h_after, combat_metrics["bufH"])
+
+            # Pause -> Resume -> Quit to Menu exits immersive mode cleanly
             page.click("#btn-pause")
             self.assertIn("Paused", page.content())
+            page.click("#btn-resume")
+            page.click("#btn-pause")
+            page.get_by_role("button", name="Quit to Menu").click()
+            page.locator("#btn-start-game").wait_for(state="visible")
+            self.assertEqual(
+                page.evaluate("() => document.getElementById('defense-cockpit').dataset.immersive"),
+                "false",
+            )
+            self.assertEqual(errors, [])
 
             # HAM Guide phonetic search filter
             page.goto(f"{self.base_url}/ham-guide/", wait_until="networkidle")
             page.get_by_label("Filter phonetic alphabet").fill("Zulu")
             self.assertIn("Zulu", page.locator("main").inner_text())
+        finally:
+            ctx.close()
+
+    def test_cw_defense_mobile_fullscreen_send_and_listen_zero_overflow(self) -> None:
+        ctx, page = self.new_page(360, 740, has_touch=True)
+        errors: list[str] = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        try:
+            page.goto(f"{self.base_url}/cw-defense/", wait_until="networkidle")
+            page.locator("#defense-canvas").wait_for(state="visible", timeout=5000)
+
+            # Launch Send Defense on 360px mobile viewport
+            page.click("#btn-start-game")
+            page.locator("#defense-dot-btn").wait_for(state="visible")
+            send_overflow = page.evaluate(
+                "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
+            )
+            self.assertLessEqual(send_overflow, 0)
+
+            # Quit to menu, switch to Listen Defense, launch and verify AlphanumericKeyboard fits without overflow
+            page.click("#btn-pause")
+            page.get_by_role("button", name="Quit to Menu").click()
+            page.click("#mode-listen-btn")
+            page.click("#btn-start-game")
+            page.locator('[data-key="Q"]').wait_for(state="visible")
+            listen_overflow = page.evaluate(
+                "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
+            )
+            self.assertLessEqual(listen_overflow, 0)
+            self.assertEqual(errors, [])
         finally:
             ctx.close()
 

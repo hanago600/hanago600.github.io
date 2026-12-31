@@ -6,8 +6,8 @@ Defines the gameplay rules, state transitions, input contracts, audio/lifecycle 
 
 ## Architectural Decisions & Trade-Offs
 
-- **Standalone Sub-App (`/cw-defense/`)**: Placed as a dedicated tool linked from the Root Hub rather than an 8th tab inside `/morse/`. **Why**: keeps `/morse/` mobile navigation within 7 readable tabs and allocates full vertical viewport budget (`100dvh`) for the live arcade canvas and thumb controls.
-- **Pure Client-Side Execution**: Core gameplay runs on native HTML5 Canvas 2D, Web Audio API, and the pure `cw-defense/js/game-engine.js` paired with React + shadcn/ui UI chrome, reusing `morse/js/morse-data.js`, `morse/js/audio.js`, and `morse/js/i18n.js`. **Why**: guarantees permissive open-source licensing, fast offline PWA loading, and static GitHub Pages deployment.
+- **Fullscreen Arcade Sub-App (`/cw-defense/`)**: Placed as a dedicated tool linked from the Root Hub rather than an 8th tab inside `/morse/`. **Why**: keeps `/morse/` mobile navigation within 7 readable tabs and dedicates the full `100dvh` viewport (plus optional browser Fullscreen API / edge-to-edge immersive combat mode) to the live arena, floating cockpit HUD, and thumb controls, with static SEO/FAQ content placed cleanly below the fold.
+- **PixiJS v8 GPU 2D Renderer + Pure Client-Side Execution**: Visual rendering runs on PixiJS v8 (MIT) using WebGL with low-power GPU configuration (`powerPreference: 'low-power'`, resolution clamped to `<= 2`, pre-baked additive glow textures instead of heavy full-screen post-processing, and automatic Canvas 2D fallback via `cw-defense/js/renderer.js` if WebGL is unavailable). Core gameplay stays in the pure `cw-defense/js/game-engine.js` paired with Web Audio API and React + shadcn/ui cockpit overlays, reusing `morse/js/morse-data.js`, `morse/js/audio.js`, and `morse/js/i18n.js`. **Why**: delivers high-contrast arcade visuals (parallax space, perspective horizon grid, distinct enemy hulls, additive beams, GPU particles, and screen feedback) while staying permissive open-source, mobile battery-friendly, offline PWA-ready, and static GitHub Pages compatible.
 - **Pure Simulation Engine**: Core game state and tick simulation live in a DOM-independent module so all gameplay invariants are deterministically unit-testable under Node.js.
 
 ## Domain Model & Lifecycle States
@@ -78,13 +78,17 @@ Defines the gameplay rules, state transitions, input contracts, audio/lifecycle 
   - The enemy is removed from active targets.
 - When `shields <= 0`, game state transitions immediately to `gameover` and persists updated records.
 
-### 6. Audio Safety, Visibility Auto-Pause & Mobile UX
-- Switching browser tabs or hiding the document (`visibilitychange`) while `playing` MUST automatically transition to `paused` and halt active CW/SFX audio.
+### 6. Audio Safety, Visibility Auto-Pause, Power Management & Fullscreen Mobile UX
+- Switching browser tabs or hiding the document (`visibilitychange`) while `playing` MUST automatically transition to `paused` and halt active CW/SFX audio and GPU rendering.
+- **Power-Aware Rendering Loop**: Active gameplay caps rendering at `<= 60fps` (preventing unnecessary 120Hz mobile GPU drain); the live animated `idle` title screen throttles to `<= 30fps`; `paused` and `gameover` states stop rendering once transient FX settle.
 - Synthesized SFX MUST share the browser's `AudioContext` safely, respect the user's volume and mute toggles, and never throw when `AudioContext` is unavailable or suspended.
+- **Fullscreen Arcade Cockpit**:
+  - The game arena MUST span the full viewport width and available viewport height (`calc(100dvh - header)` on the title screen, transitioning to full-viewport edge-to-edge `fixed inset-0` immersive combat mode during active play and supporting native browser Fullscreen API toggle with viewport fallback).
+  - Floating top HUD and bottom control dock heights MUST be supplied to the renderer as vertical safe insets (`topInset`, `bottomInset`) so enemies spawn cleanly below the HUD and the defense line / bastion remain unobstructed above the control deck at all viewports (`360px`–`1440px`).
 - All layout, touch-target (`>= 44px`), zero horizontal overflow (`360px`–`1440px`), Dark/Light theme parity, safe-area, and offline PWA invariants from `docs/specs/mobile-ux.md` apply to `/cw-defense/`.
 - The Morse input buffer display MUST maintain a fixed height across empty and non-empty states so the input keypad below never shifts vertically while keying.
-- Intercepting a character triggers randomized multi-style Canvas hit effects (avoiding immediate back-to-back repeats) that adapt to Dark/Light themes and scale down cleanly under `prefers-reduced-motion`.
-- Static metadata, single `<h1>`, canonical URL, JSON-LD, visible FAQ matching `FAQPage` JSON-LD, `sitemap.xml`, and `llms.txt` invariants from `docs/specs/seo-geo.md` apply to `/cw-defense/`.
+- Intercepting a character triggers randomized multi-style GPU/Canvas hit effects (avoiding immediate back-to-back repeats) that adapt to Dark/Light themes and scale down cleanly under `prefers-reduced-motion`.
+- Static metadata, single `<h1>`, canonical URL, JSON-LD, visible FAQ matching `FAQPage` JSON-LD (positioned cleanly below the fullscreen arcade viewport), `sitemap.xml`, and `llms.txt` invariants from `docs/specs/seo-geo.md` apply to `/cw-defense/`.
 
 ## Persistence Contract
 
@@ -107,5 +111,5 @@ Defines the gameplay rules, state transitions, input contracts, audio/lifecycle 
 ## Non-Goals
 
 - Online multiplayer, global leaderboards, or backend persistence (remains 100% client-side static).
-- External game engines, paid audio packs, or sprite sheets.
+- Heavy 3D engines, full-screen bloom post-processing pipelines that drain mobile battery, paid audio packs, or proprietary sprite sheets.
 - Hardware MIDI/USB paddle drivers in v1 (keyboard, touch pad, and straight key cover v1 inputs).
