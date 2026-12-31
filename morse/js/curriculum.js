@@ -472,11 +472,12 @@ function getPracticePool(scope, { learnedChars = [], letterAccuracy = {}, letter
 
 // Build a single character/word Morse string for comparison
 function textToMorseSequence(text, morseTable) {
+    const table = morseTable || (typeof MORSE_CODE !== 'undefined' ? MORSE_CODE : (globalThis.MORSE_CODE || {}));
     return String(text || '')
         .toUpperCase()
         .trim()
         .split('')
-        .map(ch => (ch === ' ' ? '/' : (morseTable[ch] || '')))
+        .map(ch => (ch === ' ' ? '/' : (table[ch] || '')))
         .filter(Boolean)
         .join(' ');
 }
@@ -500,11 +501,12 @@ function calculatePauseCommitMs(wpm, farnsworthWpm = 0) {
 // Create a per-character cursor tracker for multi-character words and sentences.
 // Literal spaces and non-Morse characters are skipped automatically without requiring a Space button.
 function createCursorTarget(text, morseTable) {
+    const table = morseTable || (typeof MORSE_CODE !== 'undefined' ? MORSE_CODE : (globalThis.MORSE_CODE || {}));
     const normalized = String(text || '').trim().toUpperCase();
     const tokens = [];
     for (let i = 0; i < normalized.length; i++) {
         const ch = normalized[i];
-        const expected = ch === ' ' ? '' : (morseTable[ch] || '');
+        const expected = ch === ' ' ? '' : (table[ch] || '');
         tokens.push({
             char: ch,
             expected,

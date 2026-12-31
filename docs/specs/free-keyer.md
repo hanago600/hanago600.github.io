@@ -7,7 +7,7 @@ Defines the free-play CW keyer modes, automatic pause-based live Morse decoding,
 ## Architectural Decisions & Trade-Offs
 
 - **Standalone Sub-App (`/keyer/`)**: Placed as a dedicated tool linked from the Root Hub rather than an 8th tab inside `/morse/`. **Why**: preserves `/morse/`'s 7-tab mobile navigation invariant (`docs/specs/mobile-ux.md`), gives the live Canvas oscilloscope and ergonomic keyer hardware full viewport priority, and enables dedicated SEO metadata and clean URLs (`https://apps.starrylabs.dev/keyer/`).
-- **Zero External Runtime Dependencies**: Built exclusively with native HTML5 Canvas 2D, Web Audio API, and vanilla ES6 JavaScript, reusing `morse/js/morse-data.js`, `morse/js/audio.js`, `morse/js/i18n.js`, and `js/site-common.js`.
+- **Pure Client-Side Execution**: Built with native HTML5 Canvas 2D, Web Audio API, React + shadcn/ui UI chrome, and the pure deterministic `keyer/js/keyer-engine.js`, reusing `morse/js/morse-data.js`, `morse/js/audio.js`, and `morse/js/i18n.js`.
 - **Pure Deterministic Engine (`keyer/js/keyer-engine.js`)**: All straight-key timing, Iambic Mode A/B paddle state machines, pause-driven character/word commit logic, dot:dash ratio analytics, and WPM estimation live in a DOM-independent module driven by explicit monotonic timestamps (`nowMs`). **Why**: guarantees deterministic unit testing under Node.js without flaky wall-clock timers.
 - **Persistent Zero-Latency CW Sidetone**: Live keying uses a persistent Web Audio oscillator gated through a click-free linear gain envelope (`<= 5 ms` attack/release) rather than spawning an async oscillator on every press. **Why**: eliminates stuck-tone races and scheduling jitter during rapid straight-key tapping or 40 WPM Iambic squeeze keying.
 

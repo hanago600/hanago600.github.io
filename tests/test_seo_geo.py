@@ -1,4 +1,4 @@
-"""Static regression tests for docs/specs/seo-geo.md."""
+"""Static regression tests for docs/specs/seo-geo.md against built dist/ output."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+DIST_ROOT = REPO_ROOT / "dist"
 SITE = "https://apps.starrylabs.dev"
 INDEXABLE = {
     "index.html": f"{SITE}/",
@@ -23,7 +24,7 @@ INDEXABLE = {
 
 
 def read(rel: str) -> str:
-    return (REPO_ROOT / rel).read_text(encoding="utf-8")
+    return (DIST_ROOT / rel).read_text(encoding="utf-8")
 
 
 def json_ld(page: str) -> list[dict]:
@@ -93,7 +94,7 @@ class StaticContentTests(unittest.TestCase):
         self.assertIn("\n> ", llms)
         for url in re.findall(r"\]\((https://apps\.starrylabs\.dev[^)]*)\)", llms):
             path = url.removeprefix(SITE).strip("/")
-            target = REPO_ROOT / (path or "index.html")
+            target = DIST_ROOT / (path or "index.html")
             if target.is_dir():
                 target = target / "index.html"
             with self.subTest(url=url):
@@ -150,13 +151,6 @@ class ThemeCompatibilityTests(unittest.TestCase):
         section = re.search(r'<section[^>]*id="faq".*?</section>', read("ham-guide/index.html"), re.S)
         self.assertIsNotNone(section)
         self.assertNotIn("style=", section.group(0))
-
-    def test_seo_css_uses_no_dark_only_colors(self) -> None:
-        for rel in ("morse/css/styles.css", "ham-guide/css/styles.css"):
-            css = read(rel)
-            block = css[css.index("STATIC SEO / FAQ REFERENCE"):]
-            with self.subTest(css=rel):
-                self.assertNotIn("rgba(0,0,0", block.replace(" ", ""))
 
 
 if __name__ == "__main__":

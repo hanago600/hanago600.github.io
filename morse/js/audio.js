@@ -279,13 +279,14 @@ class MorseAudio {
     // Internal helper: play a text string under an existing playbackId
     async _playTextInternal(text, myId, options = {}) {
         const onElement = typeof options.onElement === 'function' ? options.onElement : null;
+        const morseMap = typeof MORSE_CODE !== 'undefined' ? MORSE_CODE : (globalThis.MORSE_CODE || {});
         let elemIndex = 0;
         for (let i = 0; i < text.length && myId === this.playbackId; i++) {
             const char = text[i].toUpperCase();
             if (char === ' ') {
                 await this.silence(this.timing.wordGap, myId);
-            } else if (MORSE_CODE[char]) {
-                const morse = MORSE_CODE[char];
+            } else if (morseMap[char]) {
+                const morse = morseMap[char];
                 for (let j = 0; j < morse.length && myId === this.playbackId; j++) {
                     const sym = morse[j];
                     const currentIdx = elemIndex++;
@@ -306,7 +307,8 @@ class MorseAudio {
 
     // Play a character (e.g., 'A' -> '.-')
     async playChar(char, options = {}) {
-        const morse = MORSE_CODE[char.toUpperCase()];
+        const morseMap = typeof MORSE_CODE !== 'undefined' ? MORSE_CODE : (globalThis.MORSE_CODE || {});
+        const morse = morseMap[char.toUpperCase()];
         if (!morse) return;
 
         const onElement = typeof options.onElement === 'function' ? options.onElement : null;
@@ -457,3 +459,8 @@ class MorseAudio {
 
 // Create global instance
 const morseAudio = new MorseAudio();
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { MorseAudio, morseAudio };
+}
+

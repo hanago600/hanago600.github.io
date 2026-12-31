@@ -1785,3 +1785,8 @@ class CWDefenseRenderer {
         ctx.restore();
     }
 }
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { CWDefenseRenderer };
+}
+

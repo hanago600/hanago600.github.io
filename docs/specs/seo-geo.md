@@ -32,5 +32,5 @@ Defines how Learn Hub is exposed to search engines and AI search/answer engines.
 - SEO/FAQ blocks MUST follow `docs/specs/mobile-ux.md`: no inline `padding`/`font-size` or dark-only `rgba(0,0,0,...)` in `ham-guide/index.html`, theme-aware CSS variables only, and no horizontal overflow (wide tables scroll inside their own wrapper).
 
 ## Non-Goals
-- No server-side rendering or build step; pages stay static HTML.
+- No runtime server-side rendering; pages are statically pre-rendered at build time into `dist/` HTML files for GitHub Pages so crawlers receive full static HTML without JavaScript.
 - No separate localized URLs (`/zh/`) yet; static SEO/FAQ content is English only.

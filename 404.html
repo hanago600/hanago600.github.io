@@ -5,142 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="robots" content="noindex, follow">
     <meta name="description" content="Page not found on Learn Hub. Return to the Morse Code Trainer or HAM Radio Beginner's Guide.">
-    <meta name="theme-color" content="#0c0e12">
+    <meta name="theme-color" content="#09090b">
     <title>404 — Page Not Found | Learn Hub</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="/css/themes.css?v=24">
-    <link rel="stylesheet" href="/css/hub.css?v=22">
-    <script>try{var d=JSON.parse(localStorage.getItem('morseCodeApp')||'{}'),st=d.settings||{},s=st.style,t=st.theme;document.documentElement.dataset.style=['instrument','avionics','editorial','phosphor'].indexOf(s)>-1?s:'instrument';var m=t==='light'||t==='dark'||t==='system'?t:'system';document.documentElement.dataset.themeMode=m;var l=m==='light'||(m==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.classList.toggle('light-theme',l);}catch(e){document.documentElement.dataset.style='instrument';document.documentElement.dataset.themeMode='system';}</script>
+    <script>try{var d=JSON.parse(localStorage.getItem('morseCodeApp')||'{}'),st=d.settings||{},s=st.style,t=st.theme;var vs=['zinc','slate','stone','sage'];var rs=vs.indexOf(s)>-1?s:'zinc';document.documentElement.dataset.style=rs;var m=t==='light'||t==='dark'||t==='system'?t:'system';document.documentElement.dataset.themeMode=m;var l=m==='light'||(m==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.classList.toggle('dark',!l);document.documentElement.classList.toggle('light-theme',l);}catch(e){document.documentElement.dataset.style='zinc';document.documentElement.dataset.themeMode='system';document.documentElement.classList.add('dark');}</script>
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
 </head>
 <body>
-    <header class="glass-header">
-        <div class="header-content">
-            <a href="/" class="logo" style="text-decoration: none; color: inherit;">
-                <span class="logo-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M2 12h4l3-7 4 14 3-7h6"/>
-                    </svg>
-                </span>
-                <span class="logo-title">Learn Hub</span>
-            </a>
-            <div class="header-actions">
-                <div class="style-switcher" id="style-switcher">
-                    <button type="button" class="style-toggle" id="style-toggle" aria-label="Visual style" aria-haspopup="true" aria-expanded="false">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="13.5" cy="6.5" r="1" fill="currentColor"/>
-                            <circle cx="17.5" cy="10.5" r="1" fill="currentColor"/>
-                            <circle cx="8.5" cy="7.5" r="1" fill="currentColor"/>
-                            <circle cx="6.5" cy="12.5" r="1" fill="currentColor"/>
-                            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"/>
-                        </svg>
-                        <span class="style-toggle-dot" aria-hidden="true"></span>
-                    </button>
-                    <div class="style-menu" id="style-menu" role="menu" aria-labelledby="style-toggle" hidden></div>
-                </div>
-                <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Theme: Auto (System)">
-                    <svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9"/>
-                        <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/>
-                    </svg>
-                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <circle cx="12" cy="12" r="5"/>
-                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
-                    </svg>
-                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <main class="hub-container">
-        <div class="hero">
-            <div class="hero-kicker">SIGNAL LOST · 404</div>
-            <h1>404<br>Page Not Found</h1>
-            <p class="hero-subtitle">The page you are looking for doesn't exist or has moved.</p>
-        </div>
-
-        <div class="features-grid">
-            <a href="/" class="feature-card">
-                <div class="feature-card-top">
-                    <div class="feature-icon-wrapper" aria-hidden="true">
-                        <svg class="feature-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-                            <polyline points="9 22 9 12 15 12 15 22"/>
-                        </svg>
-                    </div>
-                    <span class="feature-index">HUB-00</span>
-                </div>
-                <div class="feature-content">
-                    <h2>Learn Hub Home</h2>
-                    <p class="feature-description">Return to the homepage to browse all interactive learning tools.</p>
-                    <div class="feature-meta">
-                        <span class="feature-tag">Home</span>
-                        <span class="feature-link">Go Home →</span>
-                    </div>
-                </div>
-            </a>
-
-            <a href="/morse/" class="feature-card">
-                <div class="feature-card-top">
-                    <div class="feature-icon-wrapper" aria-hidden="true">
-                        <svg class="feature-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="6" cy="12" r="2.2" fill="currentColor" stroke="none"/>
-                            <line x1="12" y1="12" x2="20" y2="12" stroke-width="3"/>
-                            <path d="M4 6h16M4 18h16" opacity="0.45"/>
-                        </svg>
-                    </div>
-                    <span class="feature-index">MOD-01</span>
-                </div>
-                <div class="feature-content">
-                    <h2>Morse Code Trainer</h2>
-                    <p class="feature-description">Interactive reference chart, CW audio drills, flashcards, quizzes, and HAM radio practice.</p>
-                    <div class="feature-meta">
-                        <span class="feature-tag">Communication</span>
-                        <span class="feature-link">Enter →</span>
-                    </div>
-                </div>
-            </a>
-
-            <a href="/ham-guide/" class="feature-card">
-                <div class="feature-card-top">
-                    <div class="feature-icon-wrapper" aria-hidden="true">
-                        <svg class="feature-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="8" width="18" height="12" rx="2"/>
-                            <path d="M7 8L17 3"/>
-                            <circle cx="16.5" cy="14" r="2.5"/>
-                            <line x1="6" y1="12" x2="11" y2="12"/>
-                            <line x1="6" y1="16" x2="11" y2="16"/>
-                        </svg>
-                    </div>
-                    <span class="feature-index">MOD-05</span>
-                </div>
-                <div class="feature-content">
-                    <h2>HAM Radio Guide</h2>
-                    <p class="feature-description">Beginner's guide to amateur radio: phonetic alphabet, RST signal reports, and first QSO procedures.</p>
-                    <div class="feature-meta">
-                        <span class="feature-tag">Reference</span>
-                        <span class="feature-link">Enter →</span>
-                    </div>
-                </div>
-            </a>
-        </div>
-    </main>
-
-    <footer class="glass-footer">
-        <p>Learn Hub • <a href="/">Home</a> • <a href="/morse/">Morse</a> • <a href="/ham-guide/">HAM Guide</a></p>
-    </footer>
-
-    <script src="/morse/js/i18n.js?v=24"></script>
-    <script src="/js/site-common.js?v=24"></script>
+    <div id="root">
+        <main>
+            <h1>Page Not Found</h1>
+            <p>The signal you are looking for does not exist or has moved.</p>
+            <a href="/">Return to Learn Hub</a>
+        </main>
+    </div>
+    <script type="module" src="/src/entries/not-found.tsx"></script>
 </body>
 </html>

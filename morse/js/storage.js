@@ -23,10 +23,10 @@ class MorseStorage {
                 frequency: 800,
                 volume: 0.5,
                 theme: 'system',
-                style: 'instrument'
+                style: 'zinc'
             }
         };
-        this.validStyles = ['instrument', 'avionics', 'editorial', 'phosphor'];
+        this.validStyles = ['zinc', 'slate', 'stone', 'sage'];
         this.validThemes = ['system', 'dark', 'light'];
     }
 
@@ -311,3 +311,8 @@ class MorseStorage {
 
 // Create global instance
 const morseStorage = new MorseStorage();
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { MorseStorage, morseStorage };
+}
+

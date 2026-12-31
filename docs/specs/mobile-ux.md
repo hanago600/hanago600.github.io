@@ -59,8 +59,8 @@ Defines the mobile-first layout invariants, touch interaction contracts, audio r
 - Hover-only elevation/translation transitions MUST be gated behind `@media (hover: hover)` to prevent sticky hover states on touchscreens.
 - All pages MUST include `viewport-fit=cover` and respect `env(safe-area-inset-*)` on sticky headers and footers.
 - Pages MUST avoid heavy blurred floating background orbs (`filter: blur(...)` animations) on mobile and respect `@media (prefers-reduced-motion: reduce)` across all transitions and animations.
-- `site.webmanifest` MUST include `192x192` and `maskable` icon entries, and a lightweight Service Worker (`sw.js`) MUST precache core static assets (including `/css/themes.css`) for offline practice.
+- `site.webmanifest` MUST include `192x192` and `maskable` icon entries, and a lightweight Service Worker (`sw.js`) MUST precache core static routes and built CSS/JS bundles for offline practice.
 
 ## Non-Goals
-- No build step, bundler, or third-party runtime UI framework is introduced; the site remains pure static HTML/CSS/JS suitable for GitHub Pages.
+- No backend runtime server is introduced; the site builds statically (`dist/`) via Vite for GitHub Pages hosting.
 - Native iOS/Android wrapper apps are out of scope.

@@ -386,3 +386,8 @@ class CWDefenseSFX {
         this.qrnGain = null;
     }
 }
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { CWDefenseSFX };
+}
+

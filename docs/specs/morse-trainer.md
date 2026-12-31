@@ -86,5 +86,5 @@ Top-level navigation consists of **4 primary modes** forming a clear learning pr
 
 ## Non-Goals
 - No backend account system or cloud sync; all progress stays strictly local in `localStorage`.
-- No build step, bundler, or third-party UI framework; pure static HTML/CSS/JS.
+- No server-side runtime; remains a statically built client-side application deployed to GitHub Pages.
 - No hard paywall or rigid lockouts preventing experienced CW operators from jumping directly to advanced lessons or HAM CW drills.

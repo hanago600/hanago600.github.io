@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="description" data-i18n-content="page_desc_home" content="Free interactive learning tools: practice Morse code with real-time CW audio, flashcards, quizzes, Q-codes, and a beginner's guide to amateur (HAM) radio.">
+    <meta name="description" content="Free interactive learning tools: practice Morse code with real-time CW audio, flashcards, quizzes, Q-codes, and a beginner's guide to amateur (HAM) radio.">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#0a0a0f">
-    <title data-i18n="page_title_home">Learn Hub — Free Morse Code Trainer &amp; HAM Radio Guide</title>
+    <meta name="theme-color" content="#09090b">
+    <title>Learn Hub — Free Morse Code Trainer &amp; HAM Radio Guide</title>
     <link rel="canonical" href="https://apps.starrylabs.dev/">
 
     <!-- Open Graph -->
@@ -29,11 +29,9 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="./css/themes.css?v=24">
-    <link rel="stylesheet" href="./css/hub.css?v=22">
-    <script>try{var d=JSON.parse(localStorage.getItem('morseCodeApp')||'{}'),st=d.settings||{},s=st.style,t=st.theme;document.documentElement.dataset.style=['instrument','avionics','editorial','phosphor'].indexOf(s)>-1?s:'instrument';var m=t==='light'||t==='dark'||t==='system'?t:'system';document.documentElement.dataset.themeMode=m;var l=m==='light'||(m==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.classList.toggle('light-theme',l);}catch(e){document.documentElement.dataset.style='instrument';document.documentElement.dataset.themeMode='system';}</script>
+    <script>try{var d=JSON.parse(localStorage.getItem('morseCodeApp')||'{}'),st=d.settings||{},s=st.style,t=st.theme;var vs=['zinc','slate','stone','sage'];var rs=vs.indexOf(s)>-1?s:'zinc';document.documentElement.dataset.style=rs;var m=t==='light'||t==='dark'||t==='system'?t:'system';document.documentElement.dataset.themeMode=m;var l=m==='light'||(m==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);document.documentElement.classList.toggle('dark',!l);document.documentElement.classList.toggle('light-theme',l);}catch(e){document.documentElement.dataset.style='zinc';document.documentElement.dataset.themeMode='system';document.documentElement.classList.add('dark');}</script>
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -96,196 +94,20 @@
     </script>
 </head>
 <body>
-    <!-- Header -->
-    <header class="glass-header">
-        <div class="header-content">
-            <div class="logo">
-                <span class="logo-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M2 12h4l3-7 4 14 3-7h6"/>
-                    </svg>
-                </span>
-                <span class="logo-title" data-i18n="home_title">Learn Hub</span>
-            </div>
-            <div class="header-actions">
-                <select class="lang-select" id="lang-select" aria-label="Select language">
-                    <option value="en">EN</option>
-                    <option value="zh">中文</option>
-                </select>
-                <div class="style-switcher" id="style-switcher">
-                    <button type="button" class="style-toggle" id="style-toggle" aria-label="Visual style" aria-haspopup="true" aria-expanded="false">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="13.5" cy="6.5" r="1" fill="currentColor"/>
-                            <circle cx="17.5" cy="10.5" r="1" fill="currentColor"/>
-                            <circle cx="8.5" cy="7.5" r="1" fill="currentColor"/>
-                            <circle cx="6.5" cy="12.5" r="1" fill="currentColor"/>
-                            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"/>
-                        </svg>
-                        <span class="style-toggle-dot" aria-hidden="true"></span>
-                    </button>
-                    <div class="style-menu" id="style-menu" role="menu" aria-labelledby="style-toggle" hidden></div>
-                </div>
-                <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Theme: Auto (System)">
-                    <svg class="system-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9"/>
-                        <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"/>
-                    </svg>
-                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <circle cx="12" cy="12" r="5"/>
-                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
-                    </svg>
-                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="hub-container">
-        <div class="hero">
-            <div class="hero-kicker">CW · TELEGRAPHY · AMATEUR RADIO</div>
-            <h1><span data-i18n="home_hero_line1">Your Collection of</span><br><span data-i18n="home_hero_line2">Learning Tools</span></h1>
-            <p class="hero-subtitle" data-i18n="home_subtitle">Learn new skills with interactive practice</p>
-        </div>
-
-        <!-- Features Grid -->
-        <div class="features-grid">
-            <!-- Morse Card -->
-            <a href="./morse/" class="feature-card">
-                <div class="feature-card-top">
-                    <div class="feature-icon-wrapper" aria-hidden="true">
-                        <svg class="feature-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="6" cy="12" r="2.2" fill="currentColor" stroke="none"/>
-                            <line x1="12" y1="12" x2="20" y2="12" stroke-width="3"/>
-                            <path d="M4 6h16M4 18h16" opacity="0.45"/>
-                        </svg>
-                    </div>
-                    <span class="feature-index">MOD-01</span>
-                </div>
-                <div class="feature-content">
-                    <h2 data-i18n="home_morse_title">Morse</h2>
-                    <p class="feature-description" data-i18n="home_morse_desc">Learn Morse Code with interactive lessons, practice modes, and HAM radio training</p>
-                    <div class="feature-meta">
-                        <span class="feature-tag" data-i18n="home_morse_tag">Communication</span>
-                        <span class="feature-link" data-i18n="home_enter">Enter →</span>
-                    </div>
-                </div>
-            </a>
-
-            <!-- Free Keyer Card -->
-            <a href="./keyer/" class="feature-card">
-                <div class="feature-card-top">
-                    <div class="feature-icon-wrapper" aria-hidden="true">
-                        <svg class="feature-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 18h18"/>
-                            <path d="M6 18v-3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/>
-                            <path d="M8 9h9"/>
-                            <circle cx="17" cy="9" r="2.2"/>
-                            <path d="M11 9v4"/>
-                        </svg>
-                    </div>
-                    <span class="feature-index">MOD-02</span>
-                </div>
-                <div class="feature-content">
-                    <h2 data-i18n="home_keyer_title">Free Keyer</h2>
-                    <p class="feature-description" data-i18n="home_keyer_desc">Freestyle straight key &amp; Iambic dual-paddle CW sandbox with live pause decoding, 1:3 ratio meter, and Canvas rhythm scope</p>
-                    <div class="feature-meta">
-                        <span class="feature-tag" data-i18n="home_keyer_tag">Sandbox</span>
-                        <span class="feature-link" data-i18n="home_enter">Enter →</span>
-                    </div>
-                </div>
-            </a>
-
-            <!-- Signal Lab Card -->
-            <a href="./signal/" class="feature-card">
-                <div class="feature-card-top">
-                    <div class="feature-icon-wrapper" aria-hidden="true">
-                        <svg class="feature-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="5" width="18" height="14" rx="2"/>
-                            <path d="M3 7l9 6 9-6"/>
-                            <circle cx="12" cy="13" r="1.5" fill="currentColor" stroke="none"/>
-                        </svg>
-                    </div>
-                    <span class="feature-index">MOD-03</span>
-                </div>
-                <div class="feature-content">
-                    <h2 data-i18n="home_signal_title">Signal Lab</h2>
-                    <p class="feature-description" data-i18n="home_signal_desc">Craft stylized shareable Morse dispatch cards with live two-way translation, animated decode effects, WAV ringtones, and SOS flashlight</p>
-                    <div class="feature-meta">
-                        <span class="feature-tag" data-i18n="home_signal_tag">Telegraph</span>
-                        <span class="feature-link" data-i18n="home_enter">Enter →</span>
-                    </div>
-                </div>
-            </a>
-
-            <!-- CW Defense Card -->
-            <a href="./cw-defense/" class="feature-card">
-                <div class="feature-card-top">
-                    <div class="feature-icon-wrapper" aria-hidden="true">
-                        <svg class="feature-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="9"/>
-                            <circle cx="12" cy="12" r="4"/>
-                            <line x1="12" y1="3" x2="12" y2="6"/>
-                            <line x1="12" y1="18" x2="12" y2="21"/>
-                            <line x1="3" y1="12" x2="6" y2="12"/>
-                            <line x1="18" y1="12" x2="21" y2="12"/>
-                            <line x1="12" y1="12" x2="17.5" y2="6.5"/>
-                        </svg>
-                    </div>
-                    <span class="feature-index">MOD-04</span>
-                </div>
-                <div class="feature-content">
-                    <h2 data-i18n="home_defense_title">CW Defense</h2>
-                    <p class="feature-description" data-i18n="home_defense_desc">Arcade Morse code barrage defense game — key dots &amp; dashes or copy CW audio to intercept incoming signals</p>
-                    <div class="feature-meta">
-                        <span class="feature-tag" data-i18n="home_defense_tag">Arcade Game</span>
-                        <span class="feature-link" data-i18n="home_enter">Enter →</span>
-                    </div>
-                </div>
-            </a>
-
-            <!-- HAM Radio Guide Card -->
-            <a href="./ham-guide/" class="feature-card">
-                <div class="feature-card-top">
-                    <div class="feature-icon-wrapper" aria-hidden="true">
-                        <svg class="feature-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="8" width="18" height="12" rx="2"/>
-                            <path d="M7 8L17 3"/>
-                            <circle cx="16.5" cy="14" r="2.5"/>
-                            <line x1="6" y1="12" x2="11" y2="12"/>
-                            <line x1="6" y1="16" x2="11" y2="16"/>
-                        </svg>
-                    </div>
-                    <span class="feature-index">MOD-05</span>
-                </div>
-                <div class="feature-content">
-                    <h2 data-i18n="home_guide_title">HAM Radio Guide</h2>
-                    <p class="feature-description" data-i18n="home_guide_desc">Beginner's guide to amateur radio: phonetic alphabet, RST signal reports, abbreviations, and operating procedures</p>
-                    <div class="feature-meta">
-                        <span class="feature-tag" data-i18n="home_guide_tag">Reference</span>
-                        <span class="feature-link" data-i18n="home_enter">Enter →</span>
-                    </div>
-                </div>
-            </a>
-        </div>
-    </main>
-
-    <!-- Footer -->
-    <footer class="glass-footer">
-        <p>
-            <span data-i18n="home_title">Learn Hub</span> • <span id="footer-year"></span> •
-            <a href="./morse/" data-i18n="home_morse_title">Morse</a> •
-            <a href="./keyer/" data-i18n="home_keyer_title">Free Keyer</a> •
-            <a href="./signal/" data-i18n="home_signal_title">Signal Lab</a> •
-            <a href="./cw-defense/" data-i18n="home_defense_title">CW Defense</a> •
-            <a href="./ham-guide/" data-i18n="home_guide_title">HAM Radio Guide</a>
-        </p>
-    </footer>
-
-    <script src="./morse/js/i18n.js?v=24"></script>
-    <script src="./js/site-common.js?v=24"></script>
+    <div id="root">
+        <main>
+            <h1>Master Morse Code &amp; Amateur Radio</h1>
+            <p>Interactive CW audio training, precision keyer oscilloscope, encrypted signal cards, arcade reflex drills, and a beginner HAM guide.</p>
+            <nav>
+                <a href="/morse/">Morse Code Trainer</a>
+                <a href="/keyer/">Free Keyer</a>
+                <a href="/signal/">Signal Lab</a>
+                <a href="/cw-defense/">CW Barrage Defense</a>
+                <a href="/ham-guide/">HAM Radio Guide</a>
+            </nav>
+        </main>
+    </div>
+    <script type="module" src="/src/entries/hub.tsx"></script>
     <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "15479ed0f17b4fe38c5a1153faad4b43"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

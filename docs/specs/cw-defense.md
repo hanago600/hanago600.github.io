@@ -7,7 +7,7 @@ Defines the gameplay rules, state transitions, input contracts, audio/lifecycle 
 ## Architectural Decisions & Trade-Offs
 
 - **Standalone Sub-App (`/cw-defense/`)**: Placed as a dedicated tool linked from the Root Hub rather than an 8th tab inside `/morse/`. **Why**: keeps `/morse/` mobile navigation within 7 readable tabs and allocates full vertical viewport budget (`100dvh`) for the live arcade canvas and thumb controls.
-- **Zero External Runtime Dependencies**: Built exclusively on native HTML5 Canvas 2D, Web Audio API, and vanilla ES6 JavaScript, reusing the site's existing Morse dictionary (`morse/js/morse-data.js`), CW audio engine (`morse/js/audio.js`), translations (`morse/js/i18n.js`), and site chrome (`js/site-common.js`). **Why**: guarantees zero paid or restrictive dependencies, fast offline PWA loading, and zero build overhead on GitHub Pages.
+- **Pure Client-Side Execution**: Core gameplay runs on native HTML5 Canvas 2D, Web Audio API, and the pure `cw-defense/js/game-engine.js` paired with React + shadcn/ui UI chrome, reusing `morse/js/morse-data.js`, `morse/js/audio.js`, and `morse/js/i18n.js`. **Why**: guarantees permissive open-source licensing, fast offline PWA loading, and static GitHub Pages deployment.
 - **Pure Simulation Engine**: Core game state and tick simulation live in a DOM-independent module so all gameplay invariants are deterministically unit-testable under Node.js.
 
 ## Domain Model & Lifecycle States

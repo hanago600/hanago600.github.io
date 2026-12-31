@@ -1,0 +1,188 @@
+"""End-to-end Playwright verification of all Learn Hub shadcn/ui workflows against dist/."""
+
+from __future__ import annotations
+
+import functools
+import http.server
+import socketserver
+import threading
+import unittest
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DIST_ROOT = REPO_ROOT / "dist"
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, format: str, *args) -> None:  # noqa: A002
+        return
+
+
+class ShadcnE2ETestCase(unittest.TestCase):
+    httpd = None
+    server_thread = None
+    base_url = ""
+    playwright = None
+    browser = None
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        handler = functools.partial(QuietHandler, directory=str(DIST_ROOT))
+        cls.httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+        port = cls.httpd.server_address[1]
+        cls.base_url = f"http://127.0.0.1:{port}"
+        cls.server_thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
+        cls.server_thread.start()
+
+        cls.playwright = sync_playwright().start()
+        cls.browser = cls.playwright.chromium.launch(headless=True)
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        if cls.browser:
+            cls.browser.close()
+        if cls.playwright:
+            cls.playwright.stop()
+        if cls.httpd:
+            cls.httpd.shutdown()
+            cls.httpd.server_close()
+
+    def new_page(self, width: int = 1280, height: int = 844, has_touch: bool = False):
+        context = self.browser.new_context(
+            viewport={"width": width, "height": height},
+            has_touch=has_touch,
+            is_mobile=width <= 768,
+            color_scheme="dark",
+        )
+        page = context.new_page()
+        page.route(
+            "**/*",
+            lambda route: route.continue_()
+            if route.request.url.startswith("http://127.0.0.1")
+            or route.request.url.startswith("data:")
+            else route.abort(),
+        )
+        return context, page
+
+    def test_morse_trainer_4_tabs_course_loop_and_mobile_settings(self) -> None:
+        # Mobile viewport: settings panel collapsed by default, sticky 4 tabs with readable labels & zero overlap
+        ctx, page = self.new_page(375, 812, has_touch=True)
+        try:
+            page.goto(f"{self.base_url}/morse/", wait_until="networkidle")
+            toggle = page.locator("#settings-toggle")
+            toggle.wait_for(state="visible")
+            self.assertEqual(toggle.get_attribute("aria-expanded"), "false")
+            toggle.click()
+            self.assertEqual(toggle.get_attribute("aria-expanded"), "true")
+
+            # Verify 4 nav items visible with labels
+            tabs = page.locator('.nav-bar [role="tab"]')
+            self.assertEqual(tabs.count(), 4)
+            for i in range(4):
+                self.assertTrue(tabs.nth(i).inner_text().strip())
+
+            # Start Lesson 1 (E, T) -> Meet step -> key '.' for E -> unlock Next
+            page.click("#course-start-cta")
+            page.locator("#course-meet-dot-btn").wait_for(state="visible")
+            self.assertTrue(page.locator("#course-meet-next").is_disabled())
+            page.locator("#course-meet-dot-btn").dispatch_event("pointerdown")
+            page.wait_for_timeout(80)
+            self.assertFalse(page.locator("#course-meet-next").is_disabled())
+
+            # Switch to Practice, HAM CW, and Reference tabs cleanly
+            page.click('[data-mode="practice"]')
+            page.locator("#practice-scope-select").wait_for(state="visible")
+            page.click('[data-mode="ham"]')
+            page.get_by_role("tab", name="QSO Lab").wait_for(state="visible")
+            page.click('[data-mode="reference"]')
+            self.assertEqual(page.locator("#morse-chart .chart-item").count(), 36)
+
+            # Check zero horizontal overflow on mobile Reference tab
+            overflow = page.evaluate(
+                "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
+            )
+            self.assertLessEqual(overflow, 0)
+        finally:
+            ctx.close()
+
+    def test_free_keyer_straight_key_and_iambic_switch(self) -> None:
+        ctx, page = self.new_page(1280, 844)
+        try:
+            page.goto(f"{self.base_url}/keyer/", wait_until="networkidle")
+            page.locator("#oscilloscope-canvas").wait_for(state="visible")
+            page.locator("#straight-key-pad").wait_for(state="visible")
+
+            # Press and hold Space briefly to send a dot ('E'), wait for pause decode
+            page.keyboard.down("Space")
+            page.wait_for_timeout(60)
+            page.keyboard.up("Space")
+            page.wait_for_timeout(450)
+            tape = page.locator("#decoded-text-tape").inner_text().strip()
+            self.assertIn("E", tape)
+
+            # Switch to Iambic Paddle & Timeline view
+            page.click("#btn-mode-iambic")
+            page.locator("#paddle-left").wait_for(state="visible")
+            page.locator("#paddle-right").wait_for(state="visible")
+            page.click("#btn-scope-timeline")
+            saved = page.evaluate("() => JSON.parse(localStorage.getItem('morseCodeApp')).keyer")
+            self.assertEqual(saved["mode"], "iambic")
+            self.assertEqual(saved["scopeView"], "timeline")
+        finally:
+            ctx.close()
+
+    def test_signal_lab_bidirectional_encrypt_and_receiver_roundtrip(self) -> None:
+        ctx, page = self.new_page(1280, 844)
+        try:
+            page.goto(f"{self.base_url}/signal/", wait_until="networkidle")
+            page.fill("#signal-text-input", "CQ 73")
+            morse_val = page.input_value("#signal-morse-input")
+            self.assertEqual(morse_val, "-.-. --.- / --... ...--")
+
+            page.click('[data-card-style-btn="blueprint"]')
+            page.click("#btn-seal-share")
+            url_input = page.locator("#share-url-output")
+            url_input.wait_for(state="visible", timeout=3000)
+            share_url = url_input.input_value()
+            self.assertIn("#ch=", share_url)
+            self.assertIn("&tx=", share_url)
+
+            # Open the encrypted dispatch URL in a fresh page -> Receiver mode auto-activates
+            page2 = ctx.new_page()
+            page2.route(
+                "**/*",
+                lambda route: route.continue_()
+                if route.request.url.startswith("http://127.0.0.1")
+                or route.request.url.startswith("data:")
+                else route.abort(),
+            )
+            page2.goto(share_url, wait_until="networkidle")
+            page2.locator("#receiver-card").wait_for(state="visible", timeout=3000)
+            self.assertEqual(page2.locator("#receiver-card").get_attribute("data-card-style"), "blueprint")
+            page2.click("#btn-reveal-now")
+            self.assertEqual(page2.locator("#receiver-decoded-text").inner_text().strip(), "CQ 73")
+            page2.close()
+        finally:
+            ctx.close()
+
+    def test_cw_defense_launch_pause_and_ham_guide_filter(self) -> None:
+        ctx, page = self.new_page(1280, 844)
+        try:
+            page.goto(f"{self.base_url}/cw-defense/", wait_until="networkidle")
+            page.click("#btn-start-game")
+            page.locator("#btn-pause").wait_for(state="visible")
+            page.click("#btn-pause")
+            self.assertIn("Paused", page.content())
+
+            # HAM Guide phonetic search filter
+            page.goto(f"{self.base_url}/ham-guide/", wait_until="networkidle")
+            page.get_by_label("Filter phonetic alphabet").fill("Zulu")
+            self.assertIn("Zulu", page.locator("main").inner_text())
+        finally:
+            ctx.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

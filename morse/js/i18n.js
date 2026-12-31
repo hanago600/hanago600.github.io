@@ -1223,3 +1223,8 @@ class LanguageManager {
 
 // Create global instance
 const i18n = new LanguageManager();
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { TRANSLATIONS, LanguageManager, i18n };
+}
+
