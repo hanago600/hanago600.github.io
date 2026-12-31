@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 import { morseAudio } from '@/lib/engines';
+import { useHoldSelectionLock, useTouchKeyGuard } from '@/hooks/useTouchKeyGuard';
 
 const STRAIGHT_KEY_DASH_THRESHOLD_MS = 220;
 
@@ -34,6 +35,10 @@ export function MorseKeypad({
   const [activeBtn, setActiveBtn] = useState<'.' | '-' | null>(null);
   const pressStartRef = useRef<number | null>(null);
   const activePointerIdRef = useRef<number | null>(null);
+  const dotGuardRef = useTouchKeyGuard<HTMLButtonElement>();
+  const dashGuardRef = useTouchKeyGuard<HTMLButtonElement>();
+  const straightGuardRef = useTouchKeyGuard<HTMLButtonElement>();
+  useHoldSelectionLock(holdingKey);
 
   const playSidetoneDotDash = useCallback((sym: '.' | '-') => {
     try {
@@ -128,7 +133,7 @@ export function MorseKeypad({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="cw-touch-pad select-none space-y-3">
       {/* Mode Selector: Dot/Dash Pad vs Straight Key */}
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-medium text-muted-foreground">Keyer Input</span>
@@ -160,6 +165,7 @@ export function MorseKeypad({
       {mode === 'pad' ? (
         <div className="grid grid-cols-2 gap-2.5">
           <button
+            ref={dotGuardRef}
             id={`${idPrefix}-dot-btn`}
             type="button"
             onPointerDown={(e) => {
@@ -168,7 +174,7 @@ export function MorseKeypad({
             }}
             onContextMenu={(e) => e.preventDefault()}
             className={cn(
-              'cw-touch-pad flex min-h-[68px] flex-col items-center justify-center rounded-xl border border-border bg-secondary/70 text-foreground shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'cw-touch-pad cw-hold-pad flex min-h-[68px] flex-col items-center justify-center rounded-xl border border-border bg-secondary/70 text-foreground shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               activeBtn === '.' && 'bg-primary text-primary-foreground border-primary'
             )}
           >
@@ -179,6 +185,7 @@ export function MorseKeypad({
           </button>
 
           <button
+            ref={dashGuardRef}
             id={`${idPrefix}-dash-btn`}
             type="button"
             onPointerDown={(e) => {
@@ -187,7 +194,7 @@ export function MorseKeypad({
             }}
             onContextMenu={(e) => e.preventDefault()}
             className={cn(
-              'cw-touch-pad flex min-h-[68px] flex-col items-center justify-center rounded-xl border border-border bg-secondary/70 text-foreground shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'cw-touch-pad cw-hold-pad flex min-h-[68px] flex-col items-center justify-center rounded-xl border border-border bg-secondary/70 text-foreground shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
               activeBtn === '-' && 'bg-primary text-primary-foreground border-primary'
             )}
           >
@@ -199,6 +206,7 @@ export function MorseKeypad({
         </div>
       ) : (
         <button
+          ref={straightGuardRef}
           id={`${idPrefix}-straight-key`}
           type="button"
           onPointerDown={handleStraightPointerDown}
@@ -224,10 +232,10 @@ export function MorseKeypad({
           variant="outline"
           onClick={onBackspace}
           disabled={disabled}
-          className="min-h-[44px]"
+          className="cw-touch-pad min-h-[44px]"
         >
-          <Delete className="mr-1.5 h-4 w-4" aria-hidden="true" />
-          <span>Backspace</span>
+          <Delete className="mr-1.5 h-4 w-4 pointer-events-none" aria-hidden="true" />
+          <span className="pointer-events-none">Backspace</span>
         </Button>
         <Button
           id={`${idPrefix}-clear-btn`}
@@ -235,10 +243,10 @@ export function MorseKeypad({
           variant="outline"
           onClick={onClear}
           disabled={disabled}
-          className="min-h-[44px]"
+          className="cw-touch-pad min-h-[44px]"
         >
-          <RotateCcw className="mr-1.5 h-4 w-4" aria-hidden="true" />
-          <span>Clear</span>
+          <RotateCcw className="mr-1.5 h-4 w-4 pointer-events-none" aria-hidden="true" />
+          <span className="pointer-events-none">Clear</span>
         </Button>
         {showSubmit && onSubmit && (
           <Button
@@ -246,10 +254,10 @@ export function MorseKeypad({
             type="button"
             onClick={onSubmit}
             disabled={disabled}
-            className="min-h-[44px]"
+            className="cw-touch-pad min-h-[44px]"
           >
-            <Check className="mr-1.5 h-4 w-4" aria-hidden="true" />
-            <span>Submit</span>
+            <Check className="mr-1.5 h-4 w-4 pointer-events-none" aria-hidden="true" />
+            <span className="pointer-events-none">Submit</span>
           </Button>
         )}
       </div>

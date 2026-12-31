@@ -19,6 +19,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n';
 import { useAudioSettings } from '@/hooks/useAudioSettings';
+import { useHoldSelectionLock, useTouchKeyGuard } from '@/hooks/useTouchKeyGuard';
 import { morseAudio } from '@/lib/engines';
 import keyerEngineMod from '../../keyer/js/keyer-engine.js';
 import oscilloscopeMod from '../../keyer/js/oscilloscope.js';
@@ -122,6 +123,10 @@ export function KeyerPage() {
   const leftKeysRef = useRef<Set<string>>(new Set());
   const rightKeysRef = useRef<Set<string>>(new Set());
   const straightKeysRef = useRef<Set<string>>(new Set());
+  const straightGuardRef = useTouchKeyGuard<HTMLButtonElement>();
+  const leftPaddleGuardRef = useTouchKeyGuard<HTMLButtonElement>();
+  const rightPaddleGuardRef = useTouchKeyGuard<HTMLButtonElement>();
+  useHoldSelectionLock(carrierOn || paddleDownState.left || paddleDownState.right);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -684,9 +689,10 @@ export function KeyerPage() {
             )}
           </CardHeader>
 
-          <CardContent>
+          <CardContent className="cw-touch-pad select-none">
             {prefs.mode === 'straight' ? (
               <button
+                ref={straightGuardRef}
                 id="straight-key-pad"
                 type="button"
                 onPointerDown={handleStraightDown}
@@ -710,6 +716,7 @@ export function KeyerPage() {
             ) : (
               <div className="grid grid-cols-2 gap-3">
                 <button
+                  ref={leftPaddleGuardRef}
                   id="paddle-left"
                   type="button"
                   onPointerDown={handlePaddleDown('left')}
@@ -728,6 +735,7 @@ export function KeyerPage() {
                 </button>
 
                 <button
+                  ref={rightPaddleGuardRef}
                   id="paddle-right"
                   type="button"
                   onPointerDown={handlePaddleDown('right')}

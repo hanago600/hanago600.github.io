@@ -88,10 +88,37 @@ class ShadcnE2ETestCase(unittest.TestCase):
             page.locator("#course-meet-dot-btn").wait_for(state="visible")
             # Buffer must be empty (no misleading '· · ·' dots)
             self.assertEqual(page.locator("#course-meet-buffer").inner_text().strip(), "")
-            # Straight Key button has no small '< 220ms' helper text underneath
+            # Straight Key button has no small '< 220ms' helper text underneath & suppresses long-press selection
             page.get_by_role("radio", name="Straight Key hold mode").click()
             sk_text = page.locator("#course-meet-straight-key").inner_text().strip()
             self.assertEqual(sk_text, "HOLD TO KEY")
+            guard_check = page.evaluate(
+                """() => {
+                    const sk = document.getElementById('course-meet-straight-key');
+                    const bs = document.getElementById('course-meet-backspace-btn');
+                    const bsSpan = bs.querySelector('span');
+                    const tsEv = new Event('touchstart', { bubbles: true, cancelable: true });
+                    const cmEv = new Event('contextmenu', { bubbles: true, cancelable: true });
+                    const ssEv = new Event('selectstart', { bubbles: true, cancelable: true });
+                    sk.dispatchEvent(tsEv);
+                    sk.dispatchEvent(cmEv);
+                    sk.dispatchEvent(ssEv);
+                    return {
+                        touchPrevented: tsEv.defaultPrevented,
+                        contextPrevented: cmEv.defaultPrevented,
+                        selectPrevented: ssEv.defaultPrevented,
+                        skUserSelect: getComputedStyle(sk).userSelect,
+                        bsUserSelect: getComputedStyle(bs).userSelect,
+                        bsSpanPointerEvents: getComputedStyle(bsSpan).pointerEvents,
+                    };
+                }"""
+            )
+            self.assertTrue(guard_check["touchPrevented"])
+            self.assertTrue(guard_check["contextPrevented"])
+            self.assertTrue(guard_check["selectPrevented"])
+            self.assertEqual(guard_check["skUserSelect"], "none")
+            self.assertEqual(guard_check["bsUserSelect"], "none")
+            self.assertEqual(guard_check["bsSpanPointerEvents"], "none")
             page.get_by_role("radio", name="Dot and Dash buttons").click()
 
             # Key '.' for E -> Exact match! -> automatically advances to T (2/2) without manual Next click

@@ -23,6 +23,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n';
 import { useAudioSettings } from '@/hooks/useAudioSettings';
+import { useHoldSelectionLock, useTouchKeyGuard } from '@/hooks/useTouchKeyGuard';
 import { MORSE_CODE, morseAudio } from '@/lib/engines';
 import gameEngineMod from '../../cw-defense/js/game-engine.js';
 import rendererMod from '../../cw-defense/js/renderer.js';
@@ -115,6 +116,10 @@ export function CWDefensePage() {
   const straightStartRef = useRef<number | null>(null);
   const sendInputModeRef = useRef(sendInputMode);
   sendInputModeRef.current = sendInputMode;
+  const straightGuardRef = useTouchKeyGuard<HTMLButtonElement>();
+  const dotGuardRef = useTouchKeyGuard<HTMLButtonElement>();
+  const dashGuardRef = useTouchKeyGuard<HTMLButtonElement>();
+  useHoldSelectionLock(holdingStraight);
 
   const syncHudFromEngine = useCallback(() => {
     const engine = engineRef.current;
@@ -811,6 +816,7 @@ export function CWDefensePage() {
 
               {sendInputMode === 'straight' ? (
                 <button
+                  ref={straightGuardRef}
                   id="defense-straight-key"
                   type="button"
                   onPointerDown={(e) => {
@@ -857,6 +863,7 @@ export function CWDefensePage() {
               ) : (
                 <div className="grid grid-cols-2 gap-2.5">
                   <button
+                    ref={dotGuardRef}
                     id="defense-dot-btn"
                     type="button"
                     onPointerDown={(e) => {
@@ -864,12 +871,13 @@ export function CWDefensePage() {
                       handleSymbol('.');
                     }}
                     onContextMenu={(e) => e.preventDefault()}
-                    className="cw-touch-pad flex min-h-[68px] flex-col items-center justify-center rounded-xl border border-border bg-secondary/70 font-mono text-3xl font-bold text-foreground active:bg-primary active:text-primary-foreground"
+                    className="cw-touch-pad cw-hold-pad flex min-h-[68px] flex-col items-center justify-center rounded-xl border border-border bg-secondary/70 font-mono text-3xl font-bold text-foreground active:bg-primary active:text-primary-foreground"
                   >
                     <span className="pointer-events-none">·</span>
                     <span className="pointer-events-none text-[10px] opacity-70">DIT (J / .)</span>
                   </button>
                   <button
+                    ref={dashGuardRef}
                     id="defense-dash-btn"
                     type="button"
                     onPointerDown={(e) => {
@@ -877,7 +885,7 @@ export function CWDefensePage() {
                       handleSymbol('-');
                     }}
                     onContextMenu={(e) => e.preventDefault()}
-                    className="cw-touch-pad flex min-h-[68px] flex-col items-center justify-center rounded-xl border border-border bg-secondary/70 font-mono text-3xl font-bold text-foreground active:bg-primary active:text-primary-foreground"
+                    className="cw-touch-pad cw-hold-pad flex min-h-[68px] flex-col items-center justify-center rounded-xl border border-border bg-secondary/70 font-mono text-3xl font-bold text-foreground active:bg-primary active:text-primary-foreground"
                   >
                     <span className="pointer-events-none">—</span>
                     <span className="pointer-events-none text-[10px] opacity-70">DAH (K / -)</span>

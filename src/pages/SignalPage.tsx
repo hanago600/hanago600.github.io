@@ -36,6 +36,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n';
 import { useAudioSettings } from '@/hooks/useAudioSettings';
+import { useTouchKeyGuard } from '@/hooks/useTouchKeyGuard';
 import { morseAudio } from '@/lib/engines';
 import morseCodecMod from '../../signal/js/morse-codec.js';
 import dispatchCryptoMod from '../../signal/js/dispatch-crypto.js';
@@ -133,6 +134,8 @@ export function SignalPage() {
   const wakeLockRef = useRef<{ release?: () => Promise<void> } | null>(null);
   const flashLoopRef = useRef(false);
   const flashActiveRef = useRef(false);
+  const dotGuardRef = useTouchKeyGuard<HTMLButtonElement>();
+  const dashGuardRef = useTouchKeyGuard<HTMLButtonElement>();
 
   const clearScheduled = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -758,28 +761,30 @@ export function SignalPage() {
               </div>
 
               {/* Touch-Friendly Morse Keying Strip */}
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="cw-touch-pad select-none flex flex-wrap items-center gap-1.5">
                 <button
+                  ref={dotGuardRef}
                   type="button"
                   onPointerDown={(e) => {
                     e.preventDefault();
                     appendMorseKey('.');
                   }}
                   onContextMenu={(e) => e.preventDefault()}
-                  className="cw-touch-pad dispatch-surface min-h-[44px] flex-1 min-w-[56px] rounded-md border font-mono text-xl font-bold"
+                  className="cw-touch-pad cw-hold-pad dispatch-surface min-h-[44px] flex-1 min-w-[56px] rounded-md border font-mono text-xl font-bold"
                 >
-                  ·
+                  <span className="pointer-events-none">·</span>
                 </button>
                 <button
+                  ref={dashGuardRef}
                   type="button"
                   onPointerDown={(e) => {
                     e.preventDefault();
                     appendMorseKey('-');
                   }}
                   onContextMenu={(e) => e.preventDefault()}
-                  className="cw-touch-pad dispatch-surface min-h-[44px] flex-1 min-w-[56px] rounded-md border font-mono text-xl font-bold"
+                  className="cw-touch-pad cw-hold-pad dispatch-surface min-h-[44px] flex-1 min-w-[56px] rounded-md border font-mono text-xl font-bold"
                 >
-                  —
+                  <span className="pointer-events-none">—</span>
                 </button>
                 <button
                   type="button"
