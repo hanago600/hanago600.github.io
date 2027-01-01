@@ -161,6 +161,122 @@ class ShadcnE2ETestCase(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_send_final_character_completes_in_course_practice_and_ham(self) -> None:
+        morse_map = {
+            "A": ".-", "B": "-...", "C": "-.-.", "D": "-..", "E": ".", "F": "..-.",
+            "G": "--.", "H": "....", "I": "..", "J": ".---", "K": "-.-", "L": ".-..",
+            "M": "--", "N": "-.", "O": "---", "P": ".--.", "Q": "--.-", "R": ".-.",
+            "S": "...", "T": "-", "U": "..-", "V": "...-", "W": ".--", "X": "-..-",
+            "Y": "-.--", "Z": "--..",
+            "0": "-----", "1": ".----", "2": "..---", "3": "...--", "4": "....-",
+            "5": ".....", "6": "-....", "7": "--...", "8": "---..", "9": "----.",
+            ".": ".-.-.-", ",": "--..--", "?": "..--..", "'": ".----.", "!": "-.-.--",
+            "/": "-..-.", "=": "-...-", "+": ".-.-.", "-": "-....-",
+        }
+
+        def key_char(page, prefix: str, ch: str) -> None:
+            for sym in morse_map[ch]:
+                btn_id = f"#{prefix}-dot-btn" if sym == "." else f"#{prefix}-dash-btn"
+                page.locator(btn_id).dispatch_event("pointerdown")
+
+        ctx, page = self.new_page(1280, 844)
+        errors: list[str] = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        try:
+            page.goto(f"{self.base_url}/morse/", wait_until="networkidle")
+
+            # 1. Course L1 (single-char) Send: auto-advance, manual Submit, and post-completion tap guard
+            page.click('button[data-lesson-id="L1"]')
+            page.get_by_role("button", name="3 Send").click()
+            page.locator("#course-send-dot-btn").wait_for(state="visible")
+            self.assertIn("L1 · Send · 1/6", page.locator("main").inner_text())
+
+            # 1a. Match-driven auto-advance completes single-char prompt (1/6 -> 2/6)
+            active_ch = page.locator("span.border-primary.bg-primary").inner_text().strip()
+            key_char(page, "course-send", active_ch)
+            page.wait_for_timeout(750)
+            self.assertIn("L1 · Send · 2/6", page.locator("main").inner_text())
+
+            # 1b. Immediate manual Submit completes once without double-advancing (2/6 -> 3/6)
+            active_ch = page.locator("span.border-primary.bg-primary").inner_text().strip()
+            key_char(page, "course-send", active_ch)
+            page.click("#course-send-submit-btn")
+            page.wait_for_timeout(750)
+            self.assertIn("L1 · Send · 3/6", page.locator("main").inner_text())
+
+            # 1c. Extra tap during completion settle window must not cancel advance (3/6 -> 4/6)
+            active_ch = page.locator("span.border-primary.bg-primary").inner_text().strip()
+            key_char(page, "course-send", active_ch)
+            page.wait_for_timeout(320)
+            page.locator("#course-send-dot-btn").dispatch_event("pointerdown")
+            page.wait_for_timeout(450)
+            self.assertIn("L1 · Send · 4/6", page.locator("main").inner_text())
+
+            # 2. Course L5 (multi-char word) Send: final letter completes word (1/5 -> 2/5)
+            page.click("#course-back-btn")
+            page.click('button[data-lesson-id="L5"]')
+            page.get_by_role("button", name="3 Send").click()
+            page.locator("#course-send-dot-btn").wait_for(state="visible")
+            self.assertIn("L5 · Send · 1/5", page.locator("main").inner_text())
+
+            for _ in range(8):
+                if "L5 · Send · 2/5" in page.locator("main").inner_text():
+                    break
+                active_loc = page.locator("span.border-primary.bg-primary")
+                if active_loc.count() == 0:
+                    page.wait_for_timeout(200)
+                    continue
+                ch = active_loc.first.inner_text().strip()
+                key_char(page, "course-send", ch)
+                page.wait_for_timeout(350)
+            page.wait_for_timeout(400)
+            self.assertIn("L5 · Send · 2/5", page.locator("main").inner_text())
+
+            # 3. Practice Studio Send + Words + Sprint: final letter completes word (1/10 -> 2/10)
+            page.click('[data-mode="practice"]')
+            page.click('[data-practice-dir="send"]')
+            page.select_option("#practice-scope-select", "words")
+            page.click('[data-practice-session="sprint"]')
+            page.locator("#practice-send-dot-btn").wait_for(state="visible")
+            page.get_by_text("1/10", exact=True).wait_for(state="visible")
+
+            for _ in range(8):
+                if "2/10" in page.locator("main").inner_text():
+                    break
+                active_loc = page.locator("span.border-primary.bg-primary")
+                if active_loc.count() == 0:
+                    page.wait_for_timeout(200)
+                    continue
+                ch = active_loc.first.inner_text().strip()
+                key_char(page, "practice-send", ch)
+                page.wait_for_timeout(350)
+            page.wait_for_timeout(400)
+            self.assertIn("2/10", page.locator("main").inner_text())
+
+            # 4. HAM CW QSO Lab Key Line: keying final character completes turn and advances
+            page.click('[data-mode="ham"]')
+            page.get_by_role("tab", name="QSO Lab").click()
+            page.get_by_role("radio", name="Key Line").click()
+            page.locator("#qso-key-dot-btn").wait_for(state="visible")
+            qso_tokens_sel = '[data-slot="card"] span.inline-flex.h-8'
+            first_turn_chars = "".join(page.locator(qso_tokens_sel).all_inner_texts())
+            self.assertTrue(len(first_turn_chars) > 0)
+
+            for _ in range(len(first_turn_chars) + 2):
+                active_loc = page.locator("span.border-primary.bg-primary")
+                if active_loc.count() == 0:
+                    break
+                ch = active_loc.first.inner_text().strip()
+                key_char(page, "qso-key", ch)
+                page.click("#qso-key-submit-btn")
+                page.wait_for_timeout(30)
+            page.wait_for_timeout(900)
+            next_turn_chars = "".join(page.locator(qso_tokens_sel).all_inner_texts())
+            self.assertNotEqual(next_turn_chars, first_turn_chars)
+            self.assertEqual(errors, [])
+        finally:
+            ctx.close()
+
     def test_free_keyer_straight_key_and_iambic_switch(self) -> None:
         ctx, page = self.new_page(1280, 844)
         try:

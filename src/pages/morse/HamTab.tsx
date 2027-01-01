@@ -20,16 +20,9 @@ import {
   generateRandomQSO,
   morseAudio,
   morseStorage,
+  type CursorState,
   type QSOConversation,
 } from '@/lib/engines';
-
-interface CursorState {
-  text: string;
-  tokens: { char: string; expected: string; isSpace: boolean }[];
-  cursorIndex: number;
-  hadMistake: boolean;
-  completed: boolean;
-}
 
 interface HamTabProps {
   keyInputMode: 'pad' | 'straight';
@@ -146,7 +139,23 @@ export function HamTab({ keyInputMode, onKeyInputModeChange, onGoToCourse }: Ham
   );
   const [qsoMorseBuf, setQsoMorseBuf] = useState('');
   const [qsoKeyFeedback, setQsoKeyFeedback] = useState<{ type: 'correct' | 'wrong'; msg: string } | null>(null);
-  const autoTimerRef = useRef<number | null>(null);
+  const matchTimerRef = useRef<number | null>(null);
+  const turnTimerRef = useRef<number | null>(null);
+
+  const clearMatchTimer = useCallback(() => {
+    if (matchTimerRef.current !== null) {
+      window.clearTimeout(matchTimerRef.current);
+      matchTimerRef.current = null;
+    }
+  }, []);
+
+  const clearQsoTimers = useCallback(() => {
+    clearMatchTimer();
+    if (turnTimerRef.current !== null) {
+      window.clearTimeout(turnTimerRef.current);
+      turnTimerRef.current = null;
+    }
+  }, [clearMatchTimer]);
 
   useEffect(() => {
     const onPlayState = (e: Event) => {
@@ -157,12 +166,13 @@ export function HamTab({ keyInputMode, onKeyInputModeChange, onGoToCourse }: Ham
     window.addEventListener('morsePlayState', onPlayState);
     return () => {
       window.removeEventListener('morsePlayState', onPlayState);
-      if (autoTimerRef.current) window.clearTimeout(autoTimerRef.current);
+      clearQsoTimers();
       morseAudio.stop();
     };
-  }, []);
+  }, [clearQsoTimers]);
 
   const resetQso = () => {
+    clearQsoTimers();
     morseAudio.stop();
     const next = generateRandomQSO();
     setQso(next);
@@ -201,59 +211,76 @@ export function HamTab({ keyInputMode, onKeyInputModeChange, onGoToCourse }: Ham
     setIsPlayingQso(false);
   };
 
+  const commitQsoBuffer = useCallback(
+    (bufferToCommit: string, activeTok: { char: string; expected: string }) => {
+      if (qsoCursor.completed) return;
+      const cloned: CursorState = { ...qsoCursor, tokens: [...qsoCursor.tokens] };
+      const res = MorseCurriculum.commitCursorSymbol(cloned, bufferToCommit);
+      setQsoMorseBuf('');
+      if (res.status === 'advance' || res.status === 'completed') {
+        setQsoCursor(cloned);
+        if (res.status === 'completed') {
+          setQsoKeyFeedback({
+            type: 'correct',
+            msg: lang === 'zh' ? '本句通联发报完成！' : 'QSO line transmitted!',
+          });
+          const nextIdx = (qsoTurnIdx + 1) % qso.turns.length;
+          turnTimerRef.current = window.setTimeout(() => {
+            turnTimerRef.current = null;
+            setQsoTurnIdx(nextIdx);
+            setQsoCursor(MorseCurriculum.createCursorTarget(qso.turns[nextIdx].message));
+            setQsoKeyFeedback(null);
+            if (qsoMode === 'twoway' && qso.turns[nextIdx].sender === 'B') {
+              morseAudio.playText(qso.turns[nextIdx].message);
+            }
+          }, 700);
+        }
+      } else if (res.status === 'mismatch') {
+        setQsoKeyFeedback({ type: 'wrong', msg: `${activeTok.char} = ${activeTok.expected}` });
+      }
+    },
+    [lang, qso.turns, qsoCursor, qsoMode, qsoTurnIdx]
+  );
+
   const handleQsoSymbol = useCallback(
     (sym: '.' | '-') => {
-      if (autoTimerRef.current) {
-        window.clearTimeout(autoTimerRef.current);
-        autoTimerRef.current = null;
-      }
+      if (qsoCursor.completed) return;
       const activeTok = MorseCurriculum.getActiveCursorToken(qsoCursor);
       if (!activeTok) return;
+      clearMatchTimer();
+
       const nextBuf = (qsoMorseBuf + sym).slice(0, 8);
       setQsoMorseBuf(nextBuf);
       setQsoKeyFeedback(null);
       if (nextBuf === activeTok.expected) {
-        autoTimerRef.current = window.setTimeout(() => {
-          const cloned: CursorState = { ...qsoCursor, tokens: [...qsoCursor.tokens] };
-          const res = MorseCurriculum.commitCursorSymbol(cloned, nextBuf);
-          setQsoMorseBuf('');
-          if (res.status === 'advance' || res.status === 'complete') {
-            setQsoCursor(cloned);
-            if (res.status === 'complete') {
-              setQsoKeyFeedback({
-                type: 'correct',
-                msg: lang === 'zh' ? '本句通联发报完成！' : 'QSO line transmitted!',
-              });
-              const nextIdx = (qsoTurnIdx + 1) % qso.turns.length;
-              window.setTimeout(() => {
-                setQsoTurnIdx(nextIdx);
-                setQsoCursor(MorseCurriculum.createCursorTarget(qso.turns[nextIdx].message));
-                setQsoKeyFeedback(null);
-                if (qsoMode === 'twoway' && qso.turns[nextIdx].sender === 'B') {
-                  morseAudio.playText(qso.turns[nextIdx].message);
-                }
-              }, 700);
-            }
-          }
+        matchTimerRef.current = window.setTimeout(() => {
+          matchTimerRef.current = null;
+          commitQsoBuffer(nextBuf, activeTok);
         }, 260);
       }
     },
-    [lang, qso.turns, qsoCursor, qsoMode, qsoMorseBuf, qsoTurnIdx]
+    [clearMatchTimer, commitQsoBuffer, qsoCursor, qsoMorseBuf]
   );
 
-  const handleQsoSubmit = () => {
-    if (!qsoMorseBuf) return;
+  const handleQsoSubmit = useCallback(() => {
+    if (qsoCursor.completed || !qsoMorseBuf) return;
     const activeTok = MorseCurriculum.getActiveCursorToken(qsoCursor);
     if (!activeTok) return;
-    const cloned: CursorState = { ...qsoCursor, tokens: [...qsoCursor.tokens] };
-    const res = MorseCurriculum.commitCursorSymbol(cloned, qsoMorseBuf);
+    clearMatchTimer();
+    commitQsoBuffer(qsoMorseBuf, activeTok);
+  }, [clearMatchTimer, commitQsoBuffer, qsoCursor, qsoMorseBuf]);
+
+  const handleQsoBackspace = useCallback(() => {
+    if (qsoCursor.completed) return;
+    clearMatchTimer();
+    setQsoMorseBuf((p) => p.slice(0, -1));
+  }, [clearMatchTimer, qsoCursor.completed]);
+
+  const handleQsoClear = useCallback(() => {
+    if (qsoCursor.completed) return;
+    clearMatchTimer();
     setQsoMorseBuf('');
-    if (res.status === 'advance' || res.status === 'complete') {
-      setQsoCursor(cloned);
-    } else {
-      setQsoKeyFeedback({ type: 'wrong', msg: `${activeTok.char} = ${activeTok.expected}` });
-    }
-  };
+  }, [clearMatchTimer, qsoCursor.completed]);
 
   const learnedCount = morseStorage.getData()?.progress?.lettersLearned?.length ?? 0;
 
@@ -275,7 +302,7 @@ export function HamTab({ keyInputMode, onKeyInputModeChange, onGoToCourse }: Ham
         </Alert>
       )}
 
-      <Tabs value={subTab} onValueChange={(v) => { morseAudio.stop(); setSubTab(v as typeof subTab); }}>
+      <Tabs value={subTab} onValueChange={(v) => { clearQsoTimers(); morseAudio.stop(); setSubTab(v as typeof subTab); }}>
         <TabsList className="grid w-full grid-cols-3 h-11">
           <TabsTrigger value="codes" className="min-h-[36px] text-xs sm:text-sm">
             {lang === 'zh' ? 'Q简语与缩写' : 'Codes'}
@@ -477,6 +504,7 @@ export function HamTab({ keyInputMode, onKeyInputModeChange, onGoToCourse }: Ham
               value={qsoMode}
               onValueChange={(v) => {
                 if (!v) return;
+                clearQsoTimers();
                 morseAudio.stop();
                 setQsoMode(v as typeof qsoMode);
               }}
@@ -702,8 +730,8 @@ export function HamTab({ keyInputMode, onKeyInputModeChange, onGoToCourse }: Ham
                   mode={keyInputMode}
                   onModeChange={onKeyInputModeChange}
                   onSymbol={handleQsoSymbol}
-                  onBackspace={() => setQsoMorseBuf((p) => p.slice(0, -1))}
-                  onClear={() => setQsoMorseBuf('')}
+                  onBackspace={handleQsoBackspace}
+                  onClear={handleQsoClear}
                   onSubmit={handleQsoSubmit}
                 />
               </CardContent>

@@ -46,7 +46,36 @@ export const ABBREVIATIONS: Record<string, AbbrEntry> = morseDataMod.ABBREVIATIO
 export const generateCallsign: () => string = morseDataMod.generateCallsign;
 export const generateRandomQSO: () => QSOConversation = morseDataMod.generateRandomQSO;
 
-export const MorseCurriculum = curriculumMod;
+export interface CursorToken {
+  char: string;
+  expected: string;
+  isSpace: boolean;
+}
+
+export interface CursorState {
+  text: string;
+  tokens: CursorToken[];
+  cursorIndex: number;
+  hadMistake: boolean;
+  completed: boolean;
+}
+
+export type CursorCommitResult =
+  | { status: 'empty' }
+  | { status: 'advance'; char: string; expected: string; nextIndex: number }
+  | { status: 'completed'; char: string; expected: string; nextIndex: number }
+  | { status: 'mismatch'; char: string; expected: string; received: string };
+
+type TypedMorseCurriculum = Omit<
+  typeof curriculumMod,
+  'createCursorTarget' | 'getActiveCursorToken' | 'commitCursorSymbol'
+> & {
+  createCursorTarget: (text: string, morseTable?: Record<string, string>) => CursorState;
+  getActiveCursorToken: (state: CursorState | null | undefined) => CursorToken | null;
+  commitCursorSymbol: (state: CursorState, bufferedMorse: string) => CursorCommitResult;
+};
+
+export const MorseCurriculum: TypedMorseCurriculum = curriculumMod as TypedMorseCurriculum;
 export const MorseAudioClass = audioMod.MorseAudio;
 export const morseAudio = audioMod.morseAudio;
 export const MorseStorageClass = storageMod.MorseStorage;

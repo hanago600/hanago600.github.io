@@ -27,7 +27,7 @@ import { AlphanumericKeyboard } from '@/components/shared/AlphanumericKeyboard';
 import { MorseKeypad } from '@/components/shared/MorseKeypad';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n';
-import { MORSE_CODE, MorseCurriculum, morseAudio, morseStorage } from '@/lib/engines';
+import { MORSE_CODE, MorseCurriculum, morseAudio, morseStorage, type CursorState } from '@/lib/engines';
 
 interface CourseTabProps {
   keyInputMode: 'pad' | 'straight';
@@ -41,14 +41,6 @@ interface PromptItem {
   target: string;
   direction: 'listen' | 'send';
   isWord: boolean;
-}
-
-interface CursorState {
-  text: string;
-  tokens: { char: string; expected: string; isSpace: boolean }[];
-  cursorIndex: number;
-  hadMistake: boolean;
-  completed: boolean;
 }
 
 export function CourseTab({
@@ -88,15 +80,24 @@ export function CourseTab({
   const [feedback, setFeedback] = useState<{ type: 'correct' | 'wrong' | 'info'; message: string } | null>(null);
   const [activeElemIdx, setActiveElemIdx] = useState<number>(-1);
 
+  const matchTimerRef = useRef<number | null>(null);
   const autoAdvanceTimerRef = useRef<number | null>(null);
 
+  const clearMatchTimer = useCallback(() => {
+    if (matchTimerRef.current !== null) {
+      window.clearTimeout(matchTimerRef.current);
+      matchTimerRef.current = null;
+    }
+  }, []);
+
   const clearTimers = useCallback(() => {
+    clearMatchTimer();
     if (autoAdvanceTimerRef.current !== null) {
       window.clearTimeout(autoAdvanceTimerRef.current);
       autoAdvanceTimerRef.current = null;
     }
     morseAudio.stop();
-  }, []);
+  }, [clearMatchTimer]);
 
   useEffect(() => clearTimers, [clearTimers]);
 
@@ -376,65 +377,78 @@ export function CourseTab({
   }, [currentPrompt, finishStepOrAdvance, lang, missedItems, playTargetAudio, textAnswer]);
 
   // Match-Driven Auto-Advance Keying (morse-trainer.md Invariant 2b)
+  const commitSendBuffer = useCallback(
+    (bufferToCommit: string, activeTok: { char: string; expected: string }) => {
+      if (!currentPrompt || currentPrompt.direction !== 'send' || !cursorState || cursorState.completed) {
+        return;
+      }
+      const cloned: CursorState = { ...cursorState, tokens: [...cursorState.tokens] };
+      const result = MorseCurriculum.commitCursorSymbol(cloned, bufferToCommit);
+      setMorseBuffer('');
+      if (result.status === 'advance' || result.status === 'completed') {
+        setCursorState(cloned);
+        if (result.status === 'completed') {
+          setFeedback({ type: 'correct', message: currentPrompt.target });
+          autoAdvanceTimerRef.current = window.setTimeout(() => {
+            autoAdvanceTimerRef.current = null;
+            finishStepOrAdvance(true, currentPrompt.target);
+          }, 300);
+        }
+      } else if (result.status === 'mismatch') {
+        setFeedback({
+          type: 'wrong',
+          message: `${activeTok.char} = ${activeTok.expected}`,
+        });
+        if (!missedItems.includes(currentPrompt.target)) {
+          setMissedItems((prev) => [...prev, currentPrompt.target]);
+        }
+      }
+    },
+    [currentPrompt, cursorState, finishStepOrAdvance, missedItems]
+  );
+
   const handleSendSymbol = useCallback(
     (sym: '.' | '-') => {
-      if (!currentPrompt || currentPrompt.direction !== 'send' || !cursorState) return;
-      if (autoAdvanceTimerRef.current !== null) {
-        window.clearTimeout(autoAdvanceTimerRef.current);
-        autoAdvanceTimerRef.current = null;
-      }
-
+      if (!currentPrompt || currentPrompt.direction !== 'send' || !cursorState || cursorState.completed) return;
       const activeTok = MorseCurriculum.getActiveCursorToken(cursorState);
       if (!activeTok) return;
+      clearMatchTimer();
+
       const nextBuf = (morseBuffer + sym).slice(0, 8);
       setMorseBuffer(nextBuf);
       setFeedback(null);
 
       if (nextBuf === activeTok.expected) {
-        autoAdvanceTimerRef.current = window.setTimeout(() => {
-          const cloned: CursorState = { ...cursorState, tokens: [...cursorState.tokens] };
-          const result = MorseCurriculum.commitCursorSymbol(cloned, nextBuf);
-          setMorseBuffer('');
-          if (result.status === 'advance' || result.status === 'complete') {
-            setCursorState(cloned);
-            if (result.status === 'complete') {
-              setFeedback({ type: 'correct', message: currentPrompt.target });
-              autoAdvanceTimerRef.current = window.setTimeout(() => {
-                finishStepOrAdvance(true, currentPrompt.target);
-              }, 300);
-            }
-          }
+        matchTimerRef.current = window.setTimeout(() => {
+          matchTimerRef.current = null;
+          commitSendBuffer(nextBuf, activeTok);
         }, 260);
       }
     },
-    [currentPrompt, cursorState, finishStepOrAdvance, morseBuffer]
+    [clearMatchTimer, commitSendBuffer, currentPrompt, cursorState, morseBuffer]
   );
 
   const handleSendSubmit = useCallback(() => {
-    if (!currentPrompt || currentPrompt.direction !== 'send' || !cursorState || !morseBuffer) return;
+    if (!currentPrompt || currentPrompt.direction !== 'send' || !cursorState || cursorState.completed || !morseBuffer) {
+      return;
+    }
     const activeTok = MorseCurriculum.getActiveCursorToken(cursorState);
     if (!activeTok) return;
-    const cloned: CursorState = { ...cursorState, tokens: [...cursorState.tokens] };
-    const result = MorseCurriculum.commitCursorSymbol(cloned, morseBuffer);
+    clearMatchTimer();
+    commitSendBuffer(morseBuffer, activeTok);
+  }, [clearMatchTimer, commitSendBuffer, currentPrompt, cursorState, morseBuffer]);
+
+  const handleSendBackspace = useCallback(() => {
+    if (!cursorState || cursorState.completed) return;
+    clearMatchTimer();
+    setMorseBuffer((prev) => prev.slice(0, -1));
+  }, [clearMatchTimer, cursorState]);
+
+  const handleSendClear = useCallback(() => {
+    if (!cursorState || cursorState.completed) return;
+    clearMatchTimer();
     setMorseBuffer('');
-    if (result.status === 'advance' || result.status === 'complete') {
-      setCursorState(cloned);
-      if (result.status === 'complete') {
-        setFeedback({ type: 'correct', message: currentPrompt.target });
-        autoAdvanceTimerRef.current = window.setTimeout(() => {
-          finishStepOrAdvance(true, currentPrompt.target);
-        }, 300);
-      }
-    } else {
-      setFeedback({
-        type: 'wrong',
-        message: `${activeTok.char} = ${activeTok.expected}`,
-      });
-      if (!missedItems.includes(currentPrompt.target)) {
-        setMissedItems((prev) => [...prev, currentPrompt.target]);
-      }
-    }
-  }, [currentPrompt, cursorState, finishStepOrAdvance, missedItems, morseBuffer]);
+  }, [clearMatchTimer, cursorState]);
 
   useEffect(() => {
     if (!activeLessonId) return;
@@ -485,7 +499,7 @@ export function CourseTab({
           handleSendSymbol('-');
         } else if (e.key === 'Backspace') {
           e.preventDefault();
-          setMorseBuffer((prev) => prev.slice(0, -1));
+          handleSendBackspace();
         } else if (e.key === 'Enter') {
           e.preventDefault();
           handleSendSubmit();
@@ -499,6 +513,7 @@ export function CourseTab({
     currentPrompt,
     handleListenCharKey,
     handleMeetSymbol,
+    handleSendBackspace,
     handleSendSubmit,
     handleSendSymbol,
     handleWordListenSubmit,
@@ -1031,8 +1046,8 @@ export function CourseTab({
                   mode={keyInputMode}
                   onModeChange={onKeyInputModeChange}
                   onSymbol={handleSendSymbol}
-                  onBackspace={() => setMorseBuffer((prev) => prev.slice(0, -1))}
-                  onClear={() => setMorseBuffer('')}
+                  onBackspace={handleSendBackspace}
+                  onClear={handleSendClear}
                   onSubmit={handleSendSubmit}
                 />
               </>
